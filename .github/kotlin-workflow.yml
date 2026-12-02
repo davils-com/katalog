@@ -1,0 +1,194 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# What the pipeline of Katalog does. Every key overrides a default of
+# actions/plan/defaults.yml in davils-com/kotlin-workflow; a key that is not there stops the run.
+version: 1
+gradle:
+  args: ["--stacktrace"]
+
+# The C++ of katalog-local is configured with CMake and Ninja on every runner and compiled with MSVC and
+# clang-tidy on Windows, in the check as well as on the native runners.
+tools:
+  cmake: true
+  ninja: true
+  clang-tidy: true
+  msvc: true
+
+# The watchers of macOS and Windows and the confined handles of Windows need a native library, built where it is
+# native and published per platform.
+native:
+  stage-task: kreateJniStage
+  runners:
+    - { platform: macos-aarch64, runs-on: macos-latest }
+    - { platform: macos-x86_64, runs-on: macos-15-intel }
+    - { platform: windows-x86_64, runs-on: windows-latest }
+    - { platform: windows-aarch64, runs-on: windows-11-arm, jdk: { distribution: microsoft } }
+
+check:
+  tasks: [check]
+  reproducible:
+    clean-tasks:
+      - ":katalog-directories:clean"
+      - ":katalog-core:clean"
+      - ":katalog-local:clean"
+      - ":katalog-archive:clean"
+      - ":katalog-web:clean"
+      - ":katalog-testing:clean"
+    tasks:
+      - ":katalog-directories:jvmJar"
+      - ":katalog-core:jvmJar"
+      - ":katalog-local:jar"
+      - ":katalog-archive:jvmJar"
+      - ":katalog-web:jvmJar"
+      - ":katalog-testing:jvmJar"
+    artifacts:
+      - "katalog-directories/build/libs/*.jar"
+      - "katalog-core/build/libs/*.jar"
+      - "katalog-local/build/libs/*.jar"
+      - "katalog-archive/build/libs/*.jar"
+      - "katalog-web/build/libs/*.jar"
+      - "katalog-testing/build/libs/*.jar"
+
+policy:
+  # The watchers, the locks and the confinement of the local disk differ between operating systems, so develop,
+  # main and a tag run on Windows too.
+  push-develop:
+    stages: [check, snapshot]
+    os: [ubuntu-latest, windows-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  push-main:
+    os: [ubuntu-latest, windows-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  tag:
+    os: [ubuntu-latest, windows-latest]
+
+security:
+  gradle:
+    tasks: ["kreateAssurance"]
+  dependency-submission:
+    enabled: false
+
+publish:
+  build-tasks: [assemble]
+  tasks:
+    - ":katalog-directories:publishAllPublicationsToDavilsRepository"
+    - ":katalog-core:publishAllPublicationsToDavilsRepository"
+    - ":katalog-local:publishAllPublicationsToDavilsRepository"
+    - ":katalog-archive:publishAllPublicationsToDavilsRepository"
+    - ":katalog-web:publishAllPublicationsToDavilsRepository"
+    - ":katalog-testing:publishAllPublicationsToDavilsRepository"
+    - ":katalog-bom:publishAllPublicationsToDavilsRepository"
+
+snapshot:
+  # Katalog's own build makes every build without a release tag a snapshot.
+  kreate-snapshot: false
+
+release:
+  publications:
+    discovery: explicit
+    # In upload order: the publication of every target before the multiplatform publication that names them.
+    list:
+      - path: com/davils/katalog-directories-jvm
+        artifact: katalog-directories-jvm
+        task: ":katalog-directories:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-directories-wasm-js
+        artifact: katalog-directories-wasm-js
+        task: ":katalog-directories:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-directories
+        artifact: katalog-directories
+        task: ":katalog-directories:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/katalog-core-jvm
+        artifact: katalog-core-jvm
+        task: ":katalog-core:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-core-wasm-js
+        artifact: katalog-core-wasm-js
+        task: ":katalog-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-core
+        artifact: katalog-core
+        task: ":katalog-core:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/katalog-local-macos-aarch64
+        artifact: katalog-local-macos-aarch64
+        task: ":katalog-local:publishKreateNativeMacosAarch64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local-macos-x86_64
+        artifact: katalog-local-macos-x86_64
+        task: ":katalog-local:publishKreateNativeMacosX86_64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local-windows-x86_64
+        artifact: katalog-local-windows-x86_64
+        task: ":katalog-local:publishKreateNativeWindowsX86_64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local-windows-aarch64
+        artifact: katalog-local-windows-aarch64
+        task: ":katalog-local:publishKreateNativeWindowsAarch64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local
+        artifact: katalog-local
+        task: ":katalog-local:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/katalog-archive-jvm
+        artifact: katalog-archive-jvm
+        task: ":katalog-archive:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-archive-wasm-js
+        artifact: katalog-archive-wasm-js
+        task: ":katalog-archive:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-archive
+        artifact: katalog-archive
+        task: ":katalog-archive:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/katalog-web-jvm
+        artifact: katalog-web-jvm
+        task: ":katalog-web:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-web-wasm-js
+        artifact: katalog-web-wasm-js
+        task: ":katalog-web:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-web
+        artifact: katalog-web
+        task: ":katalog-web:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/katalog-testing-jvm
+        artifact: katalog-testing-jvm
+        task: ":katalog-testing:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-testing-wasm-js
+        artifact: katalog-testing-wasm-js
+        task: ":katalog-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-testing
+        artifact: katalog-testing
+        task: ":katalog-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/katalog-bom
+        artifact: katalog-bom
+        task: ":katalog-bom:publishMavenPublicationToDavilsRepository"
+  attest:
+    subjects:
+      - "katalog-directories/build/libs/*.jar"
+      - "katalog-directories/build/libs/*.klib"
+      - "katalog-core/build/libs/*.jar"
+      - "katalog-core/build/libs/*.klib"
+      - "katalog-local/build/libs/*.jar"
+      - "katalog-archive/build/libs/*.jar"
+      - "katalog-archive/build/libs/*.klib"
+      - "katalog-web/build/libs/*.jar"
+      - "katalog-web/build/libs/*.klib"
+      - "katalog-testing/build/libs/*.jar"
+      - "katalog-testing/build/libs/*.klib"
+  github-release:
+    enabled: false
+
+# How a pull request of Dependabot repairs itself, see CONTRIBUTING.md, "Changing a Dependency".
+dependencies:
+  lock:
+    invocations:
+      - ["kreateResolveAndLockAll", "--write-locks", "--no-configuration-cache"]
+  verification:
+    tasks: [check]
