@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.0 - 2026-12-02
+
+Streams for logs: an appender that writes only the appended bytes, rotation, and reading a file line by line or
+following it.
+
+### Added
+
+- `katalog-core`: `FileSystem.appender(path) { flush; rotation { maxSize; keep } }` opens an `Appender` with `append`,
+  `appendText`, `appendLine`, `flush` and `close`. It writes only the appended bytes, flushes by its `FlushPolicy`
+  (`Every`, `EachAppend` or `OnClose`) and rotates `inventory.log` to `inventory.1.log` and so on before it passes
+  `maxSize`. `appendLine` refuses a line break or another control character but the tab, so input cannot forge a line.
+- `katalog-core`: `FileSystem.lines(path)` reads a file line by line as strict UTF-8, and `FileSystem.follow(path)`
+  waits for appended lines like `tail -f` and follows a rotation or a truncation.
+- `katalog-core`: the provider SPI `AppendableProvider` with `AppendChannel` and the capability
+  `ProviderCapability.Append`; the memory provider implements it.
+- `katalog-core`: `FileLimits.maxLineLength` (64 KiB by default) with `FileLimit.LineLength`,
+  `FileSystemLimits.HARD_MAX_LINE_LENGTH` and `FileSystemLimits.MAX_ROTATED_FILES`.
+- `katalog-core`: the event `FileSystemEvent.Rotated`; appends count in `katalog.bytes` with the direction `append`,
+  and `katalog.operations` counts `open_appender`, `append`, `flush` and `rotate`.
+- `katalog-local`: appends through the confined handle of the root, with `APPEND` on Linux and macOS and
+  `FILE_APPEND_DATA` on Windows.
+- `katalog-web`: appends to the origin private file system, committed at the end of the file on every flush under a
+  lock of the browser.
+- `katalog-testing`: the contract checks every provider that declares `ProviderCapability.Append`.
+
+### Changed
+
+- `katalog-local` brings its native libraries of macOS and Windows to the runtime of its consumers; the
+  `runtimeOnly` lines for `katalog-local-<platform>` that 1.0.0 needed can go. The BOM lists those artifacts.
+- `katalog-local` is a Java module of its own, `com.davils.katalog.local`, instead of an automatic module, so a modular
+  consumer no longer suppresses `requires-automatic`.
+
 ## 1.0.0 - 2026-12-02
 
 The first version of Katalog: the file system of Knot 1.4.0, moved out of Knot into a library of its own, for the JVM
