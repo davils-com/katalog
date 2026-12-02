@@ -85,7 +85,8 @@ class MemoryProviderTest : FunSpec({
             shouldThrow<ValidationException> { memoryProvider { maxNodes = 0 } }
             memoryProvider { hintCapacity = 1 }.configuration.hintCapacity shouldBe 1
             memoryProvider().configuration.toString() shouldBe
-                "MemoryProviderConfiguration(maxFileSize=67108864, maxTotalBytes=268435456, maxNodes=100000, hintCapacity=256)"
+                "MemoryProviderConfiguration(maxFileSize=67108864, maxTotalBytes=268435456, maxNodes=100000, " +
+                "hintCapacity=256)"
         }
     }
 
