@@ -17,6 +17,7 @@
 package com.davils.katalog.testing
 
 import com.davils.katalog.core.provider.ProviderCapability
+import com.davils.katalog.testing.contract.AppendingChecks
 import com.davils.katalog.testing.contract.AtomicityChecks
 import com.davils.katalog.testing.contract.AttributeChecks
 import com.davils.katalog.testing.contract.ContractSubject
@@ -82,6 +83,7 @@ public class ProviderContract(
         if (ProviderCapability.Lock in capabilities) checks += LockingChecks(subject).checks()
         if (ProviderCapability.Permissions in capabilities) checks += PermissionChecks(subject).checks()
         if (ProviderCapability.Links in capabilities) checks += LinkChecks(subject).checks()
+        if (ProviderCapability.Append in capabilities) checks += AppendingChecks(subject).checks()
         return checks.toList()
     }
 
