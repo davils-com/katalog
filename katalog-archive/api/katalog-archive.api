@@ -1,0 +1,156 @@
+public final class com/davils/katalog/archive/ArchiveViolationCodes {
+	public static final field INSTANCE Lcom/davils/katalog/archive/ArchiveViolationCodes;
+	public final fun getABOVE_CEILING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINCONSISTENT_LIMITS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getNOT_POSITIVE-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/archive/JarManifest {
+	public static final field AUTOMATIC_MODULE_NAME Ljava/lang/String;
+	public static final field CLASS_PATH Ljava/lang/String;
+	public static final field Companion Lcom/davils/katalog/archive/JarManifest$Companion;
+	public static final field IMPLEMENTATION_TITLE Ljava/lang/String;
+	public static final field IMPLEMENTATION_VENDOR Ljava/lang/String;
+	public static final field IMPLEMENTATION_VERSION Ljava/lang/String;
+	public static final field MAIN_CLASS Ljava/lang/String;
+	public static final field MULTI_RELEASE Ljava/lang/String;
+	public static final field PATH Ljava/lang/String;
+	public static final field SPECIFICATION_VERSION Ljava/lang/String;
+	public final fun attribute (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun get (Ljava/lang/String;)Ljava/lang/String;
+	public final fun getAutomaticModuleName ()Ljava/lang/String;
+	public final fun getClassPath ()Ljava/util/List;
+	public final fun getImplementationTitle ()Ljava/lang/String;
+	public final fun getImplementationVendor ()Ljava/lang/String;
+	public final fun getImplementationVersion ()Ljava/lang/String;
+	public final fun getMainAttributes ()Ljava/util/Map;
+	public final fun getMainClass ()Ljava/lang/String;
+	public final fun getSections ()Ljava/util/Map;
+	public final fun getSpecificationVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isMultiRelease ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/archive/JarManifest$Companion {
+	public final fun parse (Ljava/lang/String;Lcom/davils/katalog/archive/ZipLimits;)Lcom/davils/katalog/archive/JarManifest;
+	public static synthetic fun parse$default (Lcom/davils/katalog/archive/JarManifest$Companion;Ljava/lang/String;Lcom/davils/katalog/archive/ZipLimits;ILjava/lang/Object;)Lcom/davils/katalog/archive/JarManifest;
+}
+
+public final class com/davils/katalog/archive/JarManifestsKt {
+	public static final fun manifest (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/archive/ZipLimits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun manifest$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/archive/ZipLimits;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/archive/SkippedEntry {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPosition ()I
+	public final fun getReason ()Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/archive/UnsafeEntryReason : java/lang/Enum {
+	public static final field AbsolutePath Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field Backslash Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field CaseDuplicate Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field ControlCharacter Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field CurrentReference Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field Duplicate Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field EmptySegment Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field FileDirectoryConflict Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field InvalidEncoding Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field InvisibleCharacter Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field LayerSeparator Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field NameTooLong Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field NormalizationDuplicate Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field ParentReference Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field ReservedName Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field SegmentTooLong Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field TrailingDotOrSpace Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field WindowsCharacter Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static final field WindowsDeviceName Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/archive/UnsafeEntryReason;
+	public static fun values ()[Lcom/davils/katalog/archive/UnsafeEntryReason;
+}
+
+public final class com/davils/katalog/archive/ZipDeclarationsKt {
+	public static final fun zipLimits (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/archive/ZipLimits;
+	public static final fun zipOpener (Lcom/davils/katalog/archive/ZipLimits;)Lcom/davils/katalog/archive/ZipOpener;
+	public static synthetic fun zipOpener$default (Lcom/davils/katalog/archive/ZipLimits;ILjava/lang/Object;)Lcom/davils/katalog/archive/ZipOpener;
+}
+
+public final class com/davils/katalog/archive/ZipLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/archive/ZipLimits$Companion;
+	public static final field HARD_MAX_MANIFEST_ATTRIBUTES I
+	public static final field HARD_MAX_MANIFEST_LENGTH I
+	public static final field HARD_MAX_MANIFEST_SECTIONS I
+	public static final field HARD_MAX_NAME_LENGTH I
+	public static final field HARD_MAX_SEGMENT_LENGTH I
+	public static final field MIN_RATIO_CHECKED_SIZE J
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxCentralDirectorySize-L6kYtKc ()J
+	public final fun getMaxEntrySize-L6kYtKc ()J
+	public final fun getMaxInMemorySize-L6kYtKc ()J
+	public final fun getMaxManifestAttributes ()I
+	public final fun getMaxManifestLength ()I
+	public final fun getMaxManifestSections ()I
+	public final fun getMaxNameLength ()I
+	public final fun getMaxSegmentLength ()I
+	public final fun getMaxTotalInflatedSize-L6kYtKc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/archive/ZipLimits$Companion {
+	public final fun getDEFAULT ()Lcom/davils/katalog/archive/ZipLimits;
+	public final fun getHARD_MAX_CENTRAL_DIRECTORY_SIZE-L6kYtKc ()J
+	public final fun getHARD_MAX_ENTRY_SIZE-L6kYtKc ()J
+	public final fun getHARD_MAX_IN_MEMORY_SIZE-L6kYtKc ()J
+	public final fun getHARD_MAX_TOTAL_INFLATED_SIZE-L6kYtKc ()J
+}
+
+public final class com/davils/katalog/archive/ZipLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxCentralDirectorySize-L6kYtKc ()J
+	public final fun getMaxEntrySize-L6kYtKc ()J
+	public final fun getMaxInMemorySize-L6kYtKc ()J
+	public final fun getMaxManifestAttributes ()I
+	public final fun getMaxManifestLength ()I
+	public final fun getMaxManifestSections ()I
+	public final fun getMaxNameLength ()I
+	public final fun getMaxSegmentLength ()I
+	public final fun getMaxTotalInflatedSize-L6kYtKc ()J
+	public final fun setMaxCentralDirectorySize-GAg41k0 (J)V
+	public final fun setMaxEntrySize-GAg41k0 (J)V
+	public final fun setMaxInMemorySize-GAg41k0 (J)V
+	public final fun setMaxManifestAttributes (I)V
+	public final fun setMaxManifestLength (I)V
+	public final fun setMaxManifestSections (I)V
+	public final fun setMaxNameLength (I)V
+	public final fun setMaxSegmentLength (I)V
+	public final fun setMaxTotalInflatedSize-GAg41k0 (J)V
+}
+
+public final class com/davils/katalog/archive/ZipOpener : com/davils/katalog/core/provider/ArchiveOpener {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimits ()Lcom/davils/katalog/archive/ZipLimits;
+	public fun hashCode ()I
+	public fun open (Lcom/davils/katalog/core/provider/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/archive/ZipProvider : com/davils/katalog/core/provider/FileProvider {
+	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getPrepended ()J
+	public final fun getSkipped ()Ljava/util/List;
+	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
+	public fun toString ()Ljava/lang/String;
+}
+
