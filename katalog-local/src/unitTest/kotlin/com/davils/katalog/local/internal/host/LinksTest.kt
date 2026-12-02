@@ -61,7 +61,7 @@ class LinksTest : FunSpec({
             val tree = LinkTree()
             tree.link("up" to "../../etc")
             tree.link("etc" to "/etc/passwd")
-            tree.link("sibling" to "/srv/knotty")
+            tree.link("sibling" to "/srv/katalogue")
 
             tree.read("up", "passwd").failure() shouldBe HostFailure.Confinement
             tree.read("etc").failure() shouldBe HostFailure.Confinement
@@ -109,7 +109,7 @@ class LinksTest : FunSpec({
 
         test("compares the root without letter case on Windows") {
             val tree = LinkTree(style = PathStyle.Windows)
-            tree.link(LINK to """c:\SRV\Knot\inner\file""")
+            tree.link(LINK to """c:\SRV\Katalog\inner\file""")
             tree.link("other" to """D:\inner\file""")
 
             tree.read(LINK).value() shouldBe CONTENT
