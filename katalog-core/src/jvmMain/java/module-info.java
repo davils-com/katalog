@@ -28,6 +28,7 @@ module com.davils.katalog.core {
 
     exports com.davils.katalog.core;
     exports com.davils.katalog.core.access;
+    exports com.davils.katalog.core.append;
     exports com.davils.katalog.core.event;
     exports com.davils.katalog.core.file;
     exports com.davils.katalog.core.ignore;
