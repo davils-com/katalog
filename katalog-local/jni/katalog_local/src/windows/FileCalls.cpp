@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-#include "katalog/filesystem/local/windows/FileCalls.h"
+#include "katalog/local/windows/FileCalls.h"
 
-#include "katalog/filesystem/local/windows/FileObject.h"
+#include "katalog/local/windows/FileObject.h"
 #include "katalog/native/Guarded.h"
 #include "katalog/native/NativeResult.h"
 #include "katalog/native/windows/Handle.h"
@@ -42,7 +42,7 @@ extern "C" NTSTATUS NTAPI NtSetInformationFile(HANDLE fileHandle, PIO_STATUS_BLO
                                                PVOID fileInformation, ULONG length,
                                                FILE_INFORMATION_CLASS fileInformationClass);
 
-namespace katalog::filesystem::local::windows {
+namespace katalog::local::windows {
 
 using native::DirectBuffer;
 using native::NativeResult;

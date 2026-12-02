@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "katalog/filesystem/local/windows/DirectoryWatch.h"
+#include "katalog/local/windows/DirectoryWatch.h"
 
 #include "katalog/native/Errors.h"
 #include "katalog/native/NativeResult.h"
@@ -23,7 +23,7 @@
 #include <cstring>
 #include <utility>
 
-namespace katalog::filesystem::local::windows {
+namespace katalog::local::windows {
 
 using native::DirectBuffer;
 using native::HandleTable;

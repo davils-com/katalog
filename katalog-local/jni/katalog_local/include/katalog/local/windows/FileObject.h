@@ -23,7 +23,7 @@
 #include <memory>
 #include <windows.h>
 
-namespace katalog::filesystem::local::windows {
+namespace katalog::local::windows {
 
 class FileObject final {
 public:

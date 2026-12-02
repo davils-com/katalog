@@ -30,7 +30,7 @@
 #include <vector>
 #include <windows.h>
 
-namespace katalog::filesystem::local::windows {
+namespace katalog::local::windows {
 
 class DirectoryWatch final {
 public:

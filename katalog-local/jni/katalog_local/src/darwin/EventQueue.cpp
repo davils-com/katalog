@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "katalog/filesystem/local/darwin/EventQueue.h"
+#include "katalog/local/darwin/EventQueue.h"
 
 #include "katalog/native/Errors.h"
 #include "katalog/native/NativeResult.h"
@@ -22,7 +22,7 @@
 #include <chrono>
 #include <cstring>
 
-namespace katalog::filesystem::local::darwin {
+namespace katalog::local::darwin {
 
 using native::NativeResult;
 

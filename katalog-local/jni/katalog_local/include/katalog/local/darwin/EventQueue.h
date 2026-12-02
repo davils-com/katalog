@@ -26,7 +26,7 @@
 #include <string_view>
 #include <vector>
 
-namespace katalog::filesystem::local::darwin {
+namespace katalog::local::darwin {
 
 class EventQueue final {
 public:

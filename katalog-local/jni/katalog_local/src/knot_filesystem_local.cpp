@@ -21,15 +21,15 @@
 #include "katalog_local_jni.h"
 
 #ifdef _WIN32
-#include "katalog/filesystem/local/windows/DirectoryWatch.h"
-#include "katalog/filesystem/local/windows/FileCalls.h"
+#include "katalog/local/windows/DirectoryWatch.h"
+#include "katalog/local/windows/FileCalls.h"
 #include "katalog/native/windows/WideText.h"
 
 #include <cstdint>
 
-using katalog::filesystem::local::windows::DirectoryWatch;
-using katalog::filesystem::local::windows::FileCalls;
-using katalog::filesystem::local::windows::OpenRequest;
+using katalog::local::windows::DirectoryWatch;
+using katalog::local::windows::FileCalls;
+using katalog::local::windows::OpenRequest;
 using katalog::native::windows::WideText;
 
 namespace {
@@ -41,11 +41,11 @@ constexpr unsigned objectAttributesShift = 8U;
 #endif
 
 #ifdef __APPLE__
-#include "katalog/filesystem/local/darwin/EventStream.h"
+#include "katalog/local/darwin/EventStream.h"
 
 #include <string>
 
-using katalog::filesystem::local::darwin::EventStream;
+using katalog::local::darwin::EventStream;
 #endif
 
 using katalog::native::DirectBuffer;

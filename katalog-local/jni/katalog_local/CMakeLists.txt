@@ -27,16 +27,16 @@ include("${CMAKE_CURRENT_LIST_DIR}/cmake/Hardening.cmake")
 find_package(JNI REQUIRED)
 
 file(GLOB KATALOG_NATIVE_SOURCES CONFIGURE_DEPENDS "src/native/*.cpp")
-file(GLOB KATALOG_FILESYSTEM_LOCAL_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
+file(GLOB KATALOG_LOCAL_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 
 if(WIN32)
     file(GLOB KATALOG_NATIVE_PLATFORM_SOURCES CONFIGURE_DEPENDS "src/native/windows/*.cpp")
-    file(GLOB KATALOG_FILESYSTEM_LOCAL_PLATFORM_SOURCES CONFIGURE_DEPENDS "src/windows/*.cpp")
+    file(GLOB KATALOG_LOCAL_PLATFORM_SOURCES CONFIGURE_DEPENDS "src/windows/*.cpp")
 endif()
 
 if(APPLE)
     file(GLOB KATALOG_NATIVE_PLATFORM_SOURCES CONFIGURE_DEPENDS "src/native/darwin/*.cpp")
-    file(GLOB KATALOG_FILESYSTEM_LOCAL_PLATFORM_SOURCES CONFIGURE_DEPENDS "src/darwin/*.cpp")
+    file(GLOB KATALOG_LOCAL_PLATFORM_SOURCES CONFIGURE_DEPENDS "src/darwin/*.cpp")
 endif()
 
 add_library(katalog_native STATIC ${KATALOG_NATIVE_SOURCES} ${KATALOG_NATIVE_PLATFORM_SOURCES})
@@ -44,7 +44,7 @@ target_include_directories(katalog_native PUBLIC include)
 target_include_directories(katalog_native SYSTEM PUBLIC ${JNI_INCLUDE_DIRS})
 katalog_harden(katalog_native)
 
-add_library(katalog_local SHARED ${KATALOG_FILESYSTEM_LOCAL_SOURCES} ${KATALOG_FILESYSTEM_LOCAL_PLATFORM_SOURCES})
+add_library(katalog_local SHARED ${KATALOG_LOCAL_SOURCES} ${KATALOG_LOCAL_PLATFORM_SOURCES})
 target_include_directories(katalog_local PRIVATE include ${KREATE_JNI_INCLUDE_DIRS})
 target_link_libraries(katalog_local PRIVATE katalog_native)
 

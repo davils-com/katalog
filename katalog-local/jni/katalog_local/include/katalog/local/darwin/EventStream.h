@@ -16,7 +16,7 @@
 
 #pragma once
 
-#include "katalog/filesystem/local/darwin/EventQueue.h"
+#include "katalog/local/darwin/EventQueue.h"
 #include "katalog/native/DirectBuffer.h"
 #include "katalog/native/HandleTable.h"
 
@@ -25,7 +25,7 @@
 #include <jni.h>
 #include <string>
 
-namespace katalog::filesystem::local::darwin {
+namespace katalog::local::darwin {
 
 class EventStream final {
 public:

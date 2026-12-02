@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-#include "katalog/filesystem/local/windows/FileObject.h"
+#include "katalog/local/windows/FileObject.h"
 
 #include "katalog/native/Errors.h"
 #include "katalog/native/NativeResult.h"
 
-namespace katalog::filesystem::local::windows {
+namespace katalog::local::windows {
 
 using native::HandleTable;
 using native::NativeResult;

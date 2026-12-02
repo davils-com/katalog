@@ -22,7 +22,7 @@
 #include <string>
 #include <windows.h>
 
-namespace katalog::filesystem::local::windows {
+namespace katalog::local::windows {
 
 struct OpenRequest final {
     jint access;

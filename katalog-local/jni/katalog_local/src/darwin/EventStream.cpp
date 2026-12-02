@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "katalog/filesystem/local/darwin/EventStream.h"
+#include "katalog/local/darwin/EventStream.h"
 
 #include "katalog/native/Errors.h"
 #include "katalog/native/NativeResult.h"
@@ -24,7 +24,7 @@
 #include <span>
 #include <string_view>
 
-namespace katalog::filesystem::local::darwin {
+namespace katalog::local::darwin {
 
 using native::DirectBuffer;
 using native::HandleTable;
