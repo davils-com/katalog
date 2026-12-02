@@ -6,8 +6,8 @@ Security fixes are released for the latest minor version of the current major re
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | Yes       |
-| < 1.0   | No        |
+| 1.1.x   | Yes       |
+| < 1.1   | No        |
 
 ## Reporting a Vulnerability
 
@@ -45,7 +45,9 @@ The following are **in scope**:
 - a path, a name or a declaration that makes Katalog use memory or CPU beyond `FileLimits`, `FileSystemLimits` or
   `DirectoriesLimits`, or throw where its KDoc promises a typed result,
 - untrusted text that reaches a message, an event or a `toString` unescaped, so it can forge log lines or control a
-  terminal,
+  terminal, or a line that `appendLine` writes with a line break or another control character in it,
+- an append that writes outside the root of its mount, overwrites bytes that were flushed before, grows a file past
+  `maxFileSize`, or a rotation that renames or deletes a file the access rules of its mount deny,
 - native code of `katalog-local` that uses a handle after it was closed, reads or writes outside a buffer, or throws
   across JNI.
 
@@ -75,6 +77,13 @@ The following are **not** vulnerabilities in Katalog:
   there are unsupported. Without `FileSystemHandle.move`, a move is a copy and a delete, which is not atomic.
 - A part of a deflated entry of an archive is served from one entry inflated in memory per open archive, bounded by
   `ZipLimits.maxInMemorySize`.
+- An append is weaker than a write of a whole file: a crash can lose what was not flushed and can cut the last append.
+  On the local disk one append is one call with `O_APPEND`, or `FILE_APPEND_DATA` on Windows, up to one mebibyte per
+  call there; appends of several processes never land inside each other. The origin private file system shows the
+  appends of a channel only after a flush and commits them under a lock of the browser; a tab that writes the file
+  without that lock can overwrite them.
+- `follow` recognises a rotation by a smaller size or a new creation time; on a file system without creation times a
+  new file that grew past the read position between two looks is read from that position, not from its start.
 - `@DavilsInternal` is a compile-time opt-in, not an access boundary. Kotlin `internal` is public in JVM bytecode:
   Java code and reflection reach internal declarations through their mangled names. On the module path the
   `module-info` of each module exports only packages with public API; on the class path every class is reachable.

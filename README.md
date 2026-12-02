@@ -42,7 +42,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:katalog-bom:1.0.0"))
+    implementation(platform("com.davils:katalog-bom:1.1.0"))
     implementation("com.davils:katalog-core")
     implementation("com.davils:katalog-local")
     implementation("com.davils:katalog-archive")
@@ -53,18 +53,10 @@ dependencies {
 In a multiplatform project, declare it in `commonMain`; Gradle picks the artifact of each target. A Maven build names
 the JVM artifacts directly, such as `com.davils:katalog-core-jvm`.
 
-`katalog-local` loads its native library from an artifact per platform, which it does not pull in by itself in 1.0.0.
-Add the platforms the application runs on; without the one of Windows, the provider refuses every operation there, and
-without the one of macOS, it watches through the slower watcher of the JDK:
-
-```kotlin
-dependencies {
-    runtimeOnly("com.davils:katalog-local-macos-aarch64")
-    runtimeOnly("com.davils:katalog-local-macos-x86_64")
-    runtimeOnly("com.davils:katalog-local-windows-x86_64")
-    runtimeOnly("com.davils:katalog-local-windows-aarch64")
-}
-```
+`katalog-local` loads its native library from an artifact per platform, such as
+`com.davils:katalog-local-windows-x86_64`. Since 1.1.0 it brings the artifacts of macOS and Windows to the runtime of
+its consumers by itself; a build that declared them with `runtimeOnly` in 1.0.0 can drop those lines. Linux needs no
+native library.
 
 ## Storage directories
 
@@ -125,8 +117,8 @@ falls behind gets `Resynchronized`, and every call of a provider runs with a tim
   so replacing a directory with a link never redirects an operation; links are followed only inside the root, or not at
   all. A whole file is written to a staging file created with owner-only permissions, flushed, renamed over its target
   and the directory flushed; `CreateNew` claims its name first. Locks are taken by the identity of a file with a
-  timeout. Changes come from inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows, through a
-  small hardened C++ library.
+  timeout. Appends go through the same handle with `APPEND`, or `FILE_APPEND_DATA` on Windows. Changes come from
+  inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows, through a small hardened C++ library.
 - **Archives** (`katalog-archive`): ZIP and JAR archives are read by an own reader and inflater in common code,
   on every target, through the provider the archive lies on and never staged on a disk. The central directory is
   checked against every local header, every entry against its CRC-32, and entries, sizes, the compression ratio and the
@@ -134,6 +126,34 @@ falls behind gets `Resynchronized`, and every call of a provider runs with a tim
 - **Browser** (`katalog-web`): `opfs()` mounts the origin private file system with atomic writes, Web Locks
   shared between tabs and change hints from other tabs.
 - **Memory** (`katalog-core`): `memory()` for tests, caches and runtimes without a disk.
+
+## Logs
+
+```kotlin
+val log = files.appender(Path.parse("logs://inventory.log")) {
+    flush = FlushPolicy.Every(1.seconds)                   // or FlushPolicy.EachAppend, FlushPolicy.OnClose
+    rotation {
+        maxSize = 10L * 1024 * 1024                        // rotate before the file passes 10 MiB
+        keep = 5                                           // inventory.1.log … inventory.5.log
+    }
+}.getOrThrow()
+
+log.appendLine("server started on port 8080")              // one line, UTF-8
+log.append(bytes)                                          // raw bytes
+log.flush()                                                // durable and visible now
+log.close()                                                // flushes, then releases the file
+
+files.lines(Path.parse("logs://inventory.log")).collect { line -> }    // line by line, strict UTF-8
+files.follow(Path.parse("logs://inventory.log")).collect { line -> }   // like `tail -f`, follows a rotation
+```
+
+An appender writes only the bytes it appends, unlike `write` with `WriteMode.Append`, which copies the old content to
+stay atomic. One append is one call with the semantics of `O_APPEND`, so appenders of several processes never write
+into each other; a crash can lose what was not flushed and can cut the last append, but never touches what was
+flushed before. `appendLine` refuses a line break or another control character but the tab, so a value from input
+cannot forge a line; a line, a file and the files a rotation keeps are bounded by the limits of the mount. The local
+disk and memory append directly; the origin private file system keeps the appends of a channel until a flush commits
+them. A mount whose provider cannot append, such as an archive or Web Storage, answers `Unsupported`.
 
 ## Testing
 

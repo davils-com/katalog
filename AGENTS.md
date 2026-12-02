@@ -30,9 +30,11 @@ the file system.
 
 The root package of a module is `com.davils.katalog.<module without katalog->`, such as `com.davils.katalog.core`. Its
 Java module has the same name. Every multiplatform library module declares it in `src/jvmMain/java/module-info.java`
-and exports only packages with public API, never an `internal` package. `katalog-local` is an automatic module named
-`com.davils.katalog.local` in 1.0.0, and `katalog-testing` has no `module-info.java`, because `kore-testing` is an
-automatic module.
+and exports only packages with public API, never an `internal` package; `katalog-local` declares it in
+`src/main/java/module-info.java`. A new public package goes into the `module-info.java` of its module in the same
+change. `katalog-testing` has no `module-info.java`, because `kore-testing` is an automatic module. The published
+metadata of `katalog-local` names the native artifact of every platform as a runtime dependency, through the
+configuration `nativeLibraries` that `runtimeElements` extends.
 
 Katalog uses Kore and Knot wherever they have the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and
 violation codes, `Limits`, `SafeText`, `immutableList()`, `contained` and `attempted`, the native loader, the retry
@@ -156,6 +158,11 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   directory flushed. Locks are keyed by the identity of a file and every wait for one is bounded. An archive is
   checked entry by entry against its limits, its central directory against its local headers and every entry against
   its CRC; a hostile entry is skipped and reported, never extracted outside its archive.
+- **Appends write only their own bytes, and never more weakly than documented.** An `AppendableProvider` appends one
+  call at the end of the file it opened through the same confinement as a write, never by copying the old content;
+  a provider that cannot do that does not implement the capability, and the file system never falls back to
+  `WriteMode.Append`. An append is bounded by `maxFileSize`, `appendLine` refuses line breaks and other control
+  characters, and a rotation renames under the same checks as a move.
 - **Foreign code is contained.** Providers, observers and watchers of the application run inside `contained` or
   `attempted` of Kore. What they throw is counted and reported, never rethrown into the file system. Fatal errors
   pass through.
