@@ -1,0 +1,182 @@
+public final class com/davils/katalog/directories/DirectoriesBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getApplication ()Ljava/lang/String;
+	public final fun getEnvironment ()Lcom/davils/knot/environment/Environment;
+	public final fun getHome ()Ljava/lang/String;
+	public final fun getHost ()Lcom/davils/knot/platform/Host;
+	public final fun getPortableRoot ()Lcom/davils/katalog/directories/HostPath;
+	public final fun getQualifier ()Ljava/lang/String;
+	public final fun getTemporaryDirectory ()Ljava/lang/String;
+	public final fun override (Lcom/davils/katalog/directories/StorageArea;Lcom/davils/katalog/directories/HostPath;)V
+	public final fun setApplication (Ljava/lang/String;)V
+	public final fun setEnvironment (Lcom/davils/knot/environment/Environment;)V
+	public final fun setHome (Ljava/lang/String;)V
+	public final fun setHost (Lcom/davils/knot/platform/Host;)V
+	public final fun setPortableRoot (Lcom/davils/katalog/directories/HostPath;)V
+	public final fun setQualifier (Ljava/lang/String;)V
+	public final fun setTemporaryDirectory (Ljava/lang/String;)V
+}
+
+public final class com/davils/katalog/directories/DirectoriesConfiguration : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApplication ()Ljava/lang/String;
+	public final fun getEnvironment ()Lcom/davils/knot/environment/Environment;
+	public final fun getHome ()Ljava/lang/String;
+	public final fun getHost ()Lcom/davils/knot/platform/Host;
+	public final fun getOverrides ()Ljava/util/Map;
+	public final fun getPortableRoot ()Lcom/davils/katalog/directories/HostPath;
+	public final fun getQualifier ()Ljava/lang/String;
+	public final fun getStyle ()Lcom/davils/katalog/directories/PathStyle;
+	public final fun getTemporaryDirectory ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/directories/DirectoriesKt {
+	public static final fun directories (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/directories/StorageDirectories;
+}
+
+public final class com/davils/katalog/directories/DirectoriesLimits {
+	public static final field INSTANCE Lcom/davils/katalog/directories/DirectoriesLimits;
+	public static final field MAX_APPLICATION_LENGTH I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_PATH_LENGTH I
+	public static final field MAX_SEARCH_PATHS I
+}
+
+public final class com/davils/katalog/directories/DirectoriesViolationCodes {
+	public static final field INSTANCE Lcom/davils/katalog/directories/DirectoriesViolationCodes;
+	public final fun getDUPLICATE_OVERRIDE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_APPLICATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_QUALIFIER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSTYLE_MISMATCH-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/directories/HostPath : java/lang/Comparable {
+	public static final field Companion Lcom/davils/katalog/directories/HostPath$Companion;
+	public fun compareTo (Lcom/davils/katalog/directories/HostPath;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNames ()Ljava/util/List;
+	public final fun getParent ()Lcom/davils/katalog/directories/HostPath;
+	public final fun getRootText ()Ljava/lang/String;
+	public final fun getStyle ()Lcom/davils/katalog/directories/PathStyle;
+	public fun hashCode ()I
+	public final fun relativeTo (Lcom/davils/katalog/directories/HostPath;)Ljava/util/List;
+	public final fun resolve ([Ljava/lang/String;)Lcom/davils/katalog/directories/HostPath;
+	public final fun startsWith (Lcom/davils/katalog/directories/HostPath;)Z
+	public final fun toExtendedText ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/directories/HostPath$Companion {
+	public final fun parse (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPath;
+	public static synthetic fun parse$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPath;
+	public final fun parseOrNull (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPath;
+	public static synthetic fun parseOrNull$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPath;
+	public final fun problemOf (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPathProblem;
+	public static synthetic fun problemOf$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPathProblem;
+	public final fun problemOfName (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPathProblem;
+	public static synthetic fun problemOfName$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPathProblem;
+}
+
+public final class com/davils/katalog/directories/HostPathProblem : java/lang/Enum {
+	public static final field DeviceNamespace Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field Empty Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field InvalidCharacter Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field NameTooLong Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field NotAbsolute Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field ParentName Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field ReservedName Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field TooLong Lcom/davils/katalog/directories/HostPathProblem;
+	public static final field TrailingDotOrSpace Lcom/davils/katalog/directories/HostPathProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/directories/HostPathProblem;
+	public static fun values ()[Lcom/davils/katalog/directories/HostPathProblem;
+}
+
+public final class com/davils/katalog/directories/NioPathsKt {
+	public static final fun toHostPath (Ljava/nio/file/Path;)Lcom/davils/katalog/directories/HostPath;
+	public static final fun toNioPath (Lcom/davils/katalog/directories/HostPath;)Ljava/nio/file/Path;
+}
+
+public final class com/davils/katalog/directories/PathStyle : java/lang/Enum {
+	public static final field Companion Lcom/davils/katalog/directories/PathStyle$Companion;
+	public static final field Posix Lcom/davils/katalog/directories/PathStyle;
+	public static final field Windows Lcom/davils/katalog/directories/PathStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSeparator ()C
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/directories/PathStyle;
+	public static fun values ()[Lcom/davils/katalog/directories/PathStyle;
+}
+
+public final class com/davils/katalog/directories/PathStyle$Companion {
+	public final fun getCurrent ()Lcom/davils/katalog/directories/PathStyle;
+	public final fun of (Lcom/davils/knot/platform/HostSystem;)Lcom/davils/katalog/directories/PathStyle;
+}
+
+public final class com/davils/katalog/directories/StorageArea : java/lang/Enum {
+	public static final field Cache Lcom/davils/katalog/directories/StorageArea;
+	public static final field Config Lcom/davils/katalog/directories/StorageArea;
+	public static final field Data Lcom/davils/katalog/directories/StorageArea;
+	public static final field Logs Lcom/davils/katalog/directories/StorageArea;
+	public static final field Runtime Lcom/davils/katalog/directories/StorageArea;
+	public static final field State Lcom/davils/katalog/directories/StorageArea;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getIdentifier ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/directories/StorageArea;
+	public static fun values ()[Lcom/davils/katalog/directories/StorageArea;
+}
+
+public final class com/davils/katalog/directories/StorageDirectories {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApplication ()Ljava/lang/String;
+	public final fun getGaps ()Ljava/util/Map;
+	public final fun getLeaf ()Ljava/lang/String;
+	public final fun getQualifier ()Ljava/lang/String;
+	public final fun getRefusedVariables ()Ljava/util/List;
+	public final fun getStyle ()Lcom/davils/katalog/directories/PathStyle;
+	public fun hashCode ()I
+	public final fun location (Lcom/davils/katalog/directories/StorageArea;)Lcom/davils/katalog/directories/StorageLocation;
+	public final fun path (Lcom/davils/katalog/directories/StorageArea;)Lcom/davils/katalog/directories/HostPath;
+	public final fun pathOrNull (Lcom/davils/katalog/directories/StorageArea;)Lcom/davils/katalog/directories/HostPath;
+	public final fun searchPaths (Lcom/davils/katalog/directories/StorageArea;)Ljava/util/List;
+	public final fun systemPaths (Lcom/davils/katalog/directories/StorageArea;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/directories/StorageGap : java/lang/Enum {
+	public static final field HomeUnknown Lcom/davils/katalog/directories/StorageGap;
+	public static final field RuntimeUnsupported Lcom/davils/katalog/directories/StorageGap;
+	public static final field SystemUnknown Lcom/davils/katalog/directories/StorageGap;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/directories/StorageGap;
+	public static fun values ()[Lcom/davils/katalog/directories/StorageGap;
+}
+
+public abstract interface class com/davils/katalog/directories/StorageLocation {
+	public abstract fun getArea ()Lcom/davils/katalog/directories/StorageArea;
+	public abstract fun getPathOrNull ()Lcom/davils/katalog/directories/HostPath;
+}
+
+public final class com/davils/katalog/directories/StorageLocation$Missing : com/davils/katalog/directories/StorageLocation {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getArea ()Lcom/davils/katalog/directories/StorageArea;
+	public final fun getGap ()Lcom/davils/katalog/directories/StorageGap;
+	public fun getPathOrNull ()Lcom/davils/katalog/directories/HostPath;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/directories/StorageLocation$Resolved : com/davils/katalog/directories/StorageLocation {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getArea ()Lcom/davils/katalog/directories/StorageArea;
+	public final fun getPath ()Lcom/davils/katalog/directories/HostPath;
+	public fun getPathOrNull ()Lcom/davils/katalog/directories/HostPath;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

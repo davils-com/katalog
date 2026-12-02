@@ -1,0 +1,237 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:katalog-directories>
+final enum class com.davils.katalog.directories/HostPathProblem : kotlin/Enum<com.davils.katalog.directories/HostPathProblem> { // com.davils.katalog.directories/HostPathProblem|null[0]
+    enum entry DeviceNamespace // com.davils.katalog.directories/HostPathProblem.DeviceNamespace|null[0]
+    enum entry Empty // com.davils.katalog.directories/HostPathProblem.Empty|null[0]
+    enum entry InvalidCharacter // com.davils.katalog.directories/HostPathProblem.InvalidCharacter|null[0]
+    enum entry NameTooLong // com.davils.katalog.directories/HostPathProblem.NameTooLong|null[0]
+    enum entry NotAbsolute // com.davils.katalog.directories/HostPathProblem.NotAbsolute|null[0]
+    enum entry ParentName // com.davils.katalog.directories/HostPathProblem.ParentName|null[0]
+    enum entry ReservedName // com.davils.katalog.directories/HostPathProblem.ReservedName|null[0]
+    enum entry TooLong // com.davils.katalog.directories/HostPathProblem.TooLong|null[0]
+    enum entry TrailingDotOrSpace // com.davils.katalog.directories/HostPathProblem.TrailingDotOrSpace|null[0]
+
+    final val entries // com.davils.katalog.directories/HostPathProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.directories/HostPathProblem> // com.davils.katalog.directories/HostPathProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.directories/HostPathProblem // com.davils.katalog.directories/HostPathProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.directories/HostPathProblem> // com.davils.katalog.directories/HostPathProblem.values|values#static(){}[0]
+}
+
+final enum class com.davils.katalog.directories/PathStyle : kotlin/Enum<com.davils.katalog.directories/PathStyle> { // com.davils.katalog.directories/PathStyle|null[0]
+    enum entry Posix // com.davils.katalog.directories/PathStyle.Posix|null[0]
+    enum entry Windows // com.davils.katalog.directories/PathStyle.Windows|null[0]
+
+    final val entries // com.davils.katalog.directories/PathStyle.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.directories/PathStyle> // com.davils.katalog.directories/PathStyle.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val separator // com.davils.katalog.directories/PathStyle.separator|{}separator[0]
+        final fun <get-separator>(): kotlin/Char // com.davils.katalog.directories/PathStyle.separator.<get-separator>|<get-separator>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/PathStyle.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.directories/PathStyle> // com.davils.katalog.directories/PathStyle.values|values#static(){}[0]
+
+    final object Companion { // com.davils.katalog.directories/PathStyle.Companion|null[0]
+        final val current // com.davils.katalog.directories/PathStyle.Companion.current|{}current[0]
+            final fun <get-current>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/PathStyle.Companion.current.<get-current>|<get-current>(){}[0]
+
+        final fun of(com.davils.knot.platform/HostSystem): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/PathStyle.Companion.of|of(com.davils.knot.platform.HostSystem){}[0]
+    }
+}
+
+final enum class com.davils.katalog.directories/StorageArea : kotlin/Enum<com.davils.katalog.directories/StorageArea> { // com.davils.katalog.directories/StorageArea|null[0]
+    enum entry Cache // com.davils.katalog.directories/StorageArea.Cache|null[0]
+    enum entry Config // com.davils.katalog.directories/StorageArea.Config|null[0]
+    enum entry Data // com.davils.katalog.directories/StorageArea.Data|null[0]
+    enum entry Logs // com.davils.katalog.directories/StorageArea.Logs|null[0]
+    enum entry Runtime // com.davils.katalog.directories/StorageArea.Runtime|null[0]
+    enum entry State // com.davils.katalog.directories/StorageArea.State|null[0]
+
+    final val entries // com.davils.katalog.directories/StorageArea.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.directories/StorageArea> // com.davils.katalog.directories/StorageArea.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val identifier // com.davils.katalog.directories/StorageArea.identifier|{}identifier[0]
+        final fun <get-identifier>(): kotlin/String // com.davils.katalog.directories/StorageArea.identifier.<get-identifier>|<get-identifier>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.katalog.directories/StorageArea.toString|toString(){}[0]
+    final fun valueOf(kotlin/String): com.davils.katalog.directories/StorageArea // com.davils.katalog.directories/StorageArea.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.directories/StorageArea> // com.davils.katalog.directories/StorageArea.values|values#static(){}[0]
+}
+
+final enum class com.davils.katalog.directories/StorageGap : kotlin/Enum<com.davils.katalog.directories/StorageGap> { // com.davils.katalog.directories/StorageGap|null[0]
+    enum entry HomeUnknown // com.davils.katalog.directories/StorageGap.HomeUnknown|null[0]
+    enum entry RuntimeUnsupported // com.davils.katalog.directories/StorageGap.RuntimeUnsupported|null[0]
+    enum entry SystemUnknown // com.davils.katalog.directories/StorageGap.SystemUnknown|null[0]
+
+    final val entries // com.davils.katalog.directories/StorageGap.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.directories/StorageGap> // com.davils.katalog.directories/StorageGap.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.directories/StorageGap // com.davils.katalog.directories/StorageGap.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.directories/StorageGap> // com.davils.katalog.directories/StorageGap.values|values#static(){}[0]
+}
+
+sealed interface com.davils.katalog.directories/StorageLocation { // com.davils.katalog.directories/StorageLocation|null[0]
+    abstract val area // com.davils.katalog.directories/StorageLocation.area|{}area[0]
+        abstract fun <get-area>(): com.davils.katalog.directories/StorageArea // com.davils.katalog.directories/StorageLocation.area.<get-area>|<get-area>(){}[0]
+    abstract val pathOrNull // com.davils.katalog.directories/StorageLocation.pathOrNull|{}pathOrNull[0]
+        abstract fun <get-pathOrNull>(): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/StorageLocation.pathOrNull.<get-pathOrNull>|<get-pathOrNull>(){}[0]
+
+    final class Missing : com.davils.katalog.directories/StorageLocation { // com.davils.katalog.directories/StorageLocation.Missing|null[0]
+        final val area // com.davils.katalog.directories/StorageLocation.Missing.area|{}area[0]
+            final fun <get-area>(): com.davils.katalog.directories/StorageArea // com.davils.katalog.directories/StorageLocation.Missing.area.<get-area>|<get-area>(){}[0]
+        final val gap // com.davils.katalog.directories/StorageLocation.Missing.gap|{}gap[0]
+            final fun <get-gap>(): com.davils.katalog.directories/StorageGap // com.davils.katalog.directories/StorageLocation.Missing.gap.<get-gap>|<get-gap>(){}[0]
+        final val pathOrNull // com.davils.katalog.directories/StorageLocation.Missing.pathOrNull|{}pathOrNull[0]
+            final fun <get-pathOrNull>(): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/StorageLocation.Missing.pathOrNull.<get-pathOrNull>|<get-pathOrNull>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/StorageLocation.Missing.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.directories/StorageLocation.Missing.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.directories/StorageLocation.Missing.toString|toString(){}[0]
+    }
+
+    final class Resolved : com.davils.katalog.directories/StorageLocation { // com.davils.katalog.directories/StorageLocation.Resolved|null[0]
+        final val area // com.davils.katalog.directories/StorageLocation.Resolved.area|{}area[0]
+            final fun <get-area>(): com.davils.katalog.directories/StorageArea // com.davils.katalog.directories/StorageLocation.Resolved.area.<get-area>|<get-area>(){}[0]
+        final val path // com.davils.katalog.directories/StorageLocation.Resolved.path|{}path[0]
+            final fun <get-path>(): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/StorageLocation.Resolved.path.<get-path>|<get-path>(){}[0]
+        final val pathOrNull // com.davils.katalog.directories/StorageLocation.Resolved.pathOrNull|{}pathOrNull[0]
+            final fun <get-pathOrNull>(): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/StorageLocation.Resolved.pathOrNull.<get-pathOrNull>|<get-pathOrNull>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/StorageLocation.Resolved.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.directories/StorageLocation.Resolved.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.directories/StorageLocation.Resolved.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.katalog.directories/DirectoriesBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.directories/DirectoriesConfiguration> { // com.davils.katalog.directories/DirectoriesBuilder|null[0]
+    final var application // com.davils.katalog.directories/DirectoriesBuilder.application|{}application[0]
+        final fun <get-application>(): kotlin/String // com.davils.katalog.directories/DirectoriesBuilder.application.<get-application>|<get-application>(){}[0]
+        final fun <set-application>(kotlin/String) // com.davils.katalog.directories/DirectoriesBuilder.application.<set-application>|<set-application>(kotlin.String){}[0]
+    final var environment // com.davils.katalog.directories/DirectoriesBuilder.environment|{}environment[0]
+        final fun <get-environment>(): com.davils.knot.environment/Environment // com.davils.katalog.directories/DirectoriesBuilder.environment.<get-environment>|<get-environment>(){}[0]
+        final fun <set-environment>(com.davils.knot.environment/Environment) // com.davils.katalog.directories/DirectoriesBuilder.environment.<set-environment>|<set-environment>(com.davils.knot.environment.Environment){}[0]
+    final var home // com.davils.katalog.directories/DirectoriesBuilder.home|{}home[0]
+        final fun <get-home>(): kotlin/String? // com.davils.katalog.directories/DirectoriesBuilder.home.<get-home>|<get-home>(){}[0]
+        final fun <set-home>(kotlin/String?) // com.davils.katalog.directories/DirectoriesBuilder.home.<set-home>|<set-home>(kotlin.String?){}[0]
+    final var host // com.davils.katalog.directories/DirectoriesBuilder.host|{}host[0]
+        final fun <get-host>(): com.davils.knot.platform/Host // com.davils.katalog.directories/DirectoriesBuilder.host.<get-host>|<get-host>(){}[0]
+        final fun <set-host>(com.davils.knot.platform/Host) // com.davils.katalog.directories/DirectoriesBuilder.host.<set-host>|<set-host>(com.davils.knot.platform.Host){}[0]
+    final var portableRoot // com.davils.katalog.directories/DirectoriesBuilder.portableRoot|{}portableRoot[0]
+        final fun <get-portableRoot>(): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/DirectoriesBuilder.portableRoot.<get-portableRoot>|<get-portableRoot>(){}[0]
+        final fun <set-portableRoot>(com.davils.katalog.directories/HostPath?) // com.davils.katalog.directories/DirectoriesBuilder.portableRoot.<set-portableRoot>|<set-portableRoot>(com.davils.katalog.directories.HostPath?){}[0]
+    final var qualifier // com.davils.katalog.directories/DirectoriesBuilder.qualifier|{}qualifier[0]
+        final fun <get-qualifier>(): kotlin/String? // com.davils.katalog.directories/DirectoriesBuilder.qualifier.<get-qualifier>|<get-qualifier>(){}[0]
+        final fun <set-qualifier>(kotlin/String?) // com.davils.katalog.directories/DirectoriesBuilder.qualifier.<set-qualifier>|<set-qualifier>(kotlin.String?){}[0]
+    final var temporaryDirectory // com.davils.katalog.directories/DirectoriesBuilder.temporaryDirectory|{}temporaryDirectory[0]
+        final fun <get-temporaryDirectory>(): kotlin/String? // com.davils.katalog.directories/DirectoriesBuilder.temporaryDirectory.<get-temporaryDirectory>|<get-temporaryDirectory>(){}[0]
+        final fun <set-temporaryDirectory>(kotlin/String?) // com.davils.katalog.directories/DirectoriesBuilder.temporaryDirectory.<set-temporaryDirectory>|<set-temporaryDirectory>(kotlin.String?){}[0]
+
+    final fun override(com.davils.katalog.directories/StorageArea, com.davils.katalog.directories/HostPath) // com.davils.katalog.directories/DirectoriesBuilder.override|override(com.davils.katalog.directories.StorageArea;com.davils.katalog.directories.HostPath){}[0]
+}
+
+final class com.davils.katalog.directories/DirectoriesConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.katalog.directories/DirectoriesConfiguration|null[0]
+    final val application // com.davils.katalog.directories/DirectoriesConfiguration.application|{}application[0]
+        final fun <get-application>(): kotlin/String // com.davils.katalog.directories/DirectoriesConfiguration.application.<get-application>|<get-application>(){}[0]
+    final val environment // com.davils.katalog.directories/DirectoriesConfiguration.environment|{}environment[0]
+        final fun <get-environment>(): com.davils.knot.environment/Environment // com.davils.katalog.directories/DirectoriesConfiguration.environment.<get-environment>|<get-environment>(){}[0]
+    final val home // com.davils.katalog.directories/DirectoriesConfiguration.home|{}home[0]
+        final fun <get-home>(): kotlin/String? // com.davils.katalog.directories/DirectoriesConfiguration.home.<get-home>|<get-home>(){}[0]
+    final val host // com.davils.katalog.directories/DirectoriesConfiguration.host|{}host[0]
+        final fun <get-host>(): com.davils.knot.platform/Host // com.davils.katalog.directories/DirectoriesConfiguration.host.<get-host>|<get-host>(){}[0]
+    final val overrides // com.davils.katalog.directories/DirectoriesConfiguration.overrides|{}overrides[0]
+        final fun <get-overrides>(): kotlin.collections/Map<com.davils.katalog.directories/StorageArea, com.davils.katalog.directories/HostPath> // com.davils.katalog.directories/DirectoriesConfiguration.overrides.<get-overrides>|<get-overrides>(){}[0]
+    final val portableRoot // com.davils.katalog.directories/DirectoriesConfiguration.portableRoot|{}portableRoot[0]
+        final fun <get-portableRoot>(): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/DirectoriesConfiguration.portableRoot.<get-portableRoot>|<get-portableRoot>(){}[0]
+    final val qualifier // com.davils.katalog.directories/DirectoriesConfiguration.qualifier|{}qualifier[0]
+        final fun <get-qualifier>(): kotlin/String? // com.davils.katalog.directories/DirectoriesConfiguration.qualifier.<get-qualifier>|<get-qualifier>(){}[0]
+    final val style // com.davils.katalog.directories/DirectoriesConfiguration.style|{}style[0]
+        final fun <get-style>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/DirectoriesConfiguration.style.<get-style>|<get-style>(){}[0]
+    final val temporaryDirectory // com.davils.katalog.directories/DirectoriesConfiguration.temporaryDirectory|{}temporaryDirectory[0]
+        final fun <get-temporaryDirectory>(): kotlin/String? // com.davils.katalog.directories/DirectoriesConfiguration.temporaryDirectory.<get-temporaryDirectory>|<get-temporaryDirectory>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.directories/DirectoriesConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/DirectoriesConfiguration.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.directories/DirectoriesConfiguration.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.directories/DirectoriesConfiguration.toString|toString(){}[0]
+}
+
+final class com.davils.katalog.directories/HostPath : kotlin/Comparable<com.davils.katalog.directories/HostPath> { // com.davils.katalog.directories/HostPath|null[0]
+    final val name // com.davils.katalog.directories/HostPath.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.davils.katalog.directories/HostPath.name.<get-name>|<get-name>(){}[0]
+    final val names // com.davils.katalog.directories/HostPath.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/List<kotlin/String> // com.davils.katalog.directories/HostPath.names.<get-names>|<get-names>(){}[0]
+    final val parent // com.davils.katalog.directories/HostPath.parent|{}parent[0]
+        final fun <get-parent>(): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/HostPath.parent.<get-parent>|<get-parent>(){}[0]
+    final val rootText // com.davils.katalog.directories/HostPath.rootText|{}rootText[0]
+        final fun <get-rootText>(): kotlin/String // com.davils.katalog.directories/HostPath.rootText.<get-rootText>|<get-rootText>(){}[0]
+    final val style // com.davils.katalog.directories/HostPath.style|{}style[0]
+        final fun <get-style>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/HostPath.style.<get-style>|<get-style>(){}[0]
+
+    final fun compareTo(com.davils.katalog.directories/HostPath): kotlin/Int // com.davils.katalog.directories/HostPath.compareTo|compareTo(com.davils.katalog.directories.HostPath){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/HostPath.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.directories/HostPath.hashCode|hashCode(){}[0]
+    final fun relativeTo(com.davils.katalog.directories/HostPath): kotlin.collections/List<kotlin/String>? // com.davils.katalog.directories/HostPath.relativeTo|relativeTo(com.davils.katalog.directories.HostPath){}[0]
+    final fun resolve(kotlin/Array<out kotlin/String>...): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/HostPath.resolve|resolve(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun startsWith(com.davils.katalog.directories/HostPath): kotlin/Boolean // com.davils.katalog.directories/HostPath.startsWith|startsWith(com.davils.katalog.directories.HostPath){}[0]
+    final fun toExtendedText(): kotlin/String // com.davils.katalog.directories/HostPath.toExtendedText|toExtendedText(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.directories/HostPath.toString|toString(){}[0]
+
+    final object Companion { // com.davils.katalog.directories/HostPath.Companion|null[0]
+        final fun parse(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/HostPath.Companion.parse|parse(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
+        final fun parseOrNull(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/HostPath.Companion.parseOrNull|parseOrNull(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
+        final fun problemOf(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPathProblem? // com.davils.katalog.directories/HostPath.Companion.problemOf|problemOf(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
+        final fun problemOfName(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPathProblem? // com.davils.katalog.directories/HostPath.Companion.problemOfName|problemOfName(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
+    }
+}
+
+final class com.davils.katalog.directories/StorageDirectories { // com.davils.katalog.directories/StorageDirectories|null[0]
+    final val application // com.davils.katalog.directories/StorageDirectories.application|{}application[0]
+        final fun <get-application>(): kotlin/String // com.davils.katalog.directories/StorageDirectories.application.<get-application>|<get-application>(){}[0]
+    final val gaps // com.davils.katalog.directories/StorageDirectories.gaps|{}gaps[0]
+        final fun <get-gaps>(): kotlin.collections/Map<com.davils.katalog.directories/StorageArea, com.davils.katalog.directories/StorageGap> // com.davils.katalog.directories/StorageDirectories.gaps.<get-gaps>|<get-gaps>(){}[0]
+    final val leaf // com.davils.katalog.directories/StorageDirectories.leaf|{}leaf[0]
+        final fun <get-leaf>(): kotlin/String // com.davils.katalog.directories/StorageDirectories.leaf.<get-leaf>|<get-leaf>(){}[0]
+    final val qualifier // com.davils.katalog.directories/StorageDirectories.qualifier|{}qualifier[0]
+        final fun <get-qualifier>(): kotlin/String? // com.davils.katalog.directories/StorageDirectories.qualifier.<get-qualifier>|<get-qualifier>(){}[0]
+    final val refusedVariables // com.davils.katalog.directories/StorageDirectories.refusedVariables|{}refusedVariables[0]
+        final fun <get-refusedVariables>(): kotlin.collections/List<kotlin/String> // com.davils.katalog.directories/StorageDirectories.refusedVariables.<get-refusedVariables>|<get-refusedVariables>(){}[0]
+    final val style // com.davils.katalog.directories/StorageDirectories.style|{}style[0]
+        final fun <get-style>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/StorageDirectories.style.<get-style>|<get-style>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/StorageDirectories.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.directories/StorageDirectories.hashCode|hashCode(){}[0]
+    final fun location(com.davils.katalog.directories/StorageArea): com.davils.katalog.directories/StorageLocation // com.davils.katalog.directories/StorageDirectories.location|location(com.davils.katalog.directories.StorageArea){}[0]
+    final fun path(com.davils.katalog.directories/StorageArea): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/StorageDirectories.path|path(com.davils.katalog.directories.StorageArea){}[0]
+    final fun pathOrNull(com.davils.katalog.directories/StorageArea): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/StorageDirectories.pathOrNull|pathOrNull(com.davils.katalog.directories.StorageArea){}[0]
+    final fun searchPaths(com.davils.katalog.directories/StorageArea): kotlin.collections/List<com.davils.katalog.directories/HostPath> // com.davils.katalog.directories/StorageDirectories.searchPaths|searchPaths(com.davils.katalog.directories.StorageArea){}[0]
+    final fun systemPaths(com.davils.katalog.directories/StorageArea): kotlin.collections/List<com.davils.katalog.directories/HostPath> // com.davils.katalog.directories/StorageDirectories.systemPaths|systemPaths(com.davils.katalog.directories.StorageArea){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.directories/StorageDirectories.toString|toString(){}[0]
+}
+
+final object com.davils.katalog.directories/DirectoriesLimits { // com.davils.katalog.directories/DirectoriesLimits|null[0]
+    final const val MAX_APPLICATION_LENGTH // com.davils.katalog.directories/DirectoriesLimits.MAX_APPLICATION_LENGTH|{}MAX_APPLICATION_LENGTH[0]
+        final fun <get-MAX_APPLICATION_LENGTH>(): kotlin/Int // com.davils.katalog.directories/DirectoriesLimits.MAX_APPLICATION_LENGTH.<get-MAX_APPLICATION_LENGTH>|<get-MAX_APPLICATION_LENGTH>(){}[0]
+    final const val MAX_NAME_LENGTH // com.davils.katalog.directories/DirectoriesLimits.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
+        final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.davils.katalog.directories/DirectoriesLimits.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
+    final const val MAX_PATH_LENGTH // com.davils.katalog.directories/DirectoriesLimits.MAX_PATH_LENGTH|{}MAX_PATH_LENGTH[0]
+        final fun <get-MAX_PATH_LENGTH>(): kotlin/Int // com.davils.katalog.directories/DirectoriesLimits.MAX_PATH_LENGTH.<get-MAX_PATH_LENGTH>|<get-MAX_PATH_LENGTH>(){}[0]
+    final const val MAX_SEARCH_PATHS // com.davils.katalog.directories/DirectoriesLimits.MAX_SEARCH_PATHS|{}MAX_SEARCH_PATHS[0]
+        final fun <get-MAX_SEARCH_PATHS>(): kotlin/Int // com.davils.katalog.directories/DirectoriesLimits.MAX_SEARCH_PATHS.<get-MAX_SEARCH_PATHS>|<get-MAX_SEARCH_PATHS>(){}[0]
+}
+
+final object com.davils.katalog.directories/DirectoriesViolationCodes { // com.davils.katalog.directories/DirectoriesViolationCodes|null[0]
+    final val DUPLICATE_OVERRIDE // com.davils.katalog.directories/DirectoriesViolationCodes.DUPLICATE_OVERRIDE|{}DUPLICATE_OVERRIDE[0]
+        final fun <get-DUPLICATE_OVERRIDE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.directories/DirectoriesViolationCodes.DUPLICATE_OVERRIDE.<get-DUPLICATE_OVERRIDE>|<get-DUPLICATE_OVERRIDE>(){}[0]
+    final val INVALID_APPLICATION // com.davils.katalog.directories/DirectoriesViolationCodes.INVALID_APPLICATION|{}INVALID_APPLICATION[0]
+        final fun <get-INVALID_APPLICATION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.directories/DirectoriesViolationCodes.INVALID_APPLICATION.<get-INVALID_APPLICATION>|<get-INVALID_APPLICATION>(){}[0]
+    final val INVALID_QUALIFIER // com.davils.katalog.directories/DirectoriesViolationCodes.INVALID_QUALIFIER|{}INVALID_QUALIFIER[0]
+        final fun <get-INVALID_QUALIFIER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.directories/DirectoriesViolationCodes.INVALID_QUALIFIER.<get-INVALID_QUALIFIER>|<get-INVALID_QUALIFIER>(){}[0]
+    final val STYLE_MISMATCH // com.davils.katalog.directories/DirectoriesViolationCodes.STYLE_MISMATCH|{}STYLE_MISMATCH[0]
+        final fun <get-STYLE_MISMATCH>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.directories/DirectoriesViolationCodes.STYLE_MISMATCH.<get-STYLE_MISMATCH>|<get-STYLE_MISMATCH>(){}[0]
+}
+
+final fun com.davils.katalog.directories/directories(kotlin/Function1<com.davils.katalog.directories/DirectoriesBuilder, kotlin/Unit>): com.davils.katalog.directories/StorageDirectories // com.davils.katalog.directories/directories|directories(kotlin.Function1<com.davils.katalog.directories.DirectoriesBuilder,kotlin.Unit>){}[0]
