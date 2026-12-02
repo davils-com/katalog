@@ -23,7 +23,7 @@ package com.davils.katalog.core.limit
  */
 public enum class FileLimit {
     /**
-     * [FileLimits.maxFileSize], on a read or a write.
+     * [FileLimits.maxFileSize], on a read, a write or an append.
      *
      * @since 1.0.0
      */
@@ -108,4 +108,11 @@ public enum class FileLimit {
      * @since 1.0.0
      */
     StorageSpace,
+
+    /**
+     * [FileLimits.maxLineLength], one line that is read or appended.
+     *
+     * @since 1.1.0
+     */
+    LineLength,
 }

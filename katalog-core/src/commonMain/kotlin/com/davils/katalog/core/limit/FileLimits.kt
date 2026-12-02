@@ -36,6 +36,8 @@ import com.davils.kore.core.validation.ValidationScope
  * @property maxOperationEntries the most entries one recursive operation or walk visits.
  * @property maxOperationBytes the most bytes one recursive copy or move copies.
  * @property archive the limits of the archives a path lies in.
+ * @property maxLineLength the most bytes of one line that `lines`, `follow` and `appendLine` accept, the line break
+ * not counted; since 1.1.0.
  * @since 1.0.0
  */
 public class FileLimits internal constructor(
@@ -46,6 +48,7 @@ public class FileLimits internal constructor(
     public val maxOperationEntries: Int,
     public val maxOperationBytes: Long,
     public val archive: ArchiveLimits,
+    public val maxLineLength: Int,
 ) : Validatable {
     private val facts: List<Any>
         get() = listOf(
@@ -56,6 +59,7 @@ public class FileLimits internal constructor(
             maxOperationEntries,
             maxOperationBytes,
             archive,
+            maxLineLength,
         )
 
     override fun ValidationScope.validate() {
@@ -81,6 +85,11 @@ public class FileLimits internal constructor(
             value = maxOperationBytes,
             ceiling = FileSystemLimits.HARD_MAX_OPERATION_BYTES,
         )
+        inLimit(
+            property = ::maxLineLength,
+            value = maxLineLength.toLong(),
+            ceiling = FileSystemLimits.HARD_MAX_LINE_LENGTH.toLong(),
+        )
     }
 
     override fun equals(other: Any?): Boolean = other is FileLimits && facts == other.facts
@@ -89,7 +98,7 @@ public class FileLimits internal constructor(
 
     override fun toString(): String = "FileLimits(maxFileSize=$maxFileSize, maxEntries=$maxEntries, " +
         "maxDepth=$maxDepth, maxPathLength=$maxPathLength, maxOperationEntries=$maxOperationEntries, " +
-        "maxOperationBytes=$maxOperationBytes, archive=$archive)"
+        "maxOperationBytes=$maxOperationBytes, archive=$archive, maxLineLength=$maxLineLength)"
 
     /**
      * Holds the default limits.

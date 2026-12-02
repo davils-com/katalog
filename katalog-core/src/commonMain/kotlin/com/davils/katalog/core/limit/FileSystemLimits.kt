@@ -156,6 +156,20 @@ public object FileSystemLimits {
     public const val HARD_MAX_OPERATION_BYTES: Long = 1L shl 44
 
     /**
+     * The ceiling of [FileLimits.maxLineLength]: sixteen mebibytes.
+     *
+     * @since 1.1.0
+     */
+    public const val HARD_MAX_LINE_LENGTH: Int = 16 shl 20
+
+    /**
+     * The most rotated files an appender keeps.
+     *
+     * @since 1.1.0
+     */
+    public const val MAX_ROTATED_FILES: Int = 1_000
+
+    /**
      * The ceiling of the number of entries of an archive.
      *
      * @since 1.0.0

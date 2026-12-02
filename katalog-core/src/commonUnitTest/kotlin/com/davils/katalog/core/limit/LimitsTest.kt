@@ -78,7 +78,7 @@ class LimitsTest : FunSpec({
             FileLimits.DEFAULT.toString() shouldBe "FileLimits(maxFileSize=67108864, maxEntries=100000, maxDepth=64, " +
                 "maxPathLength=4096, maxOperationEntries=1000000, maxOperationBytes=4294967296, archive=" +
                 "ArchiveLimits(maxEntries=100000, maxUncompressedBytes=1073741824, maxCompressionRatio=100, " +
-                "maxNesting=3))"
+                "maxNesting=3), maxLineLength=65536)"
         }
     }
 })

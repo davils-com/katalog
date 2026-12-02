@@ -81,6 +81,14 @@ public class FileLimitsBuilder internal constructor() : ValidatingBuilder<FileLi
     public var archive: ArchiveLimits = ArchiveLimits.DEFAULT
 
     /**
+     * The most bytes of one line that `lines`, `follow` and `appendLine` accept, the line break not counted, at most
+     * [FileSystemLimits.HARD_MAX_LINE_LENGTH]; 64 kibibytes by default.
+     *
+     * @since 1.1.0
+     */
+    public var maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH
+
+    /**
      * Declares the limits of archives.
      *
      * @param block declares the limits.
@@ -98,6 +106,7 @@ public class FileLimitsBuilder internal constructor() : ValidatingBuilder<FileLi
         maxOperationEntries = maxOperationEntries,
         maxOperationBytes = maxOperationBytes,
         archive = archive,
+        maxLineLength = maxLineLength,
     )
 
     /**
@@ -147,5 +156,12 @@ public class FileLimitsBuilder internal constructor() : ValidatingBuilder<FileLi
          * @since 1.0.0
          */
         public const val DEFAULT_MAX_OPERATION_BYTES: Long = 4L shl 30
+
+        /**
+         * The default of [maxLineLength].
+         *
+         * @since 1.1.0
+         */
+        public const val DEFAULT_MAX_LINE_LENGTH: Int = 64 shl 10
     }
 }
