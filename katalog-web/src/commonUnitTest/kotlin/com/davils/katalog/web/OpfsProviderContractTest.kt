@@ -26,6 +26,7 @@ private val capabilities: Set<ProviderCapability> = setOf(
     ProviderCapability.Move,
     ProviderCapability.Watch,
     ProviderCapability.Lock,
+    ProviderCapability.Append,
 )
 
 class OpfsProviderContractTest : FunSpec({

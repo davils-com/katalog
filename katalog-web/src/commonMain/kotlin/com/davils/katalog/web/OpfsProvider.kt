@@ -24,6 +24,8 @@ import com.davils.katalog.core.file.FileKind
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.provider.AppendChannel
+import com.davils.katalog.core.provider.AppendableProvider
 import com.davils.katalog.core.provider.DirectoryEntry
 import com.davils.katalog.core.provider.LockableProvider
 import com.davils.katalog.core.provider.MovableProvider
@@ -39,6 +41,8 @@ import com.davils.katalog.web.internal.BrowserResult
 import com.davils.katalog.web.internal.Located
 import com.davils.katalog.web.internal.LockMode
 import com.davils.katalog.web.internal.LockNames
+import com.davils.katalog.web.internal.OpfsAppendChannel
+import com.davils.katalog.web.internal.OpfsCommits
 import com.davils.katalog.web.internal.OpfsFailures
 import com.davils.katalog.web.internal.OpfsFile
 import com.davils.katalog.web.internal.OpfsHints
@@ -61,6 +65,7 @@ import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
 
 private const val LOCK: String = "lock:"
+private const val APPEND: String = "append:"
 private const val SEPARATOR: String = "/"
 
 /**
@@ -102,11 +107,16 @@ public class OpfsProvider internal constructor(
      */
     public val configuration: OpfsProviderConfiguration,
     private val seams: OpfsSeams,
-) : WritableProvider, MovableProvider, LockableProvider, WatchableProvider {
+) : WritableProvider, AppendableProvider, MovableProvider, LockableProvider, WatchableProvider {
     private val tree: OpfsTree = OpfsTree(seams.backend, configuration.root)
     private val writes: OpfsWrites = OpfsWrites(tree)
     private val moves: OpfsMoves = OpfsMoves(tree)
     private val hints: OpfsHints = OpfsHints(configuration, seams)
+    private val commits: OpfsCommits = OpfsCommits(
+        tree = tree,
+        locks = seams.locks,
+        lockName = LockNames.of(namespace = configuration.namespace, resource = APPEND + configuration.root),
+    )
     private val state: Guard = guard()
     private var isShut: Boolean = false
 
@@ -158,6 +168,9 @@ public class OpfsProvider internal constructor(
     ): ProviderResult<FileAttributes> = changing(path, UNSUPPORTED_WRITE, ProviderHint.Touched(path)) {
         writes.write(path, WriteRequest(chunks = chunks, mode = mode, maxSize = maxSize))
     }
+
+    override suspend fun openAppend(path: RelativePath): ProviderResult<AppendChannel> =
+        changing(path, UNSUPPORTED_WRITE, ProviderHint.Touched(path)) { appendable(path) }
 
     override suspend fun createDirectory(path: RelativePath): ProviderResult<FileAttributes> =
         changing(path, UNSUPPORTED_CREATE, ProviderHint.Touched(path)) {
@@ -243,6 +256,19 @@ public class OpfsProvider internal constructor(
                 is Located.Directory -> ProviderResult.Failure(NOT_A_FILE)
             }
         }
+
+    private suspend fun appendable(path: RelativePath): ProviderResult<AppendChannel> {
+        val name = path.name ?: return UNSUPPORTED_WRITE
+        val parent = OpfsFailures.provided(tree.parentOf(path, create = true), FileOperation.Write, NOT_A_DIRECTORY)
+        val file = parent.flatMap { directory ->
+            OpfsFailures.provided(directory.file(name = name, create = true), FileOperation.Write, NOT_A_FILE)
+        }
+        return file.flatMap { found ->
+            OpfsFailures.provided(found.facts(), FileOperation.Write).map { facts ->
+                OpfsAppendChannel(file = found, commits = commits, opened = facts.size) { !isClosed }
+            }
+        }
+    }
 
     private suspend fun deleted(path: RelativePath): ProviderResult<Unit> =
         OpfsFailures.provided(tree.locate(path), FileOperation.Delete).flatMap { found ->

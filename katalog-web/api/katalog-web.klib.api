@@ -57,7 +57,7 @@ sealed interface com.davils.katalog.web/WebStorageEvent { // com.davils.katalog.
     }
 }
 
-final class com.davils.katalog.web/OpfsProvider : com.davils.katalog.core.provider/LockableProvider, com.davils.katalog.core.provider/MovableProvider, com.davils.katalog.core.provider/WatchableProvider, com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.web/OpfsProvider|null[0]
+final class com.davils.katalog.web/OpfsProvider : com.davils.katalog.core.provider/AppendableProvider, com.davils.katalog.core.provider/LockableProvider, com.davils.katalog.core.provider/MovableProvider, com.davils.katalog.core.provider/WatchableProvider, com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.web/OpfsProvider|null[0]
     final val configuration // com.davils.katalog.web/OpfsProvider.configuration|{}configuration[0]
         final fun <get-configuration>(): com.davils.katalog.web/OpfsProviderConfiguration // com.davils.katalog.web/OpfsProvider.configuration.<get-configuration>|<get-configuration>(){}[0]
     final val isClosed // com.davils.katalog.web/OpfsProvider.isClosed|{}isClosed[0]
@@ -73,6 +73,7 @@ final class com.davils.katalog.web/OpfsProvider : com.davils.katalog.core.provid
     final suspend fun list(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<kotlin.collections/List<com.davils.katalog.core.provider/DirectoryEntry>> // com.davils.katalog.web/OpfsProvider.list|list(com.davils.katalog.core.path.RelativePath){}[0]
     final suspend fun lock(com.davils.katalog.core.path/RelativePath, kotlin/Boolean, kotlin.time/Duration): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/ProviderLock> // com.davils.katalog.web/OpfsProvider.lock|lock(com.davils.katalog.core.path.RelativePath;kotlin.Boolean;kotlin.time.Duration){}[0]
     final suspend fun move(com.davils.katalog.core.path/RelativePath, com.davils.katalog.core.path/RelativePath, kotlin/Boolean): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.web/OpfsProvider.move|move(com.davils.katalog.core.path.RelativePath;com.davils.katalog.core.path.RelativePath;kotlin.Boolean){}[0]
+    final suspend fun openAppend(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/AppendChannel> // com.davils.katalog.web/OpfsProvider.openAppend|openAppend(com.davils.katalog.core.path.RelativePath){}[0]
     final suspend fun requestPersistence(): com.davils.katalog.core.provider/ProviderResult<kotlin/Boolean> // com.davils.katalog.web/OpfsProvider.requestPersistence|requestPersistence(){}[0]
     final suspend fun usage(): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.web/OpfsUsage> // com.davils.katalog.web/OpfsProvider.usage|usage(){}[0]
     final suspend fun watch(): com.davils.katalog.core.provider/ProviderResult<kotlinx.coroutines.flow/Flow<com.davils.katalog.core.provider/ProviderHint>> // com.davils.katalog.web/OpfsProvider.watch|watch(){}[0]
