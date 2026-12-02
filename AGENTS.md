@@ -273,9 +273,9 @@ CMake of a platform returns early on every other platform, so Linux builds no C+
 ## Kore internals
 
 Katalog opts into these `@DavilsInternal` declarations of Kore; Kore changes them only in a major version:
-`SafeText.text`, `SafeText.quoted`, `SafeText.isSafe`, `SafeText.REDACTED`, `immutableList`, `immutableSet`,
-`immutableMap`, `guard`, `OrderedMap`, `OrderedSet`, `DavilsPlatformBinding`, `NativeResult`, `NativeLibrary`,
-`NativeLoader`, `grownDelay`, `equalJitter` and `WorkBudget`; it uses `SingleFlight`, an `@DavilsExperimental`
+`SafeText.quoted`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `OrderedMap`,
+`DavilsPlatformBinding`, `NativeResult`, `NativeLibrary`, `NativeLoader`, `grownDelay`, `equalJitter` and
+`WorkBudget`; it uses `SingleFlight`, an `@DavilsExperimental`
 declaration, internally only. A new use is added here and to the table of Kore's `AGENTS.md`.
 
 ## Public API
