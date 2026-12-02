@@ -53,6 +53,19 @@ dependencies {
 In a multiplatform project, declare it in `commonMain`; Gradle picks the artifact of each target. A Maven build names
 the JVM artifacts directly, such as `com.davils:katalog-core-jvm`.
 
+`katalog-local` loads its native library from an artifact per platform, which it does not pull in by itself in 1.0.0.
+Add the platforms the application runs on; without the one of Windows, the provider refuses every operation there, and
+without the one of macOS, it watches through the slower watcher of the JDK:
+
+```kotlin
+dependencies {
+    runtimeOnly("com.davils:katalog-local-macos-aarch64")
+    runtimeOnly("com.davils:katalog-local-macos-x86_64")
+    runtimeOnly("com.davils:katalog-local-windows-x86_64")
+    runtimeOnly("com.davils:katalog-local-windows-aarch64")
+}
+```
+
 ## Storage directories
 
 ```kotlin

@@ -29,9 +29,10 @@ with security first.
 the file system.
 
 The root package of a module is `com.davils.katalog.<module without katalog->`, such as `com.davils.katalog.core`. Its
-Java module has the same name. Every multiplatform library module declares it in `src/jvmMain/java/module-info.java`,
-`katalog-local` in `src/main/java/module-info.java`, and exports only packages with public API, never an `internal`
-package. `katalog-testing` has no `module-info.java`, because `kore-testing` is an automatic module.
+Java module has the same name. Every multiplatform library module declares it in `src/jvmMain/java/module-info.java`
+and exports only packages with public API, never an `internal` package. `katalog-local` is an automatic module named
+`com.davils.katalog.local` in 1.0.0, and `katalog-testing` has no `module-info.java`, because `kore-testing` is an
+automatic module.
 
 Katalog uses Kore and Knot wherever they have the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and
 violation codes, `Limits`, `SafeText`, `immutableList()`, `contained` and `attempted`, the native loader, the retry
