@@ -105,11 +105,11 @@ class OpfsAppendChannelTest : FunSpec({
             channel.isClosed shouldBe true
             channel.append("x".encodeToByteString()) shouldBe
                 ProviderResult.Failure(FileFailure.Unavailable("the channel was closed"))
-            var isOpen = true
+            val provider = FakeLocks()
             val file = file()
-            val orphan = opened(file = file) { isOpen }
+            val orphan = opened(file = file) { provider.failure == null }
             orphan.append("x".encodeToByteString())
-            isOpen = false
+            provider.failure = BrowserFailure.Unavailable
             orphan.flush() shouldBe ProviderResult.Failure(OpfsFailures.closed)
             orphan.close() shouldBe DONE
             file.text() shouldBe KEPT
