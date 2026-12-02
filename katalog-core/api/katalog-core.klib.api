@@ -122,6 +122,7 @@ final enum class com.davils.katalog.core.limit/FileLimit : kotlin/Enum<com.davil
     enum entry Depth // com.davils.katalog.core.limit/FileLimit.Depth|null[0]
     enum entry Entries // com.davils.katalog.core.limit/FileLimit.Entries|null[0]
     enum entry FileSize // com.davils.katalog.core.limit/FileLimit.FileSize|null[0]
+    enum entry LineLength // com.davils.katalog.core.limit/FileLimit.LineLength|null[0]
     enum entry LinkTarget // com.davils.katalog.core.limit/FileLimit.LinkTarget|null[0]
     enum entry OperationBytes // com.davils.katalog.core.limit/FileLimit.OperationBytes|null[0]
     enum entry OperationEntries // com.davils.katalog.core.limit/FileLimit.OperationEntries|null[0]
@@ -190,6 +191,7 @@ final enum class com.davils.katalog.core.path/PathProblem : kotlin/Enum<com.davi
 }
 
 final enum class com.davils.katalog.core.provider/ProviderCapability : kotlin/Enum<com.davils.katalog.core.provider/ProviderCapability> { // com.davils.katalog.core.provider/ProviderCapability|null[0]
+    enum entry Append // com.davils.katalog.core.provider/ProviderCapability.Append|null[0]
     enum entry Links // com.davils.katalog.core.provider/ProviderCapability.Links|null[0]
     enum entry Lock // com.davils.katalog.core.provider/ProviderCapability.Lock|null[0]
     enum entry Move // com.davils.katalog.core.provider/ProviderCapability.Move|null[0]
@@ -221,6 +223,21 @@ abstract interface com.davils.katalog.core.file/FileLock { // com.davils.katalog
         abstract fun <get-path>(): com.davils.katalog.core.path/Path // com.davils.katalog.core.file/FileLock.path.<get-path>|<get-path>(){}[0]
 
     abstract suspend fun release() // com.davils.katalog.core.file/FileLock.release|release(){}[0]
+}
+
+abstract interface com.davils.katalog.core.provider/AppendChannel { // com.davils.katalog.core.provider/AppendChannel|null[0]
+    abstract val isClosed // com.davils.katalog.core.provider/AppendChannel.isClosed|{}isClosed[0]
+        abstract fun <get-isClosed>(): kotlin/Boolean // com.davils.katalog.core.provider/AppendChannel.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+    abstract val size // com.davils.katalog.core.provider/AppendChannel.size|{}size[0]
+        abstract fun <get-size>(): kotlin/Long // com.davils.katalog.core.provider/AppendChannel.size.<get-size>|<get-size>(){}[0]
+
+    abstract suspend fun append(kotlinx.io.bytestring/ByteString): com.davils.katalog.core.provider/ProviderResult<kotlin/Unit> // com.davils.katalog.core.provider/AppendChannel.append|append(kotlinx.io.bytestring.ByteString){}[0]
+    abstract suspend fun close(): com.davils.katalog.core.provider/ProviderResult<kotlin/Unit> // com.davils.katalog.core.provider/AppendChannel.close|close(){}[0]
+    abstract suspend fun flush(): com.davils.katalog.core.provider/ProviderResult<kotlin/Unit> // com.davils.katalog.core.provider/AppendChannel.flush|flush(){}[0]
+}
+
+abstract interface com.davils.katalog.core.provider/AppendableProvider : com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.core.provider/AppendableProvider|null[0]
+    abstract suspend fun openAppend(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/AppendChannel> // com.davils.katalog.core.provider/AppendableProvider.openAppend|openAppend(com.davils.katalog.core.path.RelativePath){}[0]
 }
 
 abstract interface com.davils.katalog.core.provider/ArchiveSource { // com.davils.katalog.core.provider/ArchiveSource|null[0]
@@ -366,6 +383,27 @@ sealed interface com.davils.katalog.core.access/AccessSubject { // com.davils.ka
 
     final object Anyone : com.davils.katalog.core.access/AccessSubject { // com.davils.katalog.core.access/AccessSubject.Anyone|null[0]
         final fun toString(): kotlin/String // com.davils.katalog.core.access/AccessSubject.Anyone.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.katalog.core.append/FlushPolicy { // com.davils.katalog.core.append/FlushPolicy|null[0]
+    final class Every : com.davils.katalog.core.append/FlushPolicy { // com.davils.katalog.core.append/FlushPolicy.Every|null[0]
+        constructor <init>(kotlin.time/Duration) // com.davils.katalog.core.append/FlushPolicy.Every.<init>|<init>(kotlin.time.Duration){}[0]
+
+        final val interval // com.davils.katalog.core.append/FlushPolicy.Every.interval|{}interval[0]
+            final fun <get-interval>(): kotlin.time/Duration // com.davils.katalog.core.append/FlushPolicy.Every.interval.<get-interval>|<get-interval>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.core.append/FlushPolicy.Every.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.core.append/FlushPolicy.Every.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.core.append/FlushPolicy.Every.toString|toString(){}[0]
+    }
+
+    final object EachAppend : com.davils.katalog.core.append/FlushPolicy { // com.davils.katalog.core.append/FlushPolicy.EachAppend|null[0]
+        final fun toString(): kotlin/String // com.davils.katalog.core.append/FlushPolicy.EachAppend.toString|toString(){}[0]
+    }
+
+    final object OnClose : com.davils.katalog.core.append/FlushPolicy { // com.davils.katalog.core.append/FlushPolicy.OnClose|null[0]
+        final fun toString(): kotlin/String // com.davils.katalog.core.append/FlushPolicy.OnClose.toString|toString(){}[0]
     }
 }
 
@@ -745,6 +783,85 @@ final class com.davils.katalog.core.access/RoleAccessBuilder { // com.davils.kat
     final fun deny(kotlin/String, kotlin/Array<out com.davils.katalog.core.file/FileOperation>...) // com.davils.katalog.core.access/RoleAccessBuilder.deny|deny(kotlin.String;kotlin.Array<out|com.davils.katalog.core.file.FileOperation>...){}[0]
 }
 
+final class com.davils.katalog.core.append/Appender { // com.davils.katalog.core.append/Appender|null[0]
+    final val configuration // com.davils.katalog.core.append/Appender.configuration|{}configuration[0]
+        final fun <get-configuration>(): com.davils.katalog.core.append/AppenderConfiguration // com.davils.katalog.core.append/Appender.configuration.<get-configuration>|<get-configuration>(){}[0]
+    final val isClosed // com.davils.katalog.core.append/Appender.isClosed|{}isClosed[0]
+        final fun <get-isClosed>(): kotlin/Boolean // com.davils.katalog.core.append/Appender.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+    final val path // com.davils.katalog.core.append/Appender.path|{}path[0]
+        final fun <get-path>(): com.davils.katalog.core.path/Path // com.davils.katalog.core.append/Appender.path.<get-path>|<get-path>(){}[0]
+    final val size // com.davils.katalog.core.append/Appender.size|{}size[0]
+        final fun <get-size>(): kotlin/Long // com.davils.katalog.core.append/Appender.size.<get-size>|<get-size>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.katalog.core.append/Appender.toString|toString(){}[0]
+    final suspend fun append(kotlinx.io.bytestring/ByteString): com.davils.katalog.core.file/FileResult<kotlin/Unit> // com.davils.katalog.core.append/Appender.append|append(kotlinx.io.bytestring.ByteString){}[0]
+    final suspend fun appendLine(kotlin/String): com.davils.katalog.core.file/FileResult<kotlin/Unit> // com.davils.katalog.core.append/Appender.appendLine|appendLine(kotlin.String){}[0]
+    final suspend fun appendText(kotlin/String): com.davils.katalog.core.file/FileResult<kotlin/Unit> // com.davils.katalog.core.append/Appender.appendText|appendText(kotlin.String){}[0]
+    final suspend fun close(): com.davils.katalog.core.file/FileResult<kotlin/Unit> // com.davils.katalog.core.append/Appender.close|close(){}[0]
+    final suspend fun flush(): com.davils.katalog.core.file/FileResult<kotlin/Unit> // com.davils.katalog.core.append/Appender.flush|flush(){}[0]
+}
+
+final class com.davils.katalog.core.append/AppenderBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.core.append/AppenderConfiguration> { // com.davils.katalog.core.append/AppenderBuilder|null[0]
+    final var flush // com.davils.katalog.core.append/AppenderBuilder.flush|{}flush[0]
+        final fun <get-flush>(): com.davils.katalog.core.append/FlushPolicy // com.davils.katalog.core.append/AppenderBuilder.flush.<get-flush>|<get-flush>(){}[0]
+        final fun <set-flush>(com.davils.katalog.core.append/FlushPolicy) // com.davils.katalog.core.append/AppenderBuilder.flush.<set-flush>|<set-flush>(com.davils.katalog.core.append.FlushPolicy){}[0]
+    final var rotation // com.davils.katalog.core.append/AppenderBuilder.rotation|{}rotation[0]
+        final fun <get-rotation>(): com.davils.katalog.core.append/Rotation? // com.davils.katalog.core.append/AppenderBuilder.rotation.<get-rotation>|<get-rotation>(){}[0]
+        final fun <set-rotation>(com.davils.katalog.core.append/Rotation?) // com.davils.katalog.core.append/AppenderBuilder.rotation.<set-rotation>|<set-rotation>(com.davils.katalog.core.append.Rotation?){}[0]
+
+    final fun rotation(kotlin/Function1<com.davils.katalog.core.append/RotationBuilder, kotlin/Unit>) // com.davils.katalog.core.append/AppenderBuilder.rotation|rotation(kotlin.Function1<com.davils.katalog.core.append.RotationBuilder,kotlin.Unit>){}[0]
+
+    final object Companion { // com.davils.katalog.core.append/AppenderBuilder.Companion|null[0]
+        final val DEFAULT_FLUSH_INTERVAL // com.davils.katalog.core.append/AppenderBuilder.Companion.DEFAULT_FLUSH_INTERVAL|{}DEFAULT_FLUSH_INTERVAL[0]
+            final fun <get-DEFAULT_FLUSH_INTERVAL>(): kotlin.time/Duration // com.davils.katalog.core.append/AppenderBuilder.Companion.DEFAULT_FLUSH_INTERVAL.<get-DEFAULT_FLUSH_INTERVAL>|<get-DEFAULT_FLUSH_INTERVAL>(){}[0]
+    }
+}
+
+final class com.davils.katalog.core.append/AppenderConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.katalog.core.append/AppenderConfiguration|null[0]
+    final val flush // com.davils.katalog.core.append/AppenderConfiguration.flush|{}flush[0]
+        final fun <get-flush>(): com.davils.katalog.core.append/FlushPolicy // com.davils.katalog.core.append/AppenderConfiguration.flush.<get-flush>|<get-flush>(){}[0]
+    final val rotation // com.davils.katalog.core.append/AppenderConfiguration.rotation|{}rotation[0]
+        final fun <get-rotation>(): com.davils.katalog.core.append/Rotation? // com.davils.katalog.core.append/AppenderConfiguration.rotation.<get-rotation>|<get-rotation>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.core.append/AppenderConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.core.append/AppenderConfiguration.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.core.append/AppenderConfiguration.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.core.append/AppenderConfiguration.toString|toString(){}[0]
+}
+
+final class com.davils.katalog.core.append/Rotation : com.davils.kore.core.validation/Validatable { // com.davils.katalog.core.append/Rotation|null[0]
+    final val keep // com.davils.katalog.core.append/Rotation.keep|{}keep[0]
+        final fun <get-keep>(): kotlin/Int // com.davils.katalog.core.append/Rotation.keep.<get-keep>|<get-keep>(){}[0]
+    final val maxSize // com.davils.katalog.core.append/Rotation.maxSize|{}maxSize[0]
+        final fun <get-maxSize>(): kotlin/Long // com.davils.katalog.core.append/Rotation.maxSize.<get-maxSize>|<get-maxSize>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.core.append/Rotation.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.core.append/Rotation.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.core.append/Rotation.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.core.append/Rotation.toString|toString(){}[0]
+
+    final object Companion { // com.davils.katalog.core.append/Rotation.Companion|null[0]
+        final val DEFAULT // com.davils.katalog.core.append/Rotation.Companion.DEFAULT|{}DEFAULT[0]
+            final fun <get-DEFAULT>(): com.davils.katalog.core.append/Rotation // com.davils.katalog.core.append/Rotation.Companion.DEFAULT.<get-DEFAULT>|<get-DEFAULT>(){}[0]
+    }
+}
+
+final class com.davils.katalog.core.append/RotationBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.core.append/Rotation> { // com.davils.katalog.core.append/RotationBuilder|null[0]
+    final var keep // com.davils.katalog.core.append/RotationBuilder.keep|{}keep[0]
+        final fun <get-keep>(): kotlin/Int // com.davils.katalog.core.append/RotationBuilder.keep.<get-keep>|<get-keep>(){}[0]
+        final fun <set-keep>(kotlin/Int) // com.davils.katalog.core.append/RotationBuilder.keep.<set-keep>|<set-keep>(kotlin.Int){}[0]
+    final var maxSize // com.davils.katalog.core.append/RotationBuilder.maxSize|{}maxSize[0]
+        final fun <get-maxSize>(): kotlin/Long // com.davils.katalog.core.append/RotationBuilder.maxSize.<get-maxSize>|<get-maxSize>(){}[0]
+        final fun <set-maxSize>(kotlin/Long) // com.davils.katalog.core.append/RotationBuilder.maxSize.<set-maxSize>|<set-maxSize>(kotlin.Long){}[0]
+
+    final object Companion { // com.davils.katalog.core.append/RotationBuilder.Companion|null[0]
+        final const val DEFAULT_KEEP // com.davils.katalog.core.append/RotationBuilder.Companion.DEFAULT_KEEP|{}DEFAULT_KEEP[0]
+            final fun <get-DEFAULT_KEEP>(): kotlin/Int // com.davils.katalog.core.append/RotationBuilder.Companion.DEFAULT_KEEP.<get-DEFAULT_KEEP>|<get-DEFAULT_KEEP>(){}[0]
+        final const val DEFAULT_MAX_SIZE // com.davils.katalog.core.append/RotationBuilder.Companion.DEFAULT_MAX_SIZE|{}DEFAULT_MAX_SIZE[0]
+            final fun <get-DEFAULT_MAX_SIZE>(): kotlin/Long // com.davils.katalog.core.append/RotationBuilder.Companion.DEFAULT_MAX_SIZE.<get-DEFAULT_MAX_SIZE>|<get-DEFAULT_MAX_SIZE>(){}[0]
+    }
+}
+
 final class com.davils.katalog.core.event/FileChangeBatch { // com.davils.katalog.core.event/FileChangeBatch|null[0]
     final val events // com.davils.katalog.core.event/FileChangeBatch.events|{}events[0]
         final fun <get-events>(): kotlin.collections/List<com.davils.katalog.core.event/FileEvent> // com.davils.katalog.core.event/FileChangeBatch.events.<get-events>|<get-events>(){}[0]
@@ -894,6 +1011,8 @@ final class com.davils.katalog.core.limit/FileLimits : com.davils.kore.core.vali
         final fun <get-maxEntries>(): kotlin/Int // com.davils.katalog.core.limit/FileLimits.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
     final val maxFileSize // com.davils.katalog.core.limit/FileLimits.maxFileSize|{}maxFileSize[0]
         final fun <get-maxFileSize>(): kotlin/Long // com.davils.katalog.core.limit/FileLimits.maxFileSize.<get-maxFileSize>|<get-maxFileSize>(){}[0]
+    final val maxLineLength // com.davils.katalog.core.limit/FileLimits.maxLineLength|{}maxLineLength[0]
+        final fun <get-maxLineLength>(): kotlin/Int // com.davils.katalog.core.limit/FileLimits.maxLineLength.<get-maxLineLength>|<get-maxLineLength>(){}[0]
     final val maxOperationBytes // com.davils.katalog.core.limit/FileLimits.maxOperationBytes|{}maxOperationBytes[0]
         final fun <get-maxOperationBytes>(): kotlin/Long // com.davils.katalog.core.limit/FileLimits.maxOperationBytes.<get-maxOperationBytes>|<get-maxOperationBytes>(){}[0]
     final val maxOperationEntries // com.davils.katalog.core.limit/FileLimits.maxOperationEntries|{}maxOperationEntries[0]
@@ -925,6 +1044,9 @@ final class com.davils.katalog.core.limit/FileLimitsBuilder : com.davils.kore.co
     final var maxFileSize // com.davils.katalog.core.limit/FileLimitsBuilder.maxFileSize|{}maxFileSize[0]
         final fun <get-maxFileSize>(): kotlin/Long // com.davils.katalog.core.limit/FileLimitsBuilder.maxFileSize.<get-maxFileSize>|<get-maxFileSize>(){}[0]
         final fun <set-maxFileSize>(kotlin/Long) // com.davils.katalog.core.limit/FileLimitsBuilder.maxFileSize.<set-maxFileSize>|<set-maxFileSize>(kotlin.Long){}[0]
+    final var maxLineLength // com.davils.katalog.core.limit/FileLimitsBuilder.maxLineLength|{}maxLineLength[0]
+        final fun <get-maxLineLength>(): kotlin/Int // com.davils.katalog.core.limit/FileLimitsBuilder.maxLineLength.<get-maxLineLength>|<get-maxLineLength>(){}[0]
+        final fun <set-maxLineLength>(kotlin/Int) // com.davils.katalog.core.limit/FileLimitsBuilder.maxLineLength.<set-maxLineLength>|<set-maxLineLength>(kotlin.Int){}[0]
     final var maxOperationBytes // com.davils.katalog.core.limit/FileLimitsBuilder.maxOperationBytes|{}maxOperationBytes[0]
         final fun <get-maxOperationBytes>(): kotlin/Long // com.davils.katalog.core.limit/FileLimitsBuilder.maxOperationBytes.<get-maxOperationBytes>|<get-maxOperationBytes>(){}[0]
         final fun <set-maxOperationBytes>(kotlin/Long) // com.davils.katalog.core.limit/FileLimitsBuilder.maxOperationBytes.<set-maxOperationBytes>|<set-maxOperationBytes>(kotlin.Long){}[0]
@@ -944,6 +1066,8 @@ final class com.davils.katalog.core.limit/FileLimitsBuilder : com.davils.kore.co
             final fun <get-DEFAULT_MAX_ENTRIES>(): kotlin/Int // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_ENTRIES.<get-DEFAULT_MAX_ENTRIES>|<get-DEFAULT_MAX_ENTRIES>(){}[0]
         final const val DEFAULT_MAX_FILE_SIZE // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_FILE_SIZE|{}DEFAULT_MAX_FILE_SIZE[0]
             final fun <get-DEFAULT_MAX_FILE_SIZE>(): kotlin/Long // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_FILE_SIZE.<get-DEFAULT_MAX_FILE_SIZE>|<get-DEFAULT_MAX_FILE_SIZE>(){}[0]
+        final const val DEFAULT_MAX_LINE_LENGTH // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_LINE_LENGTH|{}DEFAULT_MAX_LINE_LENGTH[0]
+            final fun <get-DEFAULT_MAX_LINE_LENGTH>(): kotlin/Int // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_LINE_LENGTH.<get-DEFAULT_MAX_LINE_LENGTH>|<get-DEFAULT_MAX_LINE_LENGTH>(){}[0]
         final const val DEFAULT_MAX_OPERATION_BYTES // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_OPERATION_BYTES|{}DEFAULT_MAX_OPERATION_BYTES[0]
             final fun <get-DEFAULT_MAX_OPERATION_BYTES>(): kotlin/Long // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_OPERATION_BYTES.<get-DEFAULT_MAX_OPERATION_BYTES>|<get-DEFAULT_MAX_OPERATION_BYTES>(){}[0]
         final const val DEFAULT_MAX_OPERATION_ENTRIES // com.davils.katalog.core.limit/FileLimitsBuilder.Companion.DEFAULT_MAX_OPERATION_ENTRIES|{}DEFAULT_MAX_OPERATION_ENTRIES[0]
@@ -953,7 +1077,7 @@ final class com.davils.katalog.core.limit/FileLimitsBuilder : com.davils.kore.co
     }
 }
 
-final class com.davils.katalog.core.memory/MemoryProvider : com.davils.katalog.core.provider/LinkProvider, com.davils.katalog.core.provider/LockableProvider, com.davils.katalog.core.provider/MovableProvider, com.davils.katalog.core.provider/PermissionProvider, com.davils.katalog.core.provider/WatchableProvider, com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.core.memory/MemoryProvider|null[0]
+final class com.davils.katalog.core.memory/MemoryProvider : com.davils.katalog.core.provider/AppendableProvider, com.davils.katalog.core.provider/LinkProvider, com.davils.katalog.core.provider/LockableProvider, com.davils.katalog.core.provider/MovableProvider, com.davils.katalog.core.provider/PermissionProvider, com.davils.katalog.core.provider/WatchableProvider, com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.core.memory/MemoryProvider|null[0]
     final val bytes // com.davils.katalog.core.memory/MemoryProvider.bytes|{}bytes[0]
         final fun <get-bytes>(): kotlin/Long // com.davils.katalog.core.memory/MemoryProvider.bytes.<get-bytes>|<get-bytes>(){}[0]
     final val configuration // com.davils.katalog.core.memory/MemoryProvider.configuration|{}configuration[0]
@@ -980,6 +1104,7 @@ final class com.davils.katalog.core.memory/MemoryProvider : com.davils.katalog.c
     final suspend fun list(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<kotlin.collections/List<com.davils.katalog.core.provider/DirectoryEntry>> // com.davils.katalog.core.memory/MemoryProvider.list|list(com.davils.katalog.core.path.RelativePath){}[0]
     final suspend fun lock(com.davils.katalog.core.path/RelativePath, kotlin/Boolean, kotlin.time/Duration): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/ProviderLock> // com.davils.katalog.core.memory/MemoryProvider.lock|lock(com.davils.katalog.core.path.RelativePath;kotlin.Boolean;kotlin.time.Duration){}[0]
     final suspend fun move(com.davils.katalog.core.path/RelativePath, com.davils.katalog.core.path/RelativePath, kotlin/Boolean): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.core.memory/MemoryProvider.move|move(com.davils.katalog.core.path.RelativePath;com.davils.katalog.core.path.RelativePath;kotlin.Boolean){}[0]
+    final suspend fun openAppend(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/AppendChannel> // com.davils.katalog.core.memory/MemoryProvider.openAppend|openAppend(com.davils.katalog.core.path.RelativePath){}[0]
     final suspend fun owner(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileOwner> // com.davils.katalog.core.memory/MemoryProvider.owner|owner(com.davils.katalog.core.path.RelativePath){}[0]
     final suspend fun permissions(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FilePermissions> // com.davils.katalog.core.memory/MemoryProvider.permissions|permissions(com.davils.katalog.core.path.RelativePath){}[0]
     final suspend fun readLink(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<kotlin/String> // com.davils.katalog.core.memory/MemoryProvider.readLink|readLink(com.davils.katalog.core.path.RelativePath){}[0]
@@ -1389,6 +1514,8 @@ final class com.davils.katalog.core/FileSystem : com.davils.kollect.core.health/
     final suspend fun write(com.davils.katalog.core.path/Path, kotlinx.coroutines.flow/Flow<kotlinx.io.bytestring/ByteString>, com.davils.katalog.core.file/WriteMode = ..., com.davils.katalog.core.file/ModificationStamp? = ...): com.davils.katalog.core.file/FileResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.core/FileSystem.write|write(com.davils.katalog.core.path.Path;kotlinx.coroutines.flow.Flow<kotlinx.io.bytestring.ByteString>;com.davils.katalog.core.file.WriteMode;com.davils.katalog.core.file.ModificationStamp?){}[0]
 
     final object Companion { // com.davils.katalog.core/FileSystem.Companion|null[0]
+        final val DEFAULT_FOLLOW_INTERVAL // com.davils.katalog.core/FileSystem.Companion.DEFAULT_FOLLOW_INTERVAL|{}DEFAULT_FOLLOW_INTERVAL[0]
+            final fun <get-DEFAULT_FOLLOW_INTERVAL>(): kotlin.time/Duration // com.davils.katalog.core/FileSystem.Companion.DEFAULT_FOLLOW_INTERVAL.<get-DEFAULT_FOLLOW_INTERVAL>|<get-DEFAULT_FOLLOW_INTERVAL>(){}[0]
         final val DEFAULT_LOCK_TIMEOUT // com.davils.katalog.core/FileSystem.Companion.DEFAULT_LOCK_TIMEOUT|{}DEFAULT_LOCK_TIMEOUT[0]
             final fun <get-DEFAULT_LOCK_TIMEOUT>(): kotlin.time/Duration // com.davils.katalog.core/FileSystem.Companion.DEFAULT_LOCK_TIMEOUT.<get-DEFAULT_LOCK_TIMEOUT>|<get-DEFAULT_LOCK_TIMEOUT>(){}[0]
     }
@@ -1639,6 +1766,10 @@ sealed class com.davils.katalog.core/FileSystemEvent : com.davils.konfetti.core/
         final fun toString(): kotlin/String // com.davils.katalog.core/FileSystemEvent.MountDetached.toString|toString(){}[0]
     }
 
+    final class Rotated : com.davils.katalog.core/FileSystemEvent { // com.davils.katalog.core/FileSystemEvent.Rotated|null[0]
+        final fun toString(): kotlin/String // com.davils.katalog.core/FileSystemEvent.Rotated.toString|toString(){}[0]
+    }
+
     final class WatcherFailed : com.davils.katalog.core/FileSystemEvent { // com.davils.katalog.core/FileSystemEvent.WatcherFailed|null[0]
         final val attempt // com.davils.katalog.core/FileSystemEvent.WatcherFailed.attempt|{}attempt[0]
             final fun <get-attempt>(): kotlin/Int // com.davils.katalog.core/FileSystemEvent.WatcherFailed.attempt.<get-attempt>|<get-attempt>(){}[0]
@@ -1686,6 +1817,8 @@ final object com.davils.katalog.core.limit/FileSystemLimits { // com.davils.kata
         final fun <get-HARD_MAX_ENTRIES>(): kotlin/Int // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_ENTRIES.<get-HARD_MAX_ENTRIES>|<get-HARD_MAX_ENTRIES>(){}[0]
     final const val HARD_MAX_FILE_SIZE // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_FILE_SIZE|{}HARD_MAX_FILE_SIZE[0]
         final fun <get-HARD_MAX_FILE_SIZE>(): kotlin/Long // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_FILE_SIZE.<get-HARD_MAX_FILE_SIZE>|<get-HARD_MAX_FILE_SIZE>(){}[0]
+    final const val HARD_MAX_LINE_LENGTH // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_LINE_LENGTH|{}HARD_MAX_LINE_LENGTH[0]
+        final fun <get-HARD_MAX_LINE_LENGTH>(): kotlin/Int // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_LINE_LENGTH.<get-HARD_MAX_LINE_LENGTH>|<get-HARD_MAX_LINE_LENGTH>(){}[0]
     final const val HARD_MAX_OPERATION_BYTES // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_OPERATION_BYTES|{}HARD_MAX_OPERATION_BYTES[0]
         final fun <get-HARD_MAX_OPERATION_BYTES>(): kotlin/Long // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_OPERATION_BYTES.<get-HARD_MAX_OPERATION_BYTES>|<get-HARD_MAX_OPERATION_BYTES>(){}[0]
     final const val HARD_MAX_OPERATION_ENTRIES // com.davils.katalog.core.limit/FileSystemLimits.HARD_MAX_OPERATION_ENTRIES|{}HARD_MAX_OPERATION_ENTRIES[0]
@@ -1720,6 +1853,8 @@ final object com.davils.katalog.core.limit/FileSystemLimits { // com.davils.kata
         final fun <get-MAX_REPORTED_FAILURES>(): kotlin/Int // com.davils.katalog.core.limit/FileSystemLimits.MAX_REPORTED_FAILURES.<get-MAX_REPORTED_FAILURES>|<get-MAX_REPORTED_FAILURES>(){}[0]
     final const val MAX_ROLE_LENGTH // com.davils.katalog.core.limit/FileSystemLimits.MAX_ROLE_LENGTH|{}MAX_ROLE_LENGTH[0]
         final fun <get-MAX_ROLE_LENGTH>(): kotlin/Int // com.davils.katalog.core.limit/FileSystemLimits.MAX_ROLE_LENGTH.<get-MAX_ROLE_LENGTH>|<get-MAX_ROLE_LENGTH>(){}[0]
+    final const val MAX_ROTATED_FILES // com.davils.katalog.core.limit/FileSystemLimits.MAX_ROTATED_FILES|{}MAX_ROTATED_FILES[0]
+        final fun <get-MAX_ROTATED_FILES>(): kotlin/Int // com.davils.katalog.core.limit/FileSystemLimits.MAX_ROTATED_FILES.<get-MAX_ROTATED_FILES>|<get-MAX_ROTATED_FILES>(){}[0]
     final const val MAX_SCHEME_LENGTH // com.davils.katalog.core.limit/FileSystemLimits.MAX_SCHEME_LENGTH|{}MAX_SCHEME_LENGTH[0]
         final fun <get-MAX_SCHEME_LENGTH>(): kotlin/Int // com.davils.katalog.core.limit/FileSystemLimits.MAX_SCHEME_LENGTH.<get-MAX_SCHEME_LENGTH>|<get-MAX_SCHEME_LENGTH>(){}[0]
 
@@ -1769,6 +1904,8 @@ final val com.davils.katalog.core.file/isSuccess // com.davils.katalog.core.file
 final fun (com.davils.katalog.core.file/FileResult<*>).com.davils.katalog.core.file/failureOrNull(): com.davils.katalog.core.file/FileResult.Failure? // com.davils.katalog.core.file/failureOrNull|failureOrNull@com.davils.katalog.core.file.FileResult<*>(){}[0]
 final fun (com.davils.katalog.core.mount/MountBuilder).com.davils.katalog.core.memory/memory(com.davils.katalog.core.memory/MemoryProvider = ...) // com.davils.katalog.core.memory/memory|memory@com.davils.katalog.core.mount.MountBuilder(com.davils.katalog.core.memory.MemoryProvider){}[0]
 final fun (com.davils.katalog.core.provider/ProviderResult<*>).com.davils.katalog.core.provider/failureOrNull(): com.davils.katalog.core.file/FileFailure? // com.davils.katalog.core.provider/failureOrNull|failureOrNull@com.davils.katalog.core.provider.ProviderResult<*>(){}[0]
+final fun (com.davils.katalog.core/FileSystem).com.davils.katalog.core/follow(com.davils.katalog.core.path/Path, kotlin/Boolean = ..., kotlin.time/Duration = ...): kotlinx.coroutines.flow/Flow<com.davils.katalog.core.file/FileResult<kotlin/String>> // com.davils.katalog.core/follow|follow@com.davils.katalog.core.FileSystem(com.davils.katalog.core.path.Path;kotlin.Boolean;kotlin.time.Duration){}[0]
+final fun (com.davils.katalog.core/FileSystem).com.davils.katalog.core/lines(com.davils.katalog.core.path/Path): kotlinx.coroutines.flow/Flow<com.davils.katalog.core.file/FileResult<kotlin/String>> // com.davils.katalog.core/lines|lines@com.davils.katalog.core.FileSystem(com.davils.katalog.core.path.Path){}[0]
 final fun (com.davils.knot.shutdown/ShutdownPlanBuilder<*>).com.davils.katalog.core/fileSystem(com.davils.katalog.core/FileSystem, kotlin.time/Duration = ..., kotlin/String = ...) // com.davils.katalog.core/fileSystem|fileSystem@com.davils.knot.shutdown.ShutdownPlanBuilder<*>(com.davils.katalog.core.FileSystem;kotlin.time.Duration;kotlin.String){}[0]
 final fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/getOrNull(): #A? // com.davils.katalog.core.file/getOrNull|getOrNull@com.davils.katalog.core.file.FileResult<0:0>(){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/getOrThrow(): #A // com.davils.katalog.core.file/getOrThrow|getOrThrow@com.davils.katalog.core.file.FileResult<0:0>(){0§<kotlin.Any?>}[0]
@@ -1782,6 +1919,7 @@ final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (com.davils.katalog.core.pro
 final inline fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/getOrElse(kotlin/Function1<com.davils.katalog.core.file/FileResult.Failure, #A>): #A // com.davils.katalog.core.file/getOrElse|getOrElse@com.davils.katalog.core.file.FileResult<0:0>(kotlin.Function1<com.davils.katalog.core.file.FileResult.Failure,0:0>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/onFailure(kotlin/Function1<com.davils.katalog.core.file/FileResult.Failure, kotlin/Unit>): com.davils.katalog.core.file/FileResult<#A> // com.davils.katalog.core.file/onFailure|onFailure@com.davils.katalog.core.file.FileResult<0:0>(kotlin.Function1<com.davils.katalog.core.file.FileResult.Failure,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/onSuccess(kotlin/Function1<#A, kotlin/Unit>): com.davils.katalog.core.file/FileResult<#A> // com.davils.katalog.core.file/onSuccess|onSuccess@com.davils.katalog.core.file.FileResult<0:0>(kotlin.Function1<0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final suspend fun (com.davils.katalog.core/FileSystem).com.davils.katalog.core/appender(com.davils.katalog.core.path/Path, kotlin/Function1<com.davils.katalog.core.append/AppenderBuilder, kotlin/Unit> = ...): com.davils.katalog.core.file/FileResult<com.davils.katalog.core.append/Appender> // com.davils.katalog.core/appender|appender@com.davils.katalog.core.FileSystem(com.davils.katalog.core.path.Path;kotlin.Function1<com.davils.katalog.core.append.AppenderBuilder,kotlin.Unit>){}[0]
 final suspend fun (com.davils.katalog.core/FileSystem).com.davils.katalog.core/exists(com.davils.katalog.core.path/Path): com.davils.katalog.core.file/FileResult<kotlin/Boolean> // com.davils.katalog.core/exists|exists@com.davils.katalog.core.FileSystem(com.davils.katalog.core.path.Path){}[0]
 final suspend fun (com.davils.katalog.core/FileSystem).com.davils.katalog.core/readBytes(com.davils.katalog.core.path/Path, kotlin/Long = ..., kotlin/Long? = ...): com.davils.katalog.core.file/FileResult<kotlinx.io.bytestring/ByteString> // com.davils.katalog.core/readBytes|readBytes@com.davils.katalog.core.FileSystem(com.davils.katalog.core.path.Path;kotlin.Long;kotlin.Long?){}[0]
 final suspend fun (com.davils.katalog.core/FileSystem).com.davils.katalog.core/readText(com.davils.katalog.core.path/Path): com.davils.katalog.core.file/FileResult<kotlin/String> // com.davils.katalog.core/readText|readText@com.davils.katalog.core.FileSystem(com.davils.katalog.core.path.Path){}[0]

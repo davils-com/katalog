@@ -35,4 +35,8 @@ internal enum class OperationName(val label: String) {
     Refresh("refresh"),
     Watch("watch"),
     OpenArchive("open_archive"),
+    OpenAppender("open_appender"),
+    Append("append"),
+    Flush("flush"),
+    Rotate("rotate"),
 }

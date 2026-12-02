@@ -159,6 +159,7 @@ class TelemetryTest : FunSpec({
                 ),
                 FileSystemEvent.LimitExceeded(scheme = scheme, limit = FileLimit.FileSize, actual = 2L, allowed = 1L),
                 FileSystemEvent.ConfinementBreached(scheme, FileOperation.Read),
+                FileSystemEvent.Rotated(scheme),
             ).map { event -> event.toString() } shouldBe listOf(
                 "MountAttached(memory, isArchive=false)",
                 "MountDetached(memory)",
@@ -168,6 +169,7 @@ class TelemetryTest : FunSpec({
                 "AccessDenied(memory, Read, ReservedName)",
                 "LimitExceeded(memory, FileSize, actual=2, allowed=1)",
                 "ConfinementBreached(memory, Read)",
+                "Rotated(memory)",
             )
         }
     }

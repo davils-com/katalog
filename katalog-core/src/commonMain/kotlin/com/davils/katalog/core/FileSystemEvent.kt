@@ -187,6 +187,21 @@ public sealed class FileSystemEvent(public val scheme: Scheme) : Event {
     }
 
     /**
+     * An appender rotated its file: the file was renamed to its first rotated name and a new file was started.
+     *
+     * @since 1.1.0
+     */
+    public class Rotated internal constructor(scheme: Scheme) : FileSystemEvent(scheme) {
+        /**
+         * Returns the event.
+         *
+         * @return the event.
+         * @since 1.1.0
+         */
+        override fun toString(): String = "Rotated($scheme)"
+    }
+
+    /**
      * The topic of the events of a file system.
      *
      * @since 1.0.0

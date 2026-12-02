@@ -107,6 +107,13 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
         streams = streams,
         telemetry = telemetry,
     ) { path -> limitsOf(path) }
+    val appends: Appends = Appends(
+        operations = operations,
+        changes = changes,
+        telemetry = telemetry,
+        scope = scope,
+    )
+    val lineReads: LineReads = LineReads(this)
     val coordinator: RefreshCoordinator = RefreshCoordinator(
         scope,
         RefreshRun(
@@ -141,6 +148,7 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
     }
 
     suspend fun detach(scheme: Scheme): Boolean {
+        table[scheme]?.let { attached -> appends.closeOn(attached) }
         val mount = table.detach(scheme) ?: return false
         released(mount)
         return true
@@ -192,6 +200,7 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
     suspend fun close() {
         if (!closed.compareAndSet(expectedValue = false, newValue = true)) return
         withContext(NonCancellable) {
+            appends.closeAll()
             coordinator.close()
             table.detachAll().forEach { mount -> released(mount) }
             layers.close()

@@ -43,6 +43,7 @@ private const val OPERATION_ATTRIBUTE: String = "katalog.operation"
 private const val OUTCOME_ATTRIBUTE: String = "katalog.outcome"
 private const val READ: String = "read"
 private const val WRITE: String = "write"
+private const val APPEND: String = "append"
 private const val DENIED: String = "denied"
 private const val LIMIT: String = "limit"
 private const val CONFINEMENT: String = "confinement"
@@ -78,6 +79,14 @@ internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, pri
 
     fun written(scheme: Scheme, amount: Long) {
         meters?.transferred(scheme = scheme.value, direction = WRITE, amount = amount)
+    }
+
+    fun appended(scheme: Scheme, amount: Long) {
+        meters?.transferred(scheme = scheme.value, direction = APPEND, amount = amount)
+    }
+
+    fun rotated(scheme: Scheme) {
+        emit(FileSystemEvent.Rotated(scheme))
     }
 
     fun refusedName(scheme: Scheme) {

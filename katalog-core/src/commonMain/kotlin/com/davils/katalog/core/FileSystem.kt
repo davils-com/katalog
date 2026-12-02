@@ -27,8 +27,10 @@ import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.file.ModificationStamp
 import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.file.getOrNull
+import com.davils.katalog.core.internal.runtime.Appends
 import com.davils.katalog.core.internal.runtime.ByteRange
 import com.davils.katalog.core.internal.runtime.FileSystemRuntime
+import com.davils.katalog.core.internal.runtime.LineReads
 import com.davils.katalog.core.internal.runtime.Walks
 import com.davils.katalog.core.internal.telemetry.OperationName
 import com.davils.katalog.core.limit.FileLimits
@@ -46,6 +48,7 @@ import com.davils.kollect.core.health.ReasonCode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -105,6 +108,10 @@ public class FileSystem internal constructor(
      * @since 1.0.0
      */
     public val changes: Flow<FileChangeBatch> get() = runtime.publisher.subscribe({ batch -> batch }) {}
+
+    internal val appends: Appends get() = runtime.appends
+
+    internal val lineReads: LineReads get() = runtime.lineReads
 
     /**
      * Returns the mount [scheme], or `null` if none is attached.
@@ -487,5 +494,12 @@ public class FileSystem internal constructor(
          * @since 1.0.0
          */
         public val DEFAULT_LOCK_TIMEOUT: Duration = 10.seconds
+
+        /**
+         * The default interval of [com.davils.katalog.core.follow].
+         *
+         * @since 1.1.0
+         */
+        public val DEFAULT_FOLLOW_INTERVAL: Duration = 500.milliseconds
     }
 }

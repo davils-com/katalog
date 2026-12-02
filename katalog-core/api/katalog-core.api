@@ -65,7 +65,16 @@ public final class com/davils/katalog/core/FileSystem : com/davils/kollect/core/
 }
 
 public final class com/davils/katalog/core/FileSystem$Companion {
+	public final fun getDEFAULT_FOLLOW_INTERVAL-UwyO8pc ()J
 	public final fun getDEFAULT_LOCK_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/FileSystemAppendsKt {
+	public static final fun appender (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun appender$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun follow-Wn2Vu4Y (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;ZJ)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun follow-Wn2Vu4Y$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;ZJILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun lines (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class com/davils/katalog/core/FileSystemBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
@@ -184,6 +193,10 @@ public final class com/davils/katalog/core/FileSystemEvent$MountAttached : com/d
 }
 
 public final class com/davils/katalog/core/FileSystemEvent$MountDetached : com/davils/katalog/core/FileSystemEvent {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$Rotated : com/davils/katalog/core/FileSystemEvent {
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -326,6 +339,91 @@ public final class com/davils/katalog/core/access/FileAccessBuilder : com/davils
 public final class com/davils/katalog/core/access/RoleAccessBuilder {
 	public final fun allow (Ljava/lang/String;[Lcom/davils/katalog/core/file/FileOperation;)V
 	public final fun deny (Ljava/lang/String;[Lcom/davils/katalog/core/file/FileOperation;)V
+}
+
+public final class com/davils/katalog/core/append/Appender {
+	public final fun append (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun appendLine (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun appendText (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun flush (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConfiguration ()Lcom/davils/katalog/core/append/AppenderConfiguration;
+	public final fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public final fun getSize ()J
+	public final fun isClosed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/append/AppenderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/append/AppenderBuilder$Companion;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getFlush ()Lcom/davils/katalog/core/append/FlushPolicy;
+	public final fun getRotation ()Lcom/davils/katalog/core/append/Rotation;
+	public final fun rotation (Lkotlin/jvm/functions/Function1;)V
+	public final fun setFlush (Lcom/davils/katalog/core/append/FlushPolicy;)V
+	public final fun setRotation (Lcom/davils/katalog/core/append/Rotation;)V
+}
+
+public final class com/davils/katalog/core/append/AppenderBuilder$Companion {
+	public final fun getDEFAULT_FLUSH_INTERVAL-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/append/AppenderConfiguration : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlush ()Lcom/davils/katalog/core/append/FlushPolicy;
+	public final fun getRotation ()Lcom/davils/katalog/core/append/Rotation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/katalog/core/append/FlushPolicy {
+}
+
+public final class com/davils/katalog/core/append/FlushPolicy$EachAppend : com/davils/katalog/core/append/FlushPolicy {
+	public static final field INSTANCE Lcom/davils/katalog/core/append/FlushPolicy$EachAppend;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/append/FlushPolicy$Every : com/davils/katalog/core/append/FlushPolicy {
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInterval-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/append/FlushPolicy$OnClose : com/davils/katalog/core/append/FlushPolicy {
+	public static final field INSTANCE Lcom/davils/katalog/core/append/FlushPolicy$OnClose;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/append/Rotation : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/append/Rotation$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeep ()I
+	public final fun getMaxSize ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/append/Rotation$Companion {
+	public final fun getDEFAULT ()Lcom/davils/katalog/core/append/Rotation;
+}
+
+public final class com/davils/katalog/core/append/RotationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/append/RotationBuilder$Companion;
+	public static final field DEFAULT_KEEP I
+	public static final field DEFAULT_MAX_SIZE J
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getKeep ()I
+	public final fun getMaxSize ()J
+	public final fun setKeep (I)V
+	public final fun setMaxSize (J)V
+}
+
+public final class com/davils/katalog/core/append/RotationBuilder$Companion {
 }
 
 public final class com/davils/katalog/core/event/ChangeOrigin : java/lang/Enum {
@@ -786,6 +884,7 @@ public final class com/davils/katalog/core/limit/FileLimit : java/lang/Enum {
 	public static final field Depth Lcom/davils/katalog/core/limit/FileLimit;
 	public static final field Entries Lcom/davils/katalog/core/limit/FileLimit;
 	public static final field FileSize Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field LineLength Lcom/davils/katalog/core/limit/FileLimit;
 	public static final field LinkTarget Lcom/davils/katalog/core/limit/FileLimit;
 	public static final field OperationBytes Lcom/davils/katalog/core/limit/FileLimit;
 	public static final field OperationEntries Lcom/davils/katalog/core/limit/FileLimit;
@@ -803,6 +902,7 @@ public final class com/davils/katalog/core/limit/FileLimits : com/davils/kore/co
 	public final fun getMaxDepth ()I
 	public final fun getMaxEntries ()I
 	public final fun getMaxFileSize ()J
+	public final fun getMaxLineLength ()I
 	public final fun getMaxOperationBytes ()J
 	public final fun getMaxOperationEntries ()I
 	public final fun getMaxPathLength ()I
@@ -820,6 +920,7 @@ public final class com/davils/katalog/core/limit/FileLimitsBuilder : com/davils/
 	public static final field DEFAULT_MAX_DEPTH I
 	public static final field DEFAULT_MAX_ENTRIES I
 	public static final field DEFAULT_MAX_FILE_SIZE J
+	public static final field DEFAULT_MAX_LINE_LENGTH I
 	public static final field DEFAULT_MAX_OPERATION_BYTES J
 	public static final field DEFAULT_MAX_OPERATION_ENTRIES I
 	public static final field DEFAULT_MAX_PATH_LENGTH I
@@ -829,6 +930,7 @@ public final class com/davils/katalog/core/limit/FileLimitsBuilder : com/davils/
 	public final fun getMaxDepth ()I
 	public final fun getMaxEntries ()I
 	public final fun getMaxFileSize ()J
+	public final fun getMaxLineLength ()I
 	public final fun getMaxOperationBytes ()J
 	public final fun getMaxOperationEntries ()I
 	public final fun getMaxPathLength ()I
@@ -836,6 +938,7 @@ public final class com/davils/katalog/core/limit/FileLimitsBuilder : com/davils/
 	public final fun setMaxDepth (I)V
 	public final fun setMaxEntries (I)V
 	public final fun setMaxFileSize (J)V
+	public final fun setMaxLineLength (I)V
 	public final fun setMaxOperationBytes (J)V
 	public final fun setMaxOperationEntries (I)V
 	public final fun setMaxPathLength (I)V
@@ -855,6 +958,7 @@ public final class com/davils/katalog/core/limit/FileSystemLimits {
 	public static final field HARD_HINT_CAPACITY I
 	public static final field HARD_MAX_ENTRIES I
 	public static final field HARD_MAX_FILE_SIZE J
+	public static final field HARD_MAX_LINE_LENGTH I
 	public static final field HARD_MAX_OPERATION_BYTES J
 	public static final field HARD_MAX_OPERATION_ENTRIES I
 	public static final field HARD_RESTART_ATTEMPTS I
@@ -873,11 +977,12 @@ public final class com/davils/katalog/core/limit/FileSystemLimits {
 	public static final field MAX_PATH_LENGTH I
 	public static final field MAX_REPORTED_FAILURES I
 	public static final field MAX_ROLE_LENGTH I
+	public static final field MAX_ROTATED_FILES I
 	public static final field MAX_SCHEME_LENGTH I
 	public final fun getHARD_TIMEOUT-UwyO8pc ()J
 }
 
-public final class com/davils/katalog/core/memory/MemoryProvider : com/davils/katalog/core/provider/LinkProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/WritableProvider {
+public final class com/davils/katalog/core/memory/MemoryProvider : com/davils/katalog/core/provider/AppendableProvider, com/davils/katalog/core/provider/LinkProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/WritableProvider {
 	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun contentOf (Ljava/lang/String;)Lkotlinx/io/bytestring/ByteString;
@@ -893,6 +998,7 @@ public final class com/davils/katalog/core/memory/MemoryProvider : com/davils/ka
 	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun move (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun openAppend (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun owner (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun permissions (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun put (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/katalog/core/provider/ProviderResult;
@@ -1264,6 +1370,18 @@ public final class com/davils/katalog/core/path/Scheme$Companion {
 	public final fun ofOrNull-gN7TICM (Ljava/lang/String;)Ljava/lang/String;
 }
 
+public abstract interface class com/davils/katalog/core/provider/AppendChannel {
+	public abstract fun append (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun flush (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getSize ()J
+	public abstract fun isClosed ()Z
+}
+
+public abstract interface class com/davils/katalog/core/provider/AppendableProvider : com/davils/katalog/core/provider/WritableProvider {
+	public abstract fun openAppend (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public abstract interface class com/davils/katalog/core/provider/ArchiveOpener {
 	public abstract fun open (Lcom/davils/katalog/core/provider/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -1311,6 +1429,7 @@ public abstract interface class com/davils/katalog/core/provider/PermissionProvi
 }
 
 public final class com/davils/katalog/core/provider/ProviderCapability : java/lang/Enum {
+	public static final field Append Lcom/davils/katalog/core/provider/ProviderCapability;
 	public static final field Companion Lcom/davils/katalog/core/provider/ProviderCapability$Companion;
 	public static final field Links Lcom/davils/katalog/core/provider/ProviderCapability;
 	public static final field Lock Lcom/davils/katalog/core/provider/ProviderCapability;

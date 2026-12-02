@@ -41,7 +41,7 @@ internal class FileSystemMeters(registry: MeterRegistry) {
     private val bytes: Family<Counter> = counterOf(
         registry = registry,
         metric = "katalog.bytes",
-        text = "The bytes a file system read and wrote, by mount and direction.",
+        text = "The bytes a file system read, wrote and appended, by mount and direction.",
     ) { labelKeys(SCHEME, DIRECTION) }
     private val refusals: Family<Counter> = counterOf(
         registry = registry,
