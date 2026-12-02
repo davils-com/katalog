@@ -29,6 +29,9 @@ dependencies {
         api(project(":katalog-directories"))
         api(project(":katalog-core"))
         api(project(":katalog-local"))
+        listOf("macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64").forEach { platform ->
+            addProvider("api", provider { "${project.group}:katalog-local-$platform:${project.version}" })
+        }
         api(project(":katalog-archive"))
         api(project(":katalog-web"))
         api(project(":katalog-testing"))

@@ -30,6 +30,20 @@ dependencies {
     api(project(":katalog-directories"))
 }
 
+val nativePlatforms: List<String> = listOf("macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64")
+
+val nativeLibraries: NamedDomainObjectProvider<DependencyScopeConfiguration> =
+    configurations.dependencyScope("nativeLibraries") {
+        description = "The native library of every platform, which the consumers of katalog-local receive at runtime."
+    }
+
+nativePlatforms.forEach { platform ->
+    val coordinates = provider { "${project.group}:${project.name}-$platform:${project.version}" }
+    dependencies.addProvider(nativeLibraries.name, coordinates)
+}
+
+configurations.named("runtimeElements") { extendsFrom(nativeLibraries.get()) }
+
 val testConfigurations: Set<String> = setOf("unitTestImplementation", "integrationTestImplementation")
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
