@@ -1,0 +1,218 @@
+public final class com/davils/katalog/testing/ContractViolation : java/lang/AssertionError {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/katalog/testing/FakeWatchProvider : com/davils/katalog/core/provider/FileProvider, com/davils/katalog/core/provider/WatchableProvider {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/katalog/core/provider/FileProvider;)V
+	public synthetic fun <init> (Lcom/davils/katalog/core/provider/FileProvider;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun emit (Lcom/davils/katalog/core/provider/ProviderHint;)Z
+	public final fun end ()V
+	public final fun fail (Ljava/lang/Throwable;)V
+	public final fun failNextStart (Lcom/davils/katalog/core/file/FileFailure;)V
+	public final fun getDelegate ()Lcom/davils/katalog/core/provider/FileProvider;
+	public final fun getStarts ()I
+	public final fun isWatching ()Z
+	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
+	public fun toString ()Ljava/lang/String;
+	public fun watch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/testing/MemoryProviderFixture : com/davils/katalog/testing/ProviderFixture {
+	public static final field INSTANCE Lcom/davils/katalog/testing/MemoryProviderFixture;
+	public fun provider (Lcom/davils/katalog/testing/ProviderSeed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/testing/ProviderCheck {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRun ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/testing/ProviderContract {
+	public static final field Companion Lcom/davils/katalog/testing/ProviderContract$Companion;
+	public static final field DEFAULT_CHUNK_SIZE I
+	public fun <init> (Lcom/davils/katalog/testing/ProviderFixture;Ljava/util/Set;I)V
+	public synthetic fun <init> (Lcom/davils/katalog/testing/ProviderFixture;Ljava/util/Set;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun checks ()Ljava/util/List;
+}
+
+public final class com/davils/katalog/testing/ProviderContract$Companion {
+}
+
+public abstract interface class com/davils/katalog/testing/ProviderFixture {
+	public abstract fun provider (Lcom/davils/katalog/testing/ProviderSeed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/testing/ProviderSeed {
+	public static final field Companion Lcom/davils/katalog/testing/ProviderSeed$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDirectories ()Ljava/util/Set;
+	public final fun getFiles ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/testing/ProviderSeed$Companion {
+	public final fun getSTANDARD ()Lcom/davils/katalog/testing/ProviderSeed;
+}
+
+public final class com/davils/katalog/testing/ProviderSeedsKt {
+	public static final fun seed (Lcom/davils/katalog/core/provider/WritableProvider;Lcom/davils/katalog/testing/ProviderSeed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/testing/archive/ByteArchiveSource : com/davils/katalog/core/provider/ArchiveSource {
+	public fun <init> (Lkotlinx/io/bytestring/ByteString;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/limit/ArchiveLimits;ILcom/davils/katalog/core/file/FileFailure;Lkotlin/time/Instant;)V
+	public synthetic fun <init> (Lkotlinx/io/bytestring/ByteString;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/limit/ArchiveLimits;ILcom/davils/katalog/core/file/FileFailure;Lkotlin/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getAttributes ()Lcom/davils/katalog/core/file/FileAttributes;
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getChunkSize ()I
+	public final fun getFailure ()Lcom/davils/katalog/core/file/FileFailure;
+	public fun getLimits ()Lcom/davils/katalog/core/limit/ArchiveLimits;
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun read (JJ)Lkotlinx/coroutines/flow/Flow;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/testing/archive/DeflateStreams {
+	public static final field INSTANCE Lcom/davils/katalog/testing/archive/DeflateStreams;
+	public final fun fixed (Lkotlinx/io/bytestring/ByteString;Z)Lkotlinx/io/bytestring/ByteString;
+	public static synthetic fun fixed$default (Lcom/davils/katalog/testing/archive/DeflateStreams;Lkotlinx/io/bytestring/ByteString;ZILjava/lang/Object;)Lkotlinx/io/bytestring/ByteString;
+	public final fun stored (Lkotlinx/io/bytestring/ByteString;)Lkotlinx/io/bytestring/ByteString;
+}
+
+public final class com/davils/katalog/testing/archive/ZipArchiveBuilder {
+	public final fun entry (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun entry$default (Lcom/davils/katalog/testing/archive/ZipArchiveBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun file (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getCentralPadding ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getComment ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getEndCentralOffset ()Ljava/lang/Long;
+	public final fun getEndCentralSize ()Ljava/lang/Long;
+	public final fun getEndCommentLength ()Ljava/lang/Integer;
+	public final fun getEndDisk ()I
+	public final fun getEndEntries ()Ljava/lang/Integer;
+	public final fun getEndEntriesOnDisk ()Ljava/lang/Integer;
+	public final fun getLocatorDisk ()I
+	public final fun getLocatorDisks ()I
+	public final fun getPrefix ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getTrailing ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getZip64CentralOffset ()Ljava/lang/Long;
+	public final fun getZip64Disk ()J
+	public final fun getZip64Entries ()Ljava/lang/Long;
+	public final fun getZip64Extensible ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getZip64RecordOffset ()Ljava/lang/Long;
+	public final fun getZip64RecordSize ()Ljava/lang/Long;
+	public final fun isZip64End ()Z
+	public final fun setCentralPadding (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setComment (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setEndCentralOffset (Ljava/lang/Long;)V
+	public final fun setEndCentralSize (Ljava/lang/Long;)V
+	public final fun setEndCommentLength (Ljava/lang/Integer;)V
+	public final fun setEndDisk (I)V
+	public final fun setEndEntries (Ljava/lang/Integer;)V
+	public final fun setEndEntriesOnDisk (Ljava/lang/Integer;)V
+	public final fun setLocatorDisk (I)V
+	public final fun setLocatorDisks (I)V
+	public final fun setPrefix (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setTrailing (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setZip64CentralOffset (Ljava/lang/Long;)V
+	public final fun setZip64Disk (J)V
+	public final fun setZip64End (Z)V
+	public final fun setZip64Entries (Ljava/lang/Long;)V
+	public final fun setZip64Extensible (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setZip64RecordOffset (Ljava/lang/Long;)V
+	public final fun setZip64RecordSize (Ljava/lang/Long;)V
+}
+
+public final class com/davils/katalog/testing/archive/ZipArchivesKt {
+	public static final fun zipArchive (Lkotlin/jvm/functions/Function1;)Lkotlinx/io/bytestring/ByteString;
+}
+
+public final class com/davils/katalog/testing/archive/ZipEntryBuilder {
+	public static final field CENTRAL_SIGNATURE I
+	public static final field Companion Lcom/davils/katalog/testing/archive/ZipEntryBuilder$Companion;
+	public static final field DEFAULT_DATE I
+	public static final field DEFLATED I
+	public static final field DESCRIPTOR_FLAG I
+	public static final field ENCRYPTED_FLAG I
+	public static final field LOCAL_SIGNATURE I
+	public static final field STORED I
+	public static final field UTF8_FLAG I
+	public final fun deflated ()V
+	public final fun getCentralExtra ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getCentralSignature ()I
+	public final fun getCompressedSize ()Ljava/lang/Long;
+	public final fun getCrc ()Ljava/lang/Integer;
+	public final fun getData ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getDate ()I
+	public final fun getDisk ()I
+	public final fun getFlags ()I
+	public final fun getHasDescriptor ()Z
+	public final fun getHeaderOffset ()Ljava/lang/Long;
+	public final fun getLocalCompressedSize ()Ljava/lang/Long;
+	public final fun getLocalCrc ()Ljava/lang/Integer;
+	public final fun getLocalExtra ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getLocalFlags ()Ljava/lang/Integer;
+	public final fun getLocalMethod ()Ljava/lang/Integer;
+	public final fun getLocalName ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getLocalSignature ()I
+	public final fun getLocalSize ()Ljava/lang/Long;
+	public final fun getMethod ()I
+	public final fun getPayload ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getRawName ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getSize ()Ljava/lang/Long;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTime ()I
+	public final fun isZip64 ()Z
+	public final fun setCentralExtra (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setCentralSignature (I)V
+	public final fun setCompressedSize (Ljava/lang/Long;)V
+	public final fun setCrc (Ljava/lang/Integer;)V
+	public final fun setData (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setDate (I)V
+	public final fun setDisk (I)V
+	public final fun setFlags (I)V
+	public final fun setHasDescriptor (Z)V
+	public final fun setHeaderOffset (Ljava/lang/Long;)V
+	public final fun setLocalCompressedSize (Ljava/lang/Long;)V
+	public final fun setLocalCrc (Ljava/lang/Integer;)V
+	public final fun setLocalExtra (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setLocalFlags (Ljava/lang/Integer;)V
+	public final fun setLocalMethod (Ljava/lang/Integer;)V
+	public final fun setLocalName (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setLocalSignature (I)V
+	public final fun setLocalSize (Ljava/lang/Long;)V
+	public final fun setMethod (I)V
+	public final fun setPayload (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setRawName (Lkotlinx/io/bytestring/ByteString;)V
+	public final fun setSize (Ljava/lang/Long;)V
+	public final fun setText (Ljava/lang/String;)V
+	public final fun setTime (I)V
+	public final fun setZip64 (Z)V
+	public final fun utf8 ()V
+}
+
+public final class com/davils/katalog/testing/archive/ZipEntryBuilder$Companion {
+}
+
+public final class com/davils/katalog/testing/archive/ZipProviderFixture : com/davils/katalog/testing/ProviderFixture {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/katalog/archive/ZipOpener;Z)V
+	public synthetic fun <init> (Lcom/davils/katalog/archive/ZipOpener;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOpener ()Lcom/davils/katalog/archive/ZipOpener;
+	public final fun isDeflated ()Z
+	public fun provider (Lcom/davils/katalog/testing/ProviderSeed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
