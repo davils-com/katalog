@@ -70,7 +70,9 @@ internal object Requests {
     fun file(mode: OpenMode): OpenRequest {
         val writing = WindowsConstants.FILE_WRITE_DATA or WindowsConstants.FILE_APPEND_DATA or
             WindowsConstants.FILE_WRITE_ATTRIBUTES
-        val access = READ_ATTRIBUTES or WindowsConstants.FILE_READ_DATA or (writing.takeIf { mode.isWriting } ?: 0)
+        val appending = WindowsConstants.FILE_APPEND_DATA or WindowsConstants.FILE_WRITE_ATTRIBUTES
+        val reading = READ_ATTRIBUTES or WindowsConstants.FILE_READ_DATA or (writing.takeIf { mode.isWriting } ?: 0)
+        val access = (READ_ATTRIBUTES or appending).takeIf { mode.isAppending } ?: reading
         return OpenRequest(
             access = access,
             disposition = dispositionOf(mode),
@@ -95,6 +97,6 @@ internal object Requests {
     private fun dispositionOf(mode: OpenMode): Int = when (mode) {
         OpenMode.Read, OpenMode.ReadWrite -> WindowsConstants.FILE_OPEN
         OpenMode.CreateNew -> WindowsConstants.FILE_CREATE
-        OpenMode.OpenOrCreate -> WindowsConstants.FILE_OPEN_IF
+        OpenMode.OpenOrCreate, OpenMode.Append -> WindowsConstants.FILE_OPEN_IF
     }
 }

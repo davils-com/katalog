@@ -16,9 +16,15 @@
 
 package com.davils.katalog.local.internal.host
 
-internal enum class OpenMode(val isWriting: Boolean, val isCreating: Boolean, val isExclusive: Boolean) {
+internal enum class OpenMode(
+    val isWriting: Boolean,
+    val isCreating: Boolean,
+    val isExclusive: Boolean,
+    val isAppending: Boolean = false,
+) {
     Read(isWriting = false, isCreating = false, isExclusive = false),
     ReadWrite(isWriting = true, isCreating = false, isExclusive = false),
     CreateNew(isWriting = true, isCreating = true, isExclusive = true),
     OpenOrCreate(isWriting = true, isCreating = true, isExclusive = false),
+    Append(isWriting = true, isCreating = true, isExclusive = false, isAppending = true),
 }

@@ -31,6 +31,7 @@ import java.nio.ByteBuffer
 
 private const val CHUNK: Int = 1_024 * 1_024
 private const val END_OF_FILE: Int = -1
+private const val AT_THE_END: Long = -1L
 
 internal class WindowsFile(private val calls: WindowsCalls, private val handle: NativeHandle) : FileNode {
     override fun read(position: Long, target: ByteBuffer): HostResult<Int> {
@@ -61,6 +62,8 @@ internal class WindowsFile(private val calls: WindowsCalls, private val handle: 
         source.position(start + result.value.toInt())
         return HostResult.Ok(result.value.toInt())
     }
+
+    override fun append(source: ByteBuffer): HostResult<Int> = write(AT_THE_END, source)
 
     override fun size(): HostResult<Long> = calls.stat(handle).map { stat -> stat.size }
 

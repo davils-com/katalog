@@ -23,6 +23,8 @@ internal interface FileNode : Releasable {
 
     fun write(position: Long, source: ByteBuffer): HostResult<Int>
 
+    fun append(source: ByteBuffer): HostResult<Int>
+
     fun size(): HostResult<Long>
 
     fun force(): HostResult<Unit>

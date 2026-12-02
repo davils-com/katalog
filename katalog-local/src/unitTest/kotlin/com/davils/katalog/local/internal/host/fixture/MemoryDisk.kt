@@ -265,6 +265,8 @@ internal class MemoryDisk(
             HostResult.Ok(bytes.size)
         }
 
+        override fun append(source: ByteBuffer): HostResult<Int> = write(node.content.size.toLong(), source)
+
         override fun size(): HostResult<Long> = checked(DiskCall.Size, "") { HostResult.Ok(node.content.size.toLong()) }
 
         override fun force(): HostResult<Unit> = checked(DiskCall.Force, "") { done }

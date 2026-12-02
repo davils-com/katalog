@@ -67,6 +67,8 @@ constexpr DWORD settableAttributes = FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HI
                                      FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_TEMPORARY |
                                      FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
 constexpr unsigned highShift = 32U;
+// Both halves of the offset at MAXDWORD make WriteFile append at the end of the file in one call.
+constexpr jlong atTheEnd = -1;
 constexpr std::size_t maxNameCharacters = 32'767;
 
 struct FileDispositionInfoEx final {
@@ -168,7 +170,7 @@ jlong FileCalls::read(jlong handle, jlong position, const DirectBuffer& target, 
 jlong FileCalls::write(jlong handle, jlong position, const DirectBuffer& source, jint length) noexcept {
     std::shared_ptr<FileObject> holder;
     auto* const file = handleOf(handle, holder);
-    if (file == nullptr || position < 0 || !source.fits(length)) {
+    if (file == nullptr || position < atTheEnd || !source.fits(length)) {
         return NativeResult::error(file == nullptr ? ERROR_INVALID_HANDLE : ERROR_INVALID_PARAMETER);
     }
     OVERLAPPED overlapped = overlappedAt(position);

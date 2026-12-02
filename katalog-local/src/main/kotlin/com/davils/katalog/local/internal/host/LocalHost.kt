@@ -60,7 +60,13 @@ internal class LocalHost private constructor(
     }
 
     fun openReader(path: List<String>): HostResult<HostReader> = checked(path) { names ->
-        regularFile(names).then { file -> registered(HostReader(file) { reader -> resources.remove(reader) }) }
+        val opened = regularFile(names)
+        opened.then { file -> resources.registered(HostReader(file) { reader -> resources.remove(reader) }) }
+    }
+
+    fun openAppender(path: List<String>): HostResult<HostAppender> = checked(path) { names ->
+        val opened = parent(names) { leaf -> support.appendable(leaf) }
+        opened.then { file -> resources.registered(HostAppender(file) { appender -> resources.remove(appender) }) }
     }
 
     fun stage(path: List<String>, maxBytes: Long, isNew: Boolean = false): HostResult<StagedWrite> =
@@ -148,7 +154,7 @@ internal class LocalHost private constructor(
             isOwnerOnly = options.isOwnerOnly,
         )
         val acquired = leaf.use { locks.acquire(request) }
-        return acquired.then { lock -> registered(lock) }
+        return acquired.then { lock -> resources.registered(lock) }
     }
 
     override fun close() {
@@ -237,14 +243,8 @@ internal class LocalHost private constructor(
                 file = file,
                 settings = settings,
             ) { finished -> resources.remove(finished) }
-            registered(write)
+            resources.registered(write)
         }
-    }
-
-    private fun <T : Releasable> registered(resource: T): HostResult<T> {
-        if (resources.add(resource)) return HostResult.Ok(resource)
-        resource.close()
-        return HostFailure.Limit.failed()
     }
 
     companion object {

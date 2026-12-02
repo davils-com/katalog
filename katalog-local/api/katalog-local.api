@@ -20,7 +20,7 @@ public final class com/davils/katalog/local/LocalLimits {
 	public static final field WATCH_BUFFER_BYTES I
 }
 
-public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/core/provider/WritableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/LinkProvider {
+public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/core/provider/WritableProvider, com/davils/katalog/core/provider/AppendableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/LinkProvider {
 	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createDirectory (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -31,6 +31,7 @@ public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/c
 	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun move (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun openAppend (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun owner (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun permissions (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;

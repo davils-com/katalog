@@ -31,6 +31,17 @@ internal class HostSupport(
     fun kindOf(leaf: Located, expected: NodeKind): HostResult<Unit> =
         disk.attributes(leaf.directory, leaf.name).then { attributes -> kindMatch(attributes.kind, expected) }
 
+    fun appendable(leaf: Located): HostResult<FileNode> {
+        val kind = disk.attributes(leaf.directory, leaf.name).valueOrNull()?.kind
+        if (kind != null && kind != NodeKind.File) return HostFailure.WrongKind.failed()
+        return disk.openFile(
+            parent = leaf.directory,
+            name = leaf.name,
+            mode = OpenMode.Append,
+            isOwnerOnly = options.isOwnerOnly,
+        )
+    }
+
     fun absent(leaf: Located): HostResult<Unit> = when (val existing = disk.attributes(leaf.directory, leaf.name)) {
         is HostResult.Ok -> HostFailure.AlreadyExists.failed()
         is HostResult.Failed -> done.takeIf { existing.failure == HostFailure.NotFound } ?: existing

@@ -34,6 +34,12 @@ internal class OpenResources(private val limit: Int) {
         isAccepted
     }
 
+    fun <T : Releasable> registered(resource: T): HostResult<T> {
+        if (add(resource)) return HostResult.Ok(resource)
+        resource.close()
+        return HostFailure.Limit.failed()
+    }
+
     fun remove(resource: Releasable) {
         guard.locked { open.remove(resource) }
     }

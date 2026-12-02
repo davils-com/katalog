@@ -105,7 +105,7 @@ internal class JdkDirectory(
     }
 
     private fun optionsOf(mode: OpenMode): Set<OpenOption> = buildSet {
-        add(StandardOpenOption.READ)
+        add(StandardOpenOption.READ.takeUnless { mode.isAppending } ?: StandardOpenOption.APPEND)
         add(NOFOLLOW)
         if (mode.isWriting) add(StandardOpenOption.WRITE)
         if (mode.isCreating && mode.isExclusive) add(StandardOpenOption.CREATE_NEW)

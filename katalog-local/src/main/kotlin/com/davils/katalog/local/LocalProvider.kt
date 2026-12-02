@@ -24,6 +24,8 @@ import com.davils.katalog.core.file.FileOwner
 import com.davils.katalog.core.file.FilePermissions
 import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.provider.AppendChannel
+import com.davils.katalog.core.provider.AppendableProvider
 import com.davils.katalog.core.provider.DirectoryEntry
 import com.davils.katalog.core.provider.LinkProvider
 import com.davils.katalog.core.provider.LockableProvider
@@ -90,6 +92,7 @@ public class LocalProvider internal constructor(
     private val root: HostPath,
     platform: LocalPlatform,
 ) : WritableProvider,
+    AppendableProvider,
     MovableProvider,
     WatchableProvider,
     LockableProvider,
@@ -139,6 +142,16 @@ public class LocalProvider internal constructor(
             .flatMap { LocalWrites.write(host = host, names = names, chunks = chunks, mode = mode, maxSize = maxSize) }
         touched(path, written).flatMap { LocalWrites.attributes(host, names, FileOperation.Write) }
     }
+
+    override suspend fun openAppend(path: RelativePath): ProviderResult<AppendChannel> =
+        within(FileOperation.Write) { host ->
+            val names = path.segments
+            val root = ProviderFailures.failed<AppendChannel>(FileFailure.Unsupported(FileOperation.Write))
+            val opened = root.takeIf { path.isEmpty } ?: LocalWrites
+                .directories(host, names.dropLast(1))
+                .flatMap { LocalWrites.appender(host, names, configuration.context) }
+            touched(path, opened)
+        }
 
     override suspend fun createDirectory(path: RelativePath): ProviderResult<FileAttributes> =
         within(FileOperation.Create) { host ->

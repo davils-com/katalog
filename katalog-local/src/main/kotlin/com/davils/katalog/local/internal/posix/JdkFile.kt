@@ -35,6 +35,8 @@ internal class JdkFile(private val channel: FileChannel) : FileNode {
     override fun write(position: Long, source: ByteBuffer): HostResult<Int> =
         JdkFailures.attempted { channel.write(source, position) }
 
+    override fun append(source: ByteBuffer): HostResult<Int> = JdkFailures.attempted { channel.write(source) }
+
     override fun size(): HostResult<Long> = JdkFailures.attempted { channel.size() }
 
     override fun force(): HostResult<Unit> = JdkFailures.attempted { channel.force(true) }

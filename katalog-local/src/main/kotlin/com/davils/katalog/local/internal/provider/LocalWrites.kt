@@ -22,6 +22,7 @@ import com.davils.katalog.core.file.FileKind
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.limit.FileLimit
+import com.davils.katalog.core.provider.AppendChannel
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.flatMap
 import com.davils.katalog.local.internal.host.HostFailure
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.io.bytestring.ByteString
 import java.nio.ByteBuffer
+import kotlin.coroutines.CoroutineContext
 
 private const val COPY_CHUNK: Int = 64 * 1_024
 
@@ -61,6 +63,21 @@ internal object LocalWrites {
         val target = link?.let { linked -> host.readLink(linked).valueOrNull() }
         return ProviderConversions.attributesOf(node = node, name = names.lastOrNull(), linkTarget = target)
     }
+
+    fun appender(host: LocalHost, names: List<String>, context: CoroutineContext): ProviderResult<AppendChannel> =
+        when (val opened = host.openAppender(names)) {
+            is HostResult.Ok -> ProviderResult.Success(LocalAppendChannel(opened.value, context))
+
+            is HostResult.Failed -> ProviderFailures.failed(
+                ProviderFailures.kinded(
+                    host = host,
+                    names = names,
+                    failure = opened.failure,
+                    operation = FileOperation.Write,
+                    expected = FileKind.File,
+                ),
+            )
+        }
 
     suspend fun write(
         host: LocalHost,
