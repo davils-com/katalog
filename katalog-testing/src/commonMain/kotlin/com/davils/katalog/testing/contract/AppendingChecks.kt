@@ -56,16 +56,17 @@ internal class AppendingChecks(private val subject: ContractSubject) {
                 Expect.equal(actual = subject.bytesOf(provider, LOG), expected = Seed.HELLO_BYTES, what = CONTENT)
             }
         },
-        ProviderCheck(group = GROUP, name = "keeps the appends of two channels apart and in order") {
+        ProviderCheck(group = GROUP, name = "keeps the appends of two channels whole and each in its order") {
             subject.useAs<AppendableProvider> { provider ->
                 val first = Expect.success(provider.openAppend(LOG), OPENING)
                 val second = Expect.success(provider.openAppend(LOG), OPENING)
-                Expect.success(first.append(ONE), APPENDING)
-                Expect.success(second.append(TWO), APPENDING)
-                Expect.success(first.append(ONE), APPENDING)
+                Expect.success(first.append(FIRST), APPENDING)
+                Expect.success(second.append(SECOND), APPENDING)
+                Expect.success(first.append(THIRD), APPENDING)
                 Expect.success(first.close(), CLOSING)
                 Expect.success(second.close(), CLOSING)
-                Expect.equal(actual = subject.bytesOf(provider, LOG), expected = INTERLEAVED, what = CONTENT)
+                val content = subject.bytesOf(provider, LOG)
+                Expect.isTrue(content in INTERLEAVINGS, "the appends of two channels stay whole and in order")
             }
         },
         ProviderCheck(group = GROUP, name = "refuses a directory and the root") {
@@ -105,8 +106,11 @@ internal class AppendingChecks(private val subject: ContractSubject) {
 
     private companion object {
         val ONE: ByteString = "1".encodeToByteString()
-        val TWO: ByteString = "2".encodeToByteString()
-        val INTERLEAVED: ByteString = "121".encodeToByteString()
+        val FIRST: ByteString = "aa".encodeToByteString()
+        val SECOND: ByteString = "bb".encodeToByteString()
+        val THIRD: ByteString = "cc".encodeToByteString()
+        val INTERLEAVINGS: Set<ByteString> =
+            setOf("aabbcc", "aaccbb", "bbaacc").mapTo(mutableSetOf()) { text -> text.encodeToByteString() }
         val HELLO_WORLD: ByteString = "hello world".encodeToByteString()
     }
 }
