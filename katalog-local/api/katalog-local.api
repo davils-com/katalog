@@ -1,0 +1,114 @@
+public final class com/davils/katalog/local/Durability : java/lang/Enum {
+	public static final field Durable Lcom/davils/katalog/local/Durability;
+	public static final field Fast Lcom/davils/katalog/local/Durability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/local/Durability;
+	public static fun values ()[Lcom/davils/katalog/local/Durability;
+}
+
+public final class com/davils/katalog/local/LocalLimits {
+	public static final field INSTANCE Lcom/davils/katalog/local/LocalLimits;
+	public static final field MAX_DEPTH I
+	public static final field MAX_DIRECTORY_ENTRIES I
+	public static final field MAX_LINK_HOPS I
+	public static final field MAX_LINK_TARGET_LENGTH I
+	public static final field MAX_LOCKS I
+	public static final field MAX_OPEN_STREAMS I
+	public static final field MAX_READ_LENGTH I
+	public static final field MAX_STAGING_GRACE_HOURS I
+	public static final field MAX_WATCHED_DIRECTORIES I
+	public static final field WATCH_BUFFER_BYTES I
+}
+
+public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/core/provider/WritableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/LinkProvider {
+	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createDirectory (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createSymbolicLink (Lcom/davils/katalog/core/path/RelativePath;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConfiguration ()Lcom/davils/katalog/local/LocalProviderConfiguration;
+	public final fun isClosed ()Z
+	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun move (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun owner (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun permissions (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
+	public fun readLink (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setPermissions-qiUVqmQ (Lcom/davils/katalog/core/path/RelativePath;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public fun watch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun write (Lcom/davils/katalog/core/path/RelativePath;Lkotlinx/coroutines/flow/Flow;Lcom/davils/katalog/core/file/WriteMode;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/local/LocalProviderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/katalog/local/LocalProviderConfiguration;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getDurability ()Lcom/davils/katalog/local/Durability;
+	public final fun getRoot ()Lcom/davils/katalog/directories/HostPath;
+	public final fun getStagingGrace-UwyO8pc ()J
+	public final fun getSymbolicLinks ()Lcom/davils/katalog/local/SymbolicLinkPolicy;
+	public final fun getWatcher ()Lcom/davils/katalog/local/WatcherPreference;
+	public final fun isOwnerOnly ()Z
+	public final fun isRootCreated ()Z
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setContext (Lkotlin/coroutines/CoroutineContext;)V
+	public final fun setDurability (Lcom/davils/katalog/local/Durability;)V
+	public final fun setOwnerOnly (Z)V
+	public final fun setRoot (Lcom/davils/katalog/directories/HostPath;)V
+	public final fun setRootCreated (Z)V
+	public final fun setStagingGrace-LRDsOJo (J)V
+	public final fun setSymbolicLinks (Lcom/davils/katalog/local/SymbolicLinkPolicy;)V
+	public final fun setWatcher (Lcom/davils/katalog/local/WatcherPreference;)V
+}
+
+public final class com/davils/katalog/local/LocalProviderConfiguration : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getDurability ()Lcom/davils/katalog/local/Durability;
+	public final fun getRoot ()Lcom/davils/katalog/directories/HostPath;
+	public final fun getStagingGrace-UwyO8pc ()J
+	public final fun getSymbolicLinks ()Lcom/davils/katalog/local/SymbolicLinkPolicy;
+	public final fun getWatcher ()Lcom/davils/katalog/local/WatcherPreference;
+	public fun hashCode ()I
+	public final fun isOwnerOnly ()Z
+	public final fun isRootCreated ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/local/LocalProvidersKt {
+	public static final fun local (Lcom/davils/katalog/core/mount/MountBuilder;Lkotlin/jvm/functions/Function1;)V
+	public static final fun localProvider (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/local/LocalProvider;
+	public static final fun storage (Lcom/davils/katalog/core/FileSystemBuilder;Lcom/davils/katalog/directories/StorageDirectories;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun storage$default (Lcom/davils/katalog/core/FileSystemBuilder;Lcom/davils/katalog/directories/StorageDirectories;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class com/davils/katalog/local/LocalViolationCodes {
+	public static final field INSTANCE Lcom/davils/katalog/local/LocalViolationCodes;
+	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_ROOT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSTYLE_MISMATCH-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/local/SymbolicLinkPolicy : java/lang/Enum {
+	public static final field DoNotFollow Lcom/davils/katalog/local/SymbolicLinkPolicy;
+	public static final field Follow Lcom/davils/katalog/local/SymbolicLinkPolicy;
+	public static final field FollowInsideRoot Lcom/davils/katalog/local/SymbolicLinkPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/local/SymbolicLinkPolicy;
+	public static fun values ()[Lcom/davils/katalog/local/SymbolicLinkPolicy;
+}
+
+public final class com/davils/katalog/local/WatcherPreference : java/lang/Enum {
+	public static final field Disabled Lcom/davils/katalog/local/WatcherPreference;
+	public static final field Jdk Lcom/davils/katalog/local/WatcherPreference;
+	public static final field Native Lcom/davils/katalog/local/WatcherPreference;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/local/WatcherPreference;
+	public static fun values ()[Lcom/davils/katalog/local/WatcherPreference;
+}
+
