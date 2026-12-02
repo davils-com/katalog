@@ -63,6 +63,13 @@ public enum class ProviderCapability {
      * @since 1.0.0
      */
     Links,
+
+    /**
+     * Appending only the new bytes: [AppendableProvider].
+     *
+     * @since 1.1.0
+     */
+    Append,
     ;
 
     private fun isDeclaredBy(provider: FileProvider): Boolean = when (this) {
@@ -72,6 +79,7 @@ public enum class ProviderCapability {
         Lock -> provider is LockableProvider
         Permissions -> provider is PermissionProvider
         Links -> provider is LinkProvider
+        Append -> provider is AppendableProvider
     }
 
     /**

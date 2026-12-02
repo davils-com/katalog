@@ -22,12 +22,15 @@ import com.davils.katalog.core.file.FileKind
 import com.davils.katalog.core.file.FileOwner
 import com.davils.katalog.core.file.FilePermissions
 import com.davils.katalog.core.file.WriteMode
+import com.davils.katalog.core.internal.memory.MemoryAppendChannel
 import com.davils.katalog.core.internal.memory.MemoryLock
 import com.davils.katalog.core.internal.memory.MemoryLocks
 import com.davils.katalog.core.internal.memory.MemoryNode
 import com.davils.katalog.core.internal.memory.MemoryStore
 import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.provider.AppendChannel
+import com.davils.katalog.core.provider.AppendableProvider
 import com.davils.katalog.core.provider.DirectoryEntry
 import com.davils.katalog.core.provider.LinkProvider
 import com.davils.katalog.core.provider.LockableProvider
@@ -38,6 +41,7 @@ import com.davils.katalog.core.provider.ProviderLock
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.WatchableProvider
 import com.davils.katalog.core.provider.WritableProvider
+import com.davils.katalog.core.provider.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -63,6 +67,7 @@ import kotlin.time.Duration
  */
 public class MemoryProvider internal constructor(public val configuration: MemoryProviderConfiguration) :
     WritableProvider,
+    AppendableProvider,
     MovableProvider,
     WatchableProvider,
     LockableProvider,
@@ -132,6 +137,9 @@ public class MemoryProvider internal constructor(public val configuration: Memor
 
     override suspend fun createDirectory(path: RelativePath): ProviderResult<FileAttributes> =
         store.open { directory(path) }
+
+    override suspend fun openAppend(path: RelativePath): ProviderResult<AppendChannel> =
+        store.open { openedForAppend(path) }.map { size -> MemoryAppendChannel(store, path, size) }
 
     override suspend fun delete(path: RelativePath): ProviderResult<Unit> = store.open { deleted(path) }
 

@@ -114,6 +114,23 @@ internal class MemoryStore(private val configuration: MemoryProviderConfiguratio
     fun committed(path: RelativePath, content: ByteString, mode: WriteMode): ProviderResult<FileAttributes> =
         kept(path, mode).flatMap { placed(path, MemoryNode.File(content, configuration.clock.now())) }
 
+    fun openedForAppend(path: RelativePath): ProviderResult<Long> = kept(path, WriteMode.Append).flatMap {
+        val existing = tree.node(path) as? MemoryNode.File
+        existing?.let { file -> ProviderResult.Success(file.size) }
+            ?: placed(path, MemoryNode.File(EMPTY, configuration.clock.now())).map { 0L }
+    }
+
+    fun appended(path: RelativePath, bytes: ByteString): ProviderResult<Long> {
+        val node = tree.node(path)
+        val total = (node?.size ?: 0L) + bytes.size
+        val allowed = configuration.maxFileSize
+        val notFile = node?.takeUnless { found -> found is MemoryNode.File }
+        val tooLarge = FileFailure.LimitExceeded(limit = FileLimit.FileSize, actual = total, allowed = allowed)
+        val failure = notFile?.let { found -> wrongKind(found, FileKind.File) } ?: tooLarge.takeIf { total > allowed }
+        if (failure != null) return ProviderResult.Failure(failure)
+        return (node as? MemoryNode.File)?.let { file -> grown(path, file, bytes) } ?: created(path, bytes)
+    }
+
     fun placed(path: RelativePath, node: MemoryNode): ProviderResult<FileAttributes> {
         val existing = tree.node(path)
         if (existing != null && node !is MemoryNode.File) return ProviderResult.Failure(FileFailure.AlreadyExists)
@@ -181,6 +198,25 @@ internal class MemoryStore(private val configuration: MemoryProviderConfiguratio
             hints.moved(from = source, to = target)
             node.attributes()
         }
+    }
+
+    private fun created(path: RelativePath, bytes: ByteString): ProviderResult<Long> {
+        val placed = placed(path, MemoryNode.File(bytes, configuration.clock.now()))
+        return placed.map { attributes -> attributes.size }
+    }
+
+    private fun grown(path: RelativePath, file: MemoryNode.File, bytes: ByteString): ProviderResult<Long> {
+        val previous = file.size
+        val full = tree.admits(addedNodes = 0, addedBytes = bytes.size.toLong())
+        if (full != null) return ProviderResult.Failure(full)
+        file.content = buildByteString {
+            append(file.content)
+            append(bytes)
+        }
+        file.modifiedAt = configuration.clock.now()
+        tree.resized(previous = previous, current = file.size)
+        hints.touched(path)
+        return ProviderResult.Success(file.size)
     }
 
     private fun wrongKind(node: MemoryNode, expected: FileKind): FileFailure =
