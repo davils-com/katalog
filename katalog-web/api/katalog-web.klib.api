@@ -1,0 +1,244 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:katalog-web>
+final enum class com.davils.katalog.web/WebStorageArea : kotlin/Enum<com.davils.katalog.web/WebStorageArea> { // com.davils.katalog.web/WebStorageArea|null[0]
+    enum entry Local // com.davils.katalog.web/WebStorageArea.Local|null[0]
+    enum entry Session // com.davils.katalog.web/WebStorageArea.Session|null[0]
+
+    final val entries // com.davils.katalog.web/WebStorageArea.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.web/WebStorageArea> // com.davils.katalog.web/WebStorageArea.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.web/WebStorageArea // com.davils.katalog.web/WebStorageArea.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.web/WebStorageArea> // com.davils.katalog.web/WebStorageArea.values|values#static(){}[0]
+}
+
+final enum class com.davils.katalog.web/WebStorageFailure : kotlin/Enum<com.davils.katalog.web/WebStorageFailure> { // com.davils.katalog.web/WebStorageFailure|null[0]
+    enum entry InvalidKey // com.davils.katalog.web/WebStorageFailure.InvalidKey|null[0]
+    enum entry QuotaExceeded // com.davils.katalog.web/WebStorageFailure.QuotaExceeded|null[0]
+    enum entry Refused // com.davils.katalog.web/WebStorageFailure.Refused|null[0]
+    enum entry TooManyEntries // com.davils.katalog.web/WebStorageFailure.TooManyEntries|null[0]
+    enum entry TooManyKeys // com.davils.katalog.web/WebStorageFailure.TooManyKeys|null[0]
+    enum entry Unavailable // com.davils.katalog.web/WebStorageFailure.Unavailable|null[0]
+    enum entry ValueTooLong // com.davils.katalog.web/WebStorageFailure.ValueTooLong|null[0]
+
+    final val entries // com.davils.katalog.web/WebStorageFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.web/WebStorageFailure> // com.davils.katalog.web/WebStorageFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.web/WebStorageFailure // com.davils.katalog.web/WebStorageFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.web/WebStorageFailure> // com.davils.katalog.web/WebStorageFailure.values|values#static(){}[0]
+}
+
+sealed interface com.davils.katalog.web/WebStorageEvent { // com.davils.katalog.web/WebStorageEvent|null[0]
+    final class Removed : com.davils.katalog.web/WebStorageEvent { // com.davils.katalog.web/WebStorageEvent.Removed|null[0]
+        final val key // com.davils.katalog.web/WebStorageEvent.Removed.key|{}key[0]
+            final fun <get-key>(): kotlin/String // com.davils.katalog.web/WebStorageEvent.Removed.key.<get-key>|<get-key>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/WebStorageEvent.Removed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.web/WebStorageEvent.Removed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.web/WebStorageEvent.Removed.toString|toString(){}[0]
+    }
+
+    final class Written : com.davils.katalog.web/WebStorageEvent { // com.davils.katalog.web/WebStorageEvent.Written|null[0]
+        final val key // com.davils.katalog.web/WebStorageEvent.Written.key|{}key[0]
+            final fun <get-key>(): kotlin/String // com.davils.katalog.web/WebStorageEvent.Written.key.<get-key>|<get-key>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/WebStorageEvent.Written.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.web/WebStorageEvent.Written.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.web/WebStorageEvent.Written.toString|toString(){}[0]
+    }
+
+    final object Resynchronize : com.davils.katalog.web/WebStorageEvent { // com.davils.katalog.web/WebStorageEvent.Resynchronize|null[0]
+        final fun toString(): kotlin/String // com.davils.katalog.web/WebStorageEvent.Resynchronize.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.katalog.web/OpfsProvider : com.davils.katalog.core.provider/LockableProvider, com.davils.katalog.core.provider/MovableProvider, com.davils.katalog.core.provider/WatchableProvider, com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.web/OpfsProvider|null[0]
+    final val configuration // com.davils.katalog.web/OpfsProvider.configuration|{}configuration[0]
+        final fun <get-configuration>(): com.davils.katalog.web/OpfsProviderConfiguration // com.davils.katalog.web/OpfsProvider.configuration.<get-configuration>|<get-configuration>(){}[0]
+    final val isClosed // com.davils.katalog.web/OpfsProvider.isClosed|{}isClosed[0]
+        final fun <get-isClosed>(): kotlin/Boolean // com.davils.katalog.web/OpfsProvider.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+
+    final fun read(com.davils.katalog.core.path/RelativePath, kotlin/Long, kotlin/Long?, kotlin/Int): kotlinx.coroutines.flow/Flow<com.davils.katalog.core.provider/ProviderResult<kotlinx.io.bytestring/ByteString>> // com.davils.katalog.web/OpfsProvider.read|read(com.davils.katalog.core.path.RelativePath;kotlin.Long;kotlin.Long?;kotlin.Int){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.web/OpfsProvider.toString|toString(){}[0]
+    final suspend fun attributes(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.web/OpfsProvider.attributes|attributes(com.davils.katalog.core.path.RelativePath){}[0]
+    final suspend fun close() // com.davils.katalog.web/OpfsProvider.close|close(){}[0]
+    final suspend fun createDirectory(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.web/OpfsProvider.createDirectory|createDirectory(com.davils.katalog.core.path.RelativePath){}[0]
+    final suspend fun delete(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<kotlin/Unit> // com.davils.katalog.web/OpfsProvider.delete|delete(com.davils.katalog.core.path.RelativePath){}[0]
+    final suspend fun isPersisted(): com.davils.katalog.core.provider/ProviderResult<kotlin/Boolean> // com.davils.katalog.web/OpfsProvider.isPersisted|isPersisted(){}[0]
+    final suspend fun list(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<kotlin.collections/List<com.davils.katalog.core.provider/DirectoryEntry>> // com.davils.katalog.web/OpfsProvider.list|list(com.davils.katalog.core.path.RelativePath){}[0]
+    final suspend fun lock(com.davils.katalog.core.path/RelativePath, kotlin/Boolean, kotlin.time/Duration): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/ProviderLock> // com.davils.katalog.web/OpfsProvider.lock|lock(com.davils.katalog.core.path.RelativePath;kotlin.Boolean;kotlin.time.Duration){}[0]
+    final suspend fun move(com.davils.katalog.core.path/RelativePath, com.davils.katalog.core.path/RelativePath, kotlin/Boolean): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.web/OpfsProvider.move|move(com.davils.katalog.core.path.RelativePath;com.davils.katalog.core.path.RelativePath;kotlin.Boolean){}[0]
+    final suspend fun requestPersistence(): com.davils.katalog.core.provider/ProviderResult<kotlin/Boolean> // com.davils.katalog.web/OpfsProvider.requestPersistence|requestPersistence(){}[0]
+    final suspend fun usage(): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.web/OpfsUsage> // com.davils.katalog.web/OpfsProvider.usage|usage(){}[0]
+    final suspend fun watch(): com.davils.katalog.core.provider/ProviderResult<kotlinx.coroutines.flow/Flow<com.davils.katalog.core.provider/ProviderHint>> // com.davils.katalog.web/OpfsProvider.watch|watch(){}[0]
+    final suspend fun write(com.davils.katalog.core.path/RelativePath, kotlinx.coroutines.flow/Flow<kotlinx.io.bytestring/ByteString>, com.davils.katalog.core.file/WriteMode, kotlin/Long): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.file/FileAttributes> // com.davils.katalog.web/OpfsProvider.write|write(com.davils.katalog.core.path.RelativePath;kotlinx.coroutines.flow.Flow<kotlinx.io.bytestring.ByteString>;com.davils.katalog.core.file.WriteMode;kotlin.Long){}[0]
+}
+
+final class com.davils.katalog.web/OpfsProviderBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.web/OpfsProviderConfiguration> { // com.davils.katalog.web/OpfsProviderBuilder|null[0]
+    final var isBroadcasting // com.davils.katalog.web/OpfsProviderBuilder.isBroadcasting|{}isBroadcasting[0]
+        final fun <get-isBroadcasting>(): kotlin/Boolean // com.davils.katalog.web/OpfsProviderBuilder.isBroadcasting.<get-isBroadcasting>|<get-isBroadcasting>(){}[0]
+        final fun <set-isBroadcasting>(kotlin/Boolean) // com.davils.katalog.web/OpfsProviderBuilder.isBroadcasting.<set-isBroadcasting>|<set-isBroadcasting>(kotlin.Boolean){}[0]
+    final var isObserving // com.davils.katalog.web/OpfsProviderBuilder.isObserving|{}isObserving[0]
+        final fun <get-isObserving>(): kotlin/Boolean // com.davils.katalog.web/OpfsProviderBuilder.isObserving.<get-isObserving>|<get-isObserving>(){}[0]
+        final fun <set-isObserving>(kotlin/Boolean) // com.davils.katalog.web/OpfsProviderBuilder.isObserving.<set-isObserving>|<set-isObserving>(kotlin.Boolean){}[0]
+    final var namespace // com.davils.katalog.web/OpfsProviderBuilder.namespace|{}namespace[0]
+        final fun <get-namespace>(): kotlin/String // com.davils.katalog.web/OpfsProviderBuilder.namespace.<get-namespace>|<get-namespace>(){}[0]
+        final fun <set-namespace>(kotlin/String) // com.davils.katalog.web/OpfsProviderBuilder.namespace.<set-namespace>|<set-namespace>(kotlin.String){}[0]
+    final var root // com.davils.katalog.web/OpfsProviderBuilder.root|{}root[0]
+        final fun <get-root>(): com.davils.katalog.core.path/RelativePath // com.davils.katalog.web/OpfsProviderBuilder.root.<get-root>|<get-root>(){}[0]
+        final fun <set-root>(com.davils.katalog.core.path/RelativePath) // com.davils.katalog.web/OpfsProviderBuilder.root.<set-root>|<set-root>(com.davils.katalog.core.path.RelativePath){}[0]
+
+    final object Companion { // com.davils.katalog.web/OpfsProviderBuilder.Companion|null[0]
+        final const val DEFAULT_NAMESPACE // com.davils.katalog.web/OpfsProviderBuilder.Companion.DEFAULT_NAMESPACE|{}DEFAULT_NAMESPACE[0]
+            final fun <get-DEFAULT_NAMESPACE>(): kotlin/String // com.davils.katalog.web/OpfsProviderBuilder.Companion.DEFAULT_NAMESPACE.<get-DEFAULT_NAMESPACE>|<get-DEFAULT_NAMESPACE>(){}[0]
+    }
+}
+
+final class com.davils.katalog.web/OpfsProviderConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.katalog.web/OpfsProviderConfiguration|null[0]
+    final val isBroadcasting // com.davils.katalog.web/OpfsProviderConfiguration.isBroadcasting|{}isBroadcasting[0]
+        final fun <get-isBroadcasting>(): kotlin/Boolean // com.davils.katalog.web/OpfsProviderConfiguration.isBroadcasting.<get-isBroadcasting>|<get-isBroadcasting>(){}[0]
+    final val isObserving // com.davils.katalog.web/OpfsProviderConfiguration.isObserving|{}isObserving[0]
+        final fun <get-isObserving>(): kotlin/Boolean // com.davils.katalog.web/OpfsProviderConfiguration.isObserving.<get-isObserving>|<get-isObserving>(){}[0]
+    final val namespace // com.davils.katalog.web/OpfsProviderConfiguration.namespace|{}namespace[0]
+        final fun <get-namespace>(): kotlin/String // com.davils.katalog.web/OpfsProviderConfiguration.namespace.<get-namespace>|<get-namespace>(){}[0]
+    final val root // com.davils.katalog.web/OpfsProviderConfiguration.root|{}root[0]
+        final fun <get-root>(): com.davils.katalog.core.path/RelativePath // com.davils.katalog.web/OpfsProviderConfiguration.root.<get-root>|<get-root>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.web/OpfsProviderConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/OpfsProviderConfiguration.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.web/OpfsProviderConfiguration.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.web/OpfsProviderConfiguration.toString|toString(){}[0]
+}
+
+final class com.davils.katalog.web/OpfsUsage { // com.davils.katalog.web/OpfsUsage|null[0]
+    final val quotaBytes // com.davils.katalog.web/OpfsUsage.quotaBytes|{}quotaBytes[0]
+        final fun <get-quotaBytes>(): kotlin/Long // com.davils.katalog.web/OpfsUsage.quotaBytes.<get-quotaBytes>|<get-quotaBytes>(){}[0]
+    final val usedBytes // com.davils.katalog.web/OpfsUsage.usedBytes|{}usedBytes[0]
+        final fun <get-usedBytes>(): kotlin/Long // com.davils.katalog.web/OpfsUsage.usedBytes.<get-usedBytes>|<get-usedBytes>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/OpfsUsage.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.web/OpfsUsage.hashCode|hashCode(){}[0]
+    final fun remainingBytes(): kotlin/Long // com.davils.katalog.web/OpfsUsage.remainingBytes|remainingBytes(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.web/OpfsUsage.toString|toString(){}[0]
+}
+
+final class com.davils.katalog.web/WebStorage { // com.davils.katalog.web/WebStorage|null[0]
+    final val changes // com.davils.katalog.web/WebStorage.changes|{}changes[0]
+        final fun <get-changes>(): kotlinx.coroutines.flow/Flow<com.davils.katalog.web/WebStorageEvent> // com.davils.katalog.web/WebStorage.changes.<get-changes>|<get-changes>(){}[0]
+    final val configuration // com.davils.katalog.web/WebStorage.configuration|{}configuration[0]
+        final fun <get-configuration>(): com.davils.katalog.web/WebStorageConfiguration // com.davils.katalog.web/WebStorage.configuration.<get-configuration>|<get-configuration>(){}[0]
+    final val isAvailable // com.davils.katalog.web/WebStorage.isAvailable|{}isAvailable[0]
+        final fun <get-isAvailable>(): kotlin/Boolean // com.davils.katalog.web/WebStorage.isAvailable.<get-isAvailable>|<get-isAvailable>(){}[0]
+
+    final fun clear(): com.davils.katalog.web/WebStorageResult<kotlin/Int> // com.davils.katalog.web/WebStorage.clear|clear(){}[0]
+    final fun count(): com.davils.katalog.web/WebStorageResult<kotlin/Int> // com.davils.katalog.web/WebStorage.count|count(){}[0]
+    final fun get(kotlin/String): com.davils.katalog.web/WebStorageResult<kotlin/String?> // com.davils.katalog.web/WebStorage.get|get(kotlin.String){}[0]
+    final fun keys(): com.davils.katalog.web/WebStorageResult<kotlin.collections/List<kotlin/String>> // com.davils.katalog.web/WebStorage.keys|keys(){}[0]
+    final fun remove(kotlin/String): com.davils.katalog.web/WebStorageResult<kotlin/Boolean> // com.davils.katalog.web/WebStorage.remove|remove(kotlin.String){}[0]
+    final fun set(kotlin/String, kotlin/String): com.davils.katalog.web/WebStorageResult<kotlin/Unit> // com.davils.katalog.web/WebStorage.set|set(kotlin.String;kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.web/WebStorage.toString|toString(){}[0]
+}
+
+final class com.davils.katalog.web/WebStorageBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.web/WebStorageConfiguration> { // com.davils.katalog.web/WebStorageBuilder|null[0]
+    final var maxKeys // com.davils.katalog.web/WebStorageBuilder.maxKeys|{}maxKeys[0]
+        final fun <get-maxKeys>(): kotlin/Int // com.davils.katalog.web/WebStorageBuilder.maxKeys.<get-maxKeys>|<get-maxKeys>(){}[0]
+        final fun <set-maxKeys>(kotlin/Int) // com.davils.katalog.web/WebStorageBuilder.maxKeys.<set-maxKeys>|<set-maxKeys>(kotlin.Int){}[0]
+    final var maxValueLength // com.davils.katalog.web/WebStorageBuilder.maxValueLength|{}maxValueLength[0]
+        final fun <get-maxValueLength>(): kotlin/Int // com.davils.katalog.web/WebStorageBuilder.maxValueLength.<get-maxValueLength>|<get-maxValueLength>(){}[0]
+        final fun <set-maxValueLength>(kotlin/Int) // com.davils.katalog.web/WebStorageBuilder.maxValueLength.<set-maxValueLength>|<set-maxValueLength>(kotlin.Int){}[0]
+    final var prefix // com.davils.katalog.web/WebStorageBuilder.prefix|{}prefix[0]
+        final fun <get-prefix>(): kotlin/String // com.davils.katalog.web/WebStorageBuilder.prefix.<get-prefix>|<get-prefix>(){}[0]
+        final fun <set-prefix>(kotlin/String) // com.davils.katalog.web/WebStorageBuilder.prefix.<set-prefix>|<set-prefix>(kotlin.String){}[0]
+}
+
+final class com.davils.katalog.web/WebStorageConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.katalog.web/WebStorageConfiguration|null[0]
+    final val area // com.davils.katalog.web/WebStorageConfiguration.area|{}area[0]
+        final fun <get-area>(): com.davils.katalog.web/WebStorageArea // com.davils.katalog.web/WebStorageConfiguration.area.<get-area>|<get-area>(){}[0]
+    final val maxKeys // com.davils.katalog.web/WebStorageConfiguration.maxKeys|{}maxKeys[0]
+        final fun <get-maxKeys>(): kotlin/Int // com.davils.katalog.web/WebStorageConfiguration.maxKeys.<get-maxKeys>|<get-maxKeys>(){}[0]
+    final val maxValueLength // com.davils.katalog.web/WebStorageConfiguration.maxValueLength|{}maxValueLength[0]
+        final fun <get-maxValueLength>(): kotlin/Int // com.davils.katalog.web/WebStorageConfiguration.maxValueLength.<get-maxValueLength>|<get-maxValueLength>(){}[0]
+    final val prefix // com.davils.katalog.web/WebStorageConfiguration.prefix|{}prefix[0]
+        final fun <get-prefix>(): kotlin/String // com.davils.katalog.web/WebStorageConfiguration.prefix.<get-prefix>|<get-prefix>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.web/WebStorageConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/WebStorageConfiguration.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.web/WebStorageConfiguration.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.web/WebStorageConfiguration.toString|toString(){}[0]
+}
+
+sealed class <#A: out kotlin/Any?> com.davils.katalog.web/WebStorageResult { // com.davils.katalog.web/WebStorageResult|null[0]
+    final fun failureOrNull(): com.davils.katalog.web/WebStorageFailure? // com.davils.katalog.web/WebStorageResult.failureOrNull|failureOrNull(){}[0]
+    final fun valueOrNull(): #A? // com.davils.katalog.web/WebStorageResult.valueOrNull|valueOrNull(){}[0]
+
+    final class <#A1: out kotlin/Any?> Success : com.davils.katalog.web/WebStorageResult<#A1> { // com.davils.katalog.web/WebStorageResult.Success|null[0]
+        final val value // com.davils.katalog.web/WebStorageResult.Success.value|{}value[0]
+            final fun <get-value>(): #A1 // com.davils.katalog.web/WebStorageResult.Success.value.<get-value>|<get-value>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/WebStorageResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.web/WebStorageResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.web/WebStorageResult.Success.toString|toString(){}[0]
+    }
+
+    final class Failure : com.davils.katalog.web/WebStorageResult<kotlin/Nothing> { // com.davils.katalog.web/WebStorageResult.Failure|null[0]
+        final val failure // com.davils.katalog.web/WebStorageResult.Failure.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.katalog.web/WebStorageFailure // com.davils.katalog.web/WebStorageResult.Failure.failure.<get-failure>|<get-failure>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.web/WebStorageResult.Failure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.web/WebStorageResult.Failure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.web/WebStorageResult.Failure.toString|toString(){}[0]
+    }
+}
+
+final object com.davils.katalog.web/WebLimits { // com.davils.katalog.web/WebLimits|null[0]
+    final const val HARD_MAX_KEYS // com.davils.katalog.web/WebLimits.HARD_MAX_KEYS|{}HARD_MAX_KEYS[0]
+        final fun <get-HARD_MAX_KEYS>(): kotlin/Int // com.davils.katalog.web/WebLimits.HARD_MAX_KEYS.<get-HARD_MAX_KEYS>|<get-HARD_MAX_KEYS>(){}[0]
+    final const val HARD_MAX_VALUE_LENGTH // com.davils.katalog.web/WebLimits.HARD_MAX_VALUE_LENGTH|{}HARD_MAX_VALUE_LENGTH[0]
+        final fun <get-HARD_MAX_VALUE_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.HARD_MAX_VALUE_LENGTH.<get-HARD_MAX_VALUE_LENGTH>|<get-HARD_MAX_VALUE_LENGTH>(){}[0]
+    final const val MAX_BROADCAST_LENGTH // com.davils.katalog.web/WebLimits.MAX_BROADCAST_LENGTH|{}MAX_BROADCAST_LENGTH[0]
+        final fun <get-MAX_BROADCAST_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_BROADCAST_LENGTH.<get-MAX_BROADCAST_LENGTH>|<get-MAX_BROADCAST_LENGTH>(){}[0]
+    final const val MAX_DEPTH // com.davils.katalog.web/WebLimits.MAX_DEPTH|{}MAX_DEPTH[0]
+        final fun <get-MAX_DEPTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_DEPTH.<get-MAX_DEPTH>|<get-MAX_DEPTH>(){}[0]
+    final const val MAX_DIRECTORY_ENTRIES // com.davils.katalog.web/WebLimits.MAX_DIRECTORY_ENTRIES|{}MAX_DIRECTORY_ENTRIES[0]
+        final fun <get-MAX_DIRECTORY_ENTRIES>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_DIRECTORY_ENTRIES.<get-MAX_DIRECTORY_ENTRIES>|<get-MAX_DIRECTORY_ENTRIES>(){}[0]
+    final const val MAX_ENTRY_NAME_LENGTH // com.davils.katalog.web/WebLimits.MAX_ENTRY_NAME_LENGTH|{}MAX_ENTRY_NAME_LENGTH[0]
+        final fun <get-MAX_ENTRY_NAME_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_ENTRY_NAME_LENGTH.<get-MAX_ENTRY_NAME_LENGTH>|<get-MAX_ENTRY_NAME_LENGTH>(){}[0]
+    final const val MAX_KEYS // com.davils.katalog.web/WebLimits.MAX_KEYS|{}MAX_KEYS[0]
+        final fun <get-MAX_KEYS>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_KEYS.<get-MAX_KEYS>|<get-MAX_KEYS>(){}[0]
+    final const val MAX_KEY_LENGTH // com.davils.katalog.web/WebLimits.MAX_KEY_LENGTH|{}MAX_KEY_LENGTH[0]
+        final fun <get-MAX_KEY_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_KEY_LENGTH.<get-MAX_KEY_LENGTH>|<get-MAX_KEY_LENGTH>(){}[0]
+    final const val MAX_LOCK_NAME_LENGTH // com.davils.katalog.web/WebLimits.MAX_LOCK_NAME_LENGTH|{}MAX_LOCK_NAME_LENGTH[0]
+        final fun <get-MAX_LOCK_NAME_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_LOCK_NAME_LENGTH.<get-MAX_LOCK_NAME_LENGTH>|<get-MAX_LOCK_NAME_LENGTH>(){}[0]
+    final const val MAX_PENDING_CHANGES // com.davils.katalog.web/WebLimits.MAX_PENDING_CHANGES|{}MAX_PENDING_CHANGES[0]
+        final fun <get-MAX_PENDING_CHANGES>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_PENDING_CHANGES.<get-MAX_PENDING_CHANGES>|<get-MAX_PENDING_CHANGES>(){}[0]
+    final const val MAX_PREFIX_LENGTH // com.davils.katalog.web/WebLimits.MAX_PREFIX_LENGTH|{}MAX_PREFIX_LENGTH[0]
+        final fun <get-MAX_PREFIX_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_PREFIX_LENGTH.<get-MAX_PREFIX_LENGTH>|<get-MAX_PREFIX_LENGTH>(){}[0]
+    final const val MAX_SCANNED_ENTRIES // com.davils.katalog.web/WebLimits.MAX_SCANNED_ENTRIES|{}MAX_SCANNED_ENTRIES[0]
+        final fun <get-MAX_SCANNED_ENTRIES>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_SCANNED_ENTRIES.<get-MAX_SCANNED_ENTRIES>|<get-MAX_SCANNED_ENTRIES>(){}[0]
+    final const val MAX_TRANSFER_CHUNK // com.davils.katalog.web/WebLimits.MAX_TRANSFER_CHUNK|{}MAX_TRANSFER_CHUNK[0]
+        final fun <get-MAX_TRANSFER_CHUNK>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_TRANSFER_CHUNK.<get-MAX_TRANSFER_CHUNK>|<get-MAX_TRANSFER_CHUNK>(){}[0]
+    final const val MAX_VALUE_LENGTH // com.davils.katalog.web/WebLimits.MAX_VALUE_LENGTH|{}MAX_VALUE_LENGTH[0]
+        final fun <get-MAX_VALUE_LENGTH>(): kotlin/Int // com.davils.katalog.web/WebLimits.MAX_VALUE_LENGTH.<get-MAX_VALUE_LENGTH>|<get-MAX_VALUE_LENGTH>(){}[0]
+}
+
+final object com.davils.katalog.web/WebViolationCodes { // com.davils.katalog.web/WebViolationCodes|null[0]
+    final val INVALID_NAMESPACE // com.davils.katalog.web/WebViolationCodes.INVALID_NAMESPACE|{}INVALID_NAMESPACE[0]
+        final fun <get-INVALID_NAMESPACE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.web/WebViolationCodes.INVALID_NAMESPACE.<get-INVALID_NAMESPACE>|<get-INVALID_NAMESPACE>(){}[0]
+    final val INVALID_PREFIX // com.davils.katalog.web/WebViolationCodes.INVALID_PREFIX|{}INVALID_PREFIX[0]
+        final fun <get-INVALID_PREFIX>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.web/WebViolationCodes.INVALID_PREFIX.<get-INVALID_PREFIX>|<get-INVALID_PREFIX>(){}[0]
+    final val INVALID_ROOT // com.davils.katalog.web/WebViolationCodes.INVALID_ROOT|{}INVALID_ROOT[0]
+        final fun <get-INVALID_ROOT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.web/WebViolationCodes.INVALID_ROOT.<get-INVALID_ROOT>|<get-INVALID_ROOT>(){}[0]
+    final val KEY_COUNT_OUT_OF_RANGE // com.davils.katalog.web/WebViolationCodes.KEY_COUNT_OUT_OF_RANGE|{}KEY_COUNT_OUT_OF_RANGE[0]
+        final fun <get-KEY_COUNT_OUT_OF_RANGE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.web/WebViolationCodes.KEY_COUNT_OUT_OF_RANGE.<get-KEY_COUNT_OUT_OF_RANGE>|<get-KEY_COUNT_OUT_OF_RANGE>(){}[0]
+    final val VALUE_LENGTH_OUT_OF_RANGE // com.davils.katalog.web/WebViolationCodes.VALUE_LENGTH_OUT_OF_RANGE|{}VALUE_LENGTH_OUT_OF_RANGE[0]
+        final fun <get-VALUE_LENGTH_OUT_OF_RANGE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.web/WebViolationCodes.VALUE_LENGTH_OUT_OF_RANGE.<get-VALUE_LENGTH_OUT_OF_RANGE>|<get-VALUE_LENGTH_OUT_OF_RANGE>(){}[0]
+}
+
+final fun (com.davils.katalog.core.mount/MountBuilder).com.davils.katalog.web/opfs(com.davils.katalog.web/OpfsProvider = ...) // com.davils.katalog.web/opfs|opfs@com.davils.katalog.core.mount.MountBuilder(com.davils.katalog.web.OpfsProvider){}[0]
+final fun com.davils.katalog.web/opfsProvider(kotlin/Function1<com.davils.katalog.web/OpfsProviderBuilder, kotlin/Unit> = ...): com.davils.katalog.web/OpfsProvider // com.davils.katalog.web/opfsProvider|opfsProvider(kotlin.Function1<com.davils.katalog.web.OpfsProviderBuilder,kotlin.Unit>){}[0]
+final fun com.davils.katalog.web/webStorage(com.davils.katalog.web/WebStorageArea = ..., kotlin/Function1<com.davils.katalog.web/WebStorageBuilder, kotlin/Unit>): com.davils.katalog.web/WebStorage // com.davils.katalog.web/webStorage|webStorage(com.davils.katalog.web.WebStorageArea;kotlin.Function1<com.davils.katalog.web.WebStorageBuilder,kotlin.Unit>){}[0]

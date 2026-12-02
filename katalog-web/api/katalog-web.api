@@ -1,0 +1,191 @@
+public final class com/davils/katalog/web/OpfsProvider : com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/WritableProvider {
+	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createDirectory (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConfiguration ()Lcom/davils/katalog/web/OpfsProviderConfiguration;
+	public final fun isClosed ()Z
+	public final fun isPersisted (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun move (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
+	public final fun requestPersistence (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public final fun usage (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun watch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun write (Lcom/davils/katalog/core/path/RelativePath;Lkotlinx/coroutines/flow/Flow;Lcom/davils/katalog/core/file/WriteMode;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/web/OpfsProviderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/web/OpfsProviderBuilder$Companion;
+	public static final field DEFAULT_NAMESPACE Ljava/lang/String;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun getRoot ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun isBroadcasting ()Z
+	public final fun isObserving ()Z
+	public final fun setBroadcasting (Z)V
+	public final fun setNamespace (Ljava/lang/String;)V
+	public final fun setObserving (Z)V
+	public final fun setRoot (Lcom/davils/katalog/core/path/RelativePath;)V
+}
+
+public final class com/davils/katalog/web/OpfsProviderBuilder$Companion {
+}
+
+public final class com/davils/katalog/web/OpfsProviderConfiguration : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun getRoot ()Lcom/davils/katalog/core/path/RelativePath;
+	public fun hashCode ()I
+	public final fun isBroadcasting ()Z
+	public final fun isObserving ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/web/OpfsProvidersKt {
+	public static final fun opfs (Lcom/davils/katalog/core/mount/MountBuilder;Lcom/davils/katalog/web/OpfsProvider;)V
+	public static synthetic fun opfs$default (Lcom/davils/katalog/core/mount/MountBuilder;Lcom/davils/katalog/web/OpfsProvider;ILjava/lang/Object;)V
+	public static final fun opfsProvider (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/web/OpfsProvider;
+	public static synthetic fun opfsProvider$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/katalog/web/OpfsProvider;
+}
+
+public final class com/davils/katalog/web/OpfsUsage {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getQuotaBytes ()J
+	public final fun getUsedBytes ()J
+	public fun hashCode ()I
+	public final fun remainingBytes ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebLimits {
+	public static final field HARD_MAX_KEYS I
+	public static final field HARD_MAX_VALUE_LENGTH I
+	public static final field INSTANCE Lcom/davils/katalog/web/WebLimits;
+	public static final field MAX_BROADCAST_LENGTH I
+	public static final field MAX_DEPTH I
+	public static final field MAX_DIRECTORY_ENTRIES I
+	public static final field MAX_ENTRY_NAME_LENGTH I
+	public static final field MAX_KEYS I
+	public static final field MAX_KEY_LENGTH I
+	public static final field MAX_LOCK_NAME_LENGTH I
+	public static final field MAX_PENDING_CHANGES I
+	public static final field MAX_PREFIX_LENGTH I
+	public static final field MAX_SCANNED_ENTRIES I
+	public static final field MAX_TRANSFER_CHUNK I
+	public static final field MAX_VALUE_LENGTH I
+}
+
+public final class com/davils/katalog/web/WebStorage {
+	public final fun clear ()Lcom/davils/katalog/web/WebStorageResult;
+	public final fun count ()Lcom/davils/katalog/web/WebStorageResult;
+	public final fun get (Ljava/lang/String;)Lcom/davils/katalog/web/WebStorageResult;
+	public final fun getChanges ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getConfiguration ()Lcom/davils/katalog/web/WebStorageConfiguration;
+	public final fun isAvailable ()Z
+	public final fun keys ()Lcom/davils/katalog/web/WebStorageResult;
+	public final fun remove (Ljava/lang/String;)Lcom/davils/katalog/web/WebStorageResult;
+	public final fun set (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/katalog/web/WebStorageResult;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebStorageArea : java/lang/Enum {
+	public static final field Local Lcom/davils/katalog/web/WebStorageArea;
+	public static final field Session Lcom/davils/katalog/web/WebStorageArea;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/web/WebStorageArea;
+	public static fun values ()[Lcom/davils/katalog/web/WebStorageArea;
+}
+
+public final class com/davils/katalog/web/WebStorageBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxKeys ()I
+	public final fun getMaxValueLength ()I
+	public final fun getPrefix ()Ljava/lang/String;
+	public final fun setMaxKeys (I)V
+	public final fun setMaxValueLength (I)V
+	public final fun setPrefix (Ljava/lang/String;)V
+}
+
+public final class com/davils/katalog/web/WebStorageConfiguration : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArea ()Lcom/davils/katalog/web/WebStorageArea;
+	public final fun getMaxKeys ()I
+	public final fun getMaxValueLength ()I
+	public final fun getPrefix ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/katalog/web/WebStorageEvent {
+}
+
+public final class com/davils/katalog/web/WebStorageEvent$Removed : com/davils/katalog/web/WebStorageEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebStorageEvent$Resynchronize : com/davils/katalog/web/WebStorageEvent {
+	public static final field INSTANCE Lcom/davils/katalog/web/WebStorageEvent$Resynchronize;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebStorageEvent$Written : com/davils/katalog/web/WebStorageEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebStorageFailure : java/lang/Enum {
+	public static final field InvalidKey Lcom/davils/katalog/web/WebStorageFailure;
+	public static final field QuotaExceeded Lcom/davils/katalog/web/WebStorageFailure;
+	public static final field Refused Lcom/davils/katalog/web/WebStorageFailure;
+	public static final field TooManyEntries Lcom/davils/katalog/web/WebStorageFailure;
+	public static final field TooManyKeys Lcom/davils/katalog/web/WebStorageFailure;
+	public static final field Unavailable Lcom/davils/katalog/web/WebStorageFailure;
+	public static final field ValueTooLong Lcom/davils/katalog/web/WebStorageFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/web/WebStorageFailure;
+	public static fun values ()[Lcom/davils/katalog/web/WebStorageFailure;
+}
+
+public abstract class com/davils/katalog/web/WebStorageResult {
+	public final fun failureOrNull ()Lcom/davils/katalog/web/WebStorageFailure;
+	public final fun valueOrNull ()Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/web/WebStorageResult$Failure : com/davils/katalog/web/WebStorageResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/katalog/web/WebStorageFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebStorageResult$Success : com/davils/katalog/web/WebStorageResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/web/WebStoragesKt {
+	public static final fun webStorage (Lcom/davils/katalog/web/WebStorageArea;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/web/WebStorage;
+	public static synthetic fun webStorage$default (Lcom/davils/katalog/web/WebStorageArea;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/katalog/web/WebStorage;
+}
+
+public final class com/davils/katalog/web/WebViolationCodes {
+	public static final field INSTANCE Lcom/davils/katalog/web/WebViolationCodes;
+	public final fun getINVALID_NAMESPACE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PREFIX-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ROOT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getKEY_COUNT_OUT_OF_RANGE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getVALUE_LENGTH_OUT_OF_RANGE-J_S2PC0 ()Ljava/lang/String;
+}
+
