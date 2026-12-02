@@ -32,10 +32,11 @@ dependencies {
 
 val nativePlatforms: List<String> = listOf("macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64")
 
-val nativeLibraries: NamedDomainObjectProvider<DependencyScopeConfiguration> =
-    configurations.dependencyScope("nativeLibraries") {
-        description = "The native library of every platform, which the consumers of katalog-local receive at runtime."
-    }
+val nativeLibraries: NamedDomainObjectProvider<Configuration> = configurations.register("nativeLibraries") {
+    description = "The native library of every platform, which the consumers of katalog-local receive at runtime."
+    isCanBeConsumed = false
+    isCanBeResolved = false
+}
 
 nativePlatforms.forEach { platform ->
     val coordinates = provider { "${project.group}:${project.name}-$platform:${project.version}" }
