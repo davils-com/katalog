@@ -1,0 +1,1408 @@
+public final class com/davils/katalog/core/FileEntry {
+	public final fun children ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttributes ()Lcom/davils/katalog/core/file/FileAttributes;
+	public final fun getModificationStamp-nKgUPo0 ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParent ()Lcom/davils/katalog/core/FileEntry;
+	public final fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun hashCode ()I
+	public final fun isDirectory ()Z
+	public final fun isFile ()Z
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSnapshot {
+	public final fun find (Lcom/davils/katalog/core/path/Path;)Lcom/davils/katalog/core/FileEntry;
+	public final fun getRoots ()Ljava/util/List;
+	public final fun getSize ()I
+	public final fun getVersion ()J
+	public final fun root-ghVUTAc (Ljava/lang/String;)Lcom/davils/katalog/core/FileEntry;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystem : com/davils/kollect/core/health/HealthIndicator {
+	public static final field Companion Lcom/davils/katalog/core/FileSystem$Companion;
+	public fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun copy (Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun copy$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createDirectory (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun createSymbolicLink (Lcom/davils/katalog/core/path/Path;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun delete (Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun delete$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun entry (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getChanges ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getConfiguration ()Lcom/davils/katalog/core/FileSystemConfiguration;
+	public final fun getMounts ()Ljava/util/List;
+	public final fun getSnapshot ()Lcom/davils/katalog/core/FileSnapshot;
+	public final fun isClosed ()Z
+	public final fun list (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun lock-exY8QGI (Lcom/davils/katalog/core/path/Path;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun lock-exY8QGI$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;ZJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun mount-6Oc_ClM (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun mount-ghVUTAc (Ljava/lang/String;)Lcom/davils/katalog/core/mount/Mount;
+	public final fun move (Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun move$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun owner (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun permissions (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun read (Lcom/davils/katalog/core/path/Path;JLjava/lang/Long;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun read$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;JLjava/lang/Long;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public final fun readLink (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun refresh (Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun refresh$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun setPermissions-qiUVqmQ (Lcom/davils/katalog/core/path/Path;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stat (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public final fun unmount-Skz41pU (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun walk (Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/path/Glob;I)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun walk$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/path/Glob;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public final fun watch (Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun watch$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun write-P-t2WTI (Lcom/davils/katalog/core/path/Path;Lkotlinx/coroutines/flow/Flow;Lcom/davils/katalog/core/file/WriteMode;Lcom/davils/katalog/core/file/ModificationStamp;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun write-P-t2WTI$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlinx/coroutines/flow/Flow;Lcom/davils/katalog/core/file/WriteMode;Lcom/davils/katalog/core/file/ModificationStamp;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/core/FileSystem$Companion {
+	public final fun getDEFAULT_LOCK_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/FileSystemBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/FileSystemBuilder$Companion;
+	public static final field DEFAULT_CHANGE_BUFFER I
+	public static final field DEFAULT_CHUNK_SIZE I
+	public static final field DEFAULT_HINT_CAPACITY I
+	public static final field DEFAULT_MAX_OPEN_ARCHIVES I
+	public static final field DEFAULT_MAX_SNAPSHOT_NODES I
+	public static final field DEFAULT_PARALLELISM I
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getChangeBuffer ()I
+	public final fun getChunkSize ()I
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getHintCapacity ()I
+	public final fun getHintDebounce-UwyO8pc ()J
+	public final fun getHintMaxLatency-UwyO8pc ()J
+	public final fun getIgnore ()Lcom/davils/katalog/core/ignore/IgnoreRules;
+	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getMaxOpenArchives ()I
+	public final fun getMaxSnapshotNodes ()I
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getRefreshParallelism ()I
+	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun getWalkParallelism ()I
+	public final fun getWatcherBackoff ()Lcom/davils/katalog/core/mount/RestartBackoff;
+	public final fun ignore (Lkotlin/jvm/functions/Function1;)V
+	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun mount-Skz41pU (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun opener (Lcom/davils/katalog/core/provider/ArchiveOpener;)V
+	public final fun setChangeBuffer (I)V
+	public final fun setChunkSize (I)V
+	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
+	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun setHintCapacity (I)V
+	public final fun setHintDebounce-LRDsOJo (J)V
+	public final fun setHintMaxLatency-LRDsOJo (J)V
+	public final fun setIgnore (Lcom/davils/katalog/core/ignore/IgnoreRules;)V
+	public final fun setLimits (Lcom/davils/katalog/core/limit/FileLimits;)V
+	public final fun setMaxOpenArchives (I)V
+	public final fun setMaxSnapshotNodes (I)V
+	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
+	public final fun setRefreshParallelism (I)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
+	public final fun setWalkParallelism (I)V
+	public final fun setWatcherBackoff (Lcom/davils/katalog/core/mount/RestartBackoff;)V
+	public final fun watcherBackoff (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/katalog/core/FileSystemBuilder$Companion {
+	public final fun getDEFAULT_HINT_DEBOUNCE-UwyO8pc ()J
+	public final fun getDEFAULT_HINT_MAX_LATENCY-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/FileSystemConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getChangeBuffer ()I
+	public final fun getChunkSize ()I
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getHintCapacity ()I
+	public final fun getHintDebounce-UwyO8pc ()J
+	public final fun getHintMaxLatency-UwyO8pc ()J
+	public final fun getIgnore ()Lcom/davils/katalog/core/ignore/IgnoreRules;
+	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getMaxOpenArchives ()I
+	public final fun getMaxSnapshotNodes ()I
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getMounts ()Ljava/util/List;
+	public final fun getOpeners ()Ljava/util/List;
+	public final fun getRefreshParallelism ()I
+	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun getWalkParallelism ()I
+	public final fun getWatcherBackoff ()Lcom/davils/katalog/core/mount/RestartBackoff;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract class com/davils/katalog/core/FileSystemEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/katalog/core/FileSystemEvent$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getScheme-r09MU4w ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$AccessDenied : com/davils/katalog/core/FileSystemEvent {
+	public final fun getOperation ()Lcom/davils/katalog/core/file/FileOperation;
+	public final fun getPrincipal ()Ljava/lang/String;
+	public final fun getRefusal ()Lcom/davils/katalog/core/access/AccessRefusal;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$ConfinementBreached : com/davils/katalog/core/FileSystemEvent {
+	public final fun getOperation ()Lcom/davils/katalog/core/file/FileOperation;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$LimitExceeded : com/davils/katalog/core/FileSystemEvent {
+	public final fun getActual ()J
+	public final fun getAllowed ()J
+	public final fun getLimit ()Lcom/davils/katalog/core/limit/FileLimit;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$MountAttached : com/davils/katalog/core/FileSystemEvent {
+	public final fun isArchive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$MountDetached : com/davils/katalog/core/FileSystemEvent {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$WatcherFailed : com/davils/katalog/core/FileSystemEvent {
+	public final fun getAttempt ()I
+	public final fun getCause ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$WatcherGivenUp : com/davils/katalog/core/FileSystemEvent {
+	public final fun getCause ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemEvent$WatcherRecovered : com/davils/katalog/core/FileSystemEvent {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemReadsKt {
+	public static final fun exists (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readBytes (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;JLjava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun readBytes$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;JLjava/lang/Long;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun readText (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun write-SjgUaG4 (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlinx/io/bytestring/ByteString;Lcom/davils/katalog/core/file/WriteMode;Lcom/davils/katalog/core/file/ModificationStamp;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun write-SjgUaG4$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Lkotlinx/io/bytestring/ByteString;Lcom/davils/katalog/core/file/WriteMode;Lcom/davils/katalog/core/file/ModificationStamp;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun writeText-SjgUaG4 (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Ljava/lang/String;Lcom/davils/katalog/core/file/WriteMode;Lcom/davils/katalog/core/file/ModificationStamp;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeText-SjgUaG4$default (Lcom/davils/katalog/core/FileSystem;Lcom/davils/katalog/core/path/Path;Ljava/lang/String;Lcom/davils/katalog/core/file/WriteMode;Lcom/davils/katalog/core/file/ModificationStamp;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/core/FileSystemShutdownsKt {
+	public static final fun fileSystem-exY8QGI (Lcom/davils/knot/shutdown/ShutdownPlanBuilder;Lcom/davils/katalog/core/FileSystem;JLjava/lang/String;)V
+	public static synthetic fun fileSystem-exY8QGI$default (Lcom/davils/knot/shutdown/ShutdownPlanBuilder;Lcom/davils/katalog/core/FileSystem;JLjava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class com/davils/katalog/core/FileSystemViolationCodes {
+	public static final field INSTANCE Lcom/davils/katalog/core/FileSystemViolationCodes;
+	public final fun getAMBIGUOUS_SOURCE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_RULE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ARCHIVE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_GLOB-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ROLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_SETTING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_SOURCE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSHADOWED_RULE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/FileSystemsKt {
+	public static final fun fileSystem (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun fileSystem$default (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/core/access/AccessEffect : java/lang/Enum {
+	public static final field Allow Lcom/davils/katalog/core/access/AccessEffect;
+	public static final field Deny Lcom/davils/katalog/core/access/AccessEffect;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/access/AccessEffect;
+	public static fun values ()[Lcom/davils/katalog/core/access/AccessEffect;
+}
+
+public abstract interface class com/davils/katalog/core/access/AccessRefusal {
+}
+
+public final class com/davils/katalog/core/access/AccessRefusal$DeniedByRule : com/davils/katalog/core/access/AccessRefusal {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPattern ()Ljava/lang/String;
+	public final fun getSubject ()Lcom/davils/katalog/core/access/AccessSubject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/access/AccessRefusal$NoMatchingAllow : com/davils/katalog/core/access/AccessRefusal {
+	public static final field INSTANCE Lcom/davils/katalog/core/access/AccessRefusal$NoMatchingAllow;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/access/AccessRefusal$ReadOnlyMount : com/davils/katalog/core/access/AccessRefusal {
+	public static final field INSTANCE Lcom/davils/katalog/core/access/AccessRefusal$ReadOnlyMount;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/access/AccessRefusal$ReservedName : com/davils/katalog/core/access/AccessRefusal {
+	public static final field INSTANCE Lcom/davils/katalog/core/access/AccessRefusal$ReservedName;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/access/AccessRule {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEffect ()Lcom/davils/katalog/core/access/AccessEffect;
+	public final fun getOperations ()Ljava/util/Set;
+	public final fun getPattern ()Lcom/davils/katalog/core/path/Glob;
+	public final fun getSubject ()Lcom/davils/katalog/core/access/AccessSubject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/katalog/core/access/AccessSubject {
+}
+
+public final class com/davils/katalog/core/access/AccessSubject$Anyone : com/davils/katalog/core/access/AccessSubject {
+	public static final field INSTANCE Lcom/davils/katalog/core/access/AccessSubject$Anyone;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/access/AccessSubject$Role : com/davils/katalog/core/access/AccessSubject {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/access/FileAccess : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/access/FileAccess$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRules ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isAllowedByDefault ()Z
+	public final fun refusal (Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/file/FileOperation;Lcom/davils/kore/core/principal/Principal;Lcom/davils/katalog/core/path/CaseSensitivity;)Lcom/davils/katalog/core/access/AccessRefusal;
+	public static synthetic fun refusal$default (Lcom/davils/katalog/core/access/FileAccess;Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/file/FileOperation;Lcom/davils/kore/core/principal/Principal;Lcom/davils/katalog/core/path/CaseSensitivity;ILjava/lang/Object;)Lcom/davils/katalog/core/access/AccessRefusal;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/access/FileAccess$Companion {
+	public final fun getALLOW_ALL ()Lcom/davils/katalog/core/access/FileAccess;
+}
+
+public final class com/davils/katalog/core/access/FileAccessBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public final fun allow (Ljava/lang/String;[Lcom/davils/katalog/core/file/FileOperation;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun deny (Ljava/lang/String;[Lcom/davils/katalog/core/file/FileOperation;)V
+	public final fun isAllowedByDefault ()Z
+	public final fun role (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun setAllowedByDefault (Z)V
+}
+
+public final class com/davils/katalog/core/access/RoleAccessBuilder {
+	public final fun allow (Ljava/lang/String;[Lcom/davils/katalog/core/file/FileOperation;)V
+	public final fun deny (Ljava/lang/String;[Lcom/davils/katalog/core/file/FileOperation;)V
+}
+
+public final class com/davils/katalog/core/event/ChangeOrigin : java/lang/Enum {
+	public static final field External Lcom/davils/katalog/core/event/ChangeOrigin;
+	public static final field Own Lcom/davils/katalog/core/event/ChangeOrigin;
+	public static final field Resynchronization Lcom/davils/katalog/core/event/ChangeOrigin;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/event/ChangeOrigin;
+	public static fun values ()[Lcom/davils/katalog/core/event/ChangeOrigin;
+}
+
+public final class com/davils/katalog/core/event/FileChangeBatch {
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getOrigin ()Lcom/davils/katalog/core/event/ChangeOrigin;
+	public final fun getPaths ()Ljava/util/Set;
+	public final fun getVersion ()J
+	public final fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+	public final fun under (Lcom/davils/katalog/core/path/Path;Z)Lcom/davils/katalog/core/event/FileChangeBatch;
+}
+
+public abstract interface class com/davils/katalog/core/event/FileEvent {
+	public abstract fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public abstract fun getSequence ()J
+}
+
+public final class com/davils/katalog/core/event/FileEvent$AttributesChanged : com/davils/katalog/core/event/FileEvent {
+	public final fun getAttributes ()Lcom/davils/katalog/core/file/FileAttributes;
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun getSequence ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/event/FileEvent$ContentChanged : com/davils/katalog/core/event/FileEvent {
+	public final fun getCurrent-nKgUPo0 ()J
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public final fun getPrevious-nKgUPo0 ()J
+	public fun getSequence ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/event/FileEvent$Created : com/davils/katalog/core/event/FileEvent {
+	public final fun getAttributes ()Lcom/davils/katalog/core/file/FileAttributes;
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun getSequence ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/event/FileEvent$Deleted : com/davils/katalog/core/event/FileEvent {
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun getSequence ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/event/FileEvent$Moved : com/davils/katalog/core/event/FileEvent {
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun getSequence ()J
+	public final fun getTarget ()Lcom/davils/katalog/core/path/Path;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/event/FileEvent$Resynchronized : com/davils/katalog/core/event/FileEvent {
+	public fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun getSequence ()J
+	public final fun isRecursive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileAttributes {
+	public synthetic fun <init> (Lcom/davils/katalog/core/file/FileKind;JLkotlin/time/Instant;Lkotlin/time/Instant;Lcom/davils/katalog/core/file/FilePermissions;ZZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/katalog/core/file/FileKind;JLkotlin/time/Instant;Lkotlin/time/Instant;Lcom/davils/katalog/core/file/FilePermissions;ZZLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()Lkotlin/time/Instant;
+	public final fun getKind ()Lcom/davils/katalog/core/file/FileKind;
+	public final fun getLinkTarget ()Ljava/lang/String;
+	public final fun getModifiedAt ()Lkotlin/time/Instant;
+	public final fun getPermissions-rpGJPAo ()Lcom/davils/katalog/core/file/FilePermissions;
+	public final fun getSize ()J
+	public fun hashCode ()I
+	public final fun isDirectory ()Z
+	public final fun isFile ()Z
+	public final fun isHidden ()Z
+	public final fun isReadOnly ()Z
+	public final fun isSymbolicLink ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileException : java/lang/RuntimeException {
+	public final fun getFailure ()Lcom/davils/katalog/core/file/FileFailure;
+	public final fun getPath ()Lcom/davils/katalog/core/path/Path;
+}
+
+public abstract interface class com/davils/katalog/core/file/FileFailure {
+}
+
+public final class com/davils/katalog/core/file/FileFailure$AccessDenied : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Lcom/davils/katalog/core/file/FileOperation;Lcom/davils/katalog/core/access/AccessRefusal;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperation ()Lcom/davils/katalog/core/file/FileOperation;
+	public final fun getRefusal ()Lcom/davils/katalog/core/access/AccessRefusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$AlreadyExists : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$AlreadyExists;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$ConfinementBreach : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$ConfinementBreach;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Conflict : com/davils/katalog/core/file/FileFailure {
+	public synthetic fun <init> (JLcom/davils/katalog/core/file/ModificationStamp;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual-AiRDfFY ()Lcom/davils/katalog/core/file/ModificationStamp;
+	public final fun getExpected-nKgUPo0 ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Corrupt : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Failed : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Ljava/lang/Throwable;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Incomplete : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Lcom/davils/katalog/core/file/FileOperation;ILjava/util/List;ILcom/davils/katalog/core/file/Rollback;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompleted ()I
+	public final fun getFailures ()Ljava/util/List;
+	public final fun getOmitted ()I
+	public final fun getOperation ()Lcom/davils/katalog/core/file/FileOperation;
+	public final fun getRollback ()Lcom/davils/katalog/core/file/Rollback;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$LimitExceeded : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Lcom/davils/katalog/core/limit/FileLimit;JJ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()J
+	public final fun getAllowed ()J
+	public final fun getLimit ()Lcom/davils/katalog/core/limit/FileLimit;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Locked : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$Locked;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$NotEmpty : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$NotEmpty;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$NotFound : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$NotFound;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$NotMounted : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$NotMounted;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Overloaded : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$Overloaded;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$TargetInsideSource : com/davils/katalog/core/file/FileFailure {
+	public static final field INSTANCE Lcom/davils/katalog/core/file/FileFailure$TargetInsideSource;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$TimedOut : com/davils/katalog/core/file/FileFailure {
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTimeout-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Unavailable : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$Unsupported : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Lcom/davils/katalog/core/file/FileOperation;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperation ()Lcom/davils/katalog/core/file/FileOperation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileFailure$WrongKind : com/davils/katalog/core/file/FileFailure {
+	public fun <init> (Lcom/davils/katalog/core/file/FileKind;Lcom/davils/katalog/core/file/FileKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Lcom/davils/katalog/core/file/FileKind;
+	public final fun getExpected ()Lcom/davils/katalog/core/file/FileKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileKind : java/lang/Enum {
+	public static final field Directory Lcom/davils/katalog/core/file/FileKind;
+	public static final field File Lcom/davils/katalog/core/file/FileKind;
+	public static final field Other Lcom/davils/katalog/core/file/FileKind;
+	public static final field SymbolicLink Lcom/davils/katalog/core/file/FileKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/file/FileKind;
+	public static fun values ()[Lcom/davils/katalog/core/file/FileKind;
+}
+
+public abstract interface class com/davils/katalog/core/file/FileLock {
+	public abstract fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public abstract fun isHeld ()Z
+	public abstract fun isShared ()Z
+	public abstract fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/core/file/FileOperation : java/lang/Enum {
+	public static final field Create Lcom/davils/katalog/core/file/FileOperation;
+	public static final field Delete Lcom/davils/katalog/core/file/FileOperation;
+	public static final field List Lcom/davils/katalog/core/file/FileOperation;
+	public static final field Lock Lcom/davils/katalog/core/file/FileOperation;
+	public static final field Move Lcom/davils/katalog/core/file/FileOperation;
+	public static final field Read Lcom/davils/katalog/core/file/FileOperation;
+	public static final field Watch Lcom/davils/katalog/core/file/FileOperation;
+	public static final field Write Lcom/davils/katalog/core/file/FileOperation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isMutating ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/file/FileOperation;
+	public static fun values ()[Lcom/davils/katalog/core/file/FileOperation;
+}
+
+public final class com/davils/katalog/core/file/FileOwner {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getUser ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FilePermission : java/lang/Enum {
+	public static final field Companion Lcom/davils/katalog/core/file/FilePermission$Companion;
+	public static final field GroupExecute Lcom/davils/katalog/core/file/FilePermission;
+	public static final field GroupRead Lcom/davils/katalog/core/file/FilePermission;
+	public static final field GroupWrite Lcom/davils/katalog/core/file/FilePermission;
+	public static final field Hidden Lcom/davils/katalog/core/file/FilePermission;
+	public static final field OthersExecute Lcom/davils/katalog/core/file/FilePermission;
+	public static final field OthersRead Lcom/davils/katalog/core/file/FilePermission;
+	public static final field OthersWrite Lcom/davils/katalog/core/file/FilePermission;
+	public static final field OwnerExecute Lcom/davils/katalog/core/file/FilePermission;
+	public static final field OwnerRead Lcom/davils/katalog/core/file/FilePermission;
+	public static final field OwnerWrite Lcom/davils/katalog/core/file/FilePermission;
+	public static final field ReadOnly Lcom/davils/katalog/core/file/FilePermission;
+	public final fun getBit ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSymbol ()C
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/file/FilePermission;
+	public static fun values ()[Lcom/davils/katalog/core/file/FilePermission;
+}
+
+public final class com/davils/katalog/core/file/FilePermission$Companion {
+	public final fun getPOSIX ()Ljava/util/List;
+}
+
+public final class com/davils/katalog/core/file/FilePermissions {
+	public static final field Companion Lcom/davils/katalog/core/file/FilePermissions$Companion;
+	public static final synthetic fun box-impl (I)Lcom/davils/katalog/core/file/FilePermissions;
+	public static fun constructor-impl (I)I
+	public static final fun contains-impl (ILcom/davils/katalog/core/file/FilePermission;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public final fun getBits ()I
+	public static final fun getOctal-impl (I)Ljava/lang/String;
+	public static final fun getPosix-impl (I)Ljava/util/Set;
+	public static final fun getSymbolic-impl (I)Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun isHidden-impl (I)Z
+	public static final fun isReadOnly-impl (I)Z
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+	public static final fun with-MUz57cE (ILjava/util/Collection;)I
+	public static final fun without-MUz57cE (ILjava/util/Collection;)I
+}
+
+public final class com/davils/katalog/core/file/FilePermissions$Companion {
+	public final fun getDEFAULT_DIRECTORY-brVEhD0 ()I
+	public final fun getDEFAULT_FILE-brVEhD0 ()I
+	public final fun getNONE-brVEhD0 ()I
+	public final fun getOWNER_ONLY-brVEhD0 ()I
+	public final fun getOWNER_ONLY_DIRECTORY-brVEhD0 ()I
+	public final fun of-MUz57cE (Ljava/util/Collection;)I
+	public final fun parse-eMsocM0 (Ljava/lang/String;)Lcom/davils/katalog/core/file/FilePermissions;
+	public final fun posix-MUz57cE (I)I
+}
+
+public abstract interface class com/davils/katalog/core/file/FileResult {
+}
+
+public final class com/davils/katalog/core/file/FileResult$Failure : com/davils/katalog/core/file/FileResult {
+	public fun <init> (Lcom/davils/katalog/core/path/Path;Lcom/davils/katalog/core/file/FileFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/katalog/core/file/FileFailure;
+	public final fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileResult$Success : com/davils/katalog/core/file/FileResult {
+	public fun <init> (Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/file/FileResultsKt {
+	public static final fun failureOrNull (Lcom/davils/katalog/core/file/FileResult;)Lcom/davils/katalog/core/file/FileResult$Failure;
+	public static final fun flatMap (Lcom/davils/katalog/core/file/FileResult;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/file/FileResult;
+	public static final fun fold (Lcom/davils/katalog/core/file/FileResult;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun getOrElse (Lcom/davils/katalog/core/file/FileResult;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun getOrNull (Lcom/davils/katalog/core/file/FileResult;)Ljava/lang/Object;
+	public static final fun getOrThrow (Lcom/davils/katalog/core/file/FileResult;)Ljava/lang/Object;
+	public static final fun isSuccess (Lcom/davils/katalog/core/file/FileResult;)Z
+	public static final fun map (Lcom/davils/katalog/core/file/FileResult;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/file/FileResult;
+	public static final fun onFailure (Lcom/davils/katalog/core/file/FileResult;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/file/FileResult;
+	public static final fun onSuccess (Lcom/davils/katalog/core/file/FileResult;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/file/FileResult;
+}
+
+public final class com/davils/katalog/core/file/ModificationStamp : java/lang/Comparable {
+	public static final synthetic fun box-impl (J)Lcom/davils/katalog/core/file/ModificationStamp;
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo-yzSbpWA (J)I
+	public static fun compareTo-yzSbpWA (JJ)I
+	public static fun constructor-impl (J)J
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (JLjava/lang/Object;)Z
+	public static final fun equals-impl0 (JJ)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public static fun hashCode-impl (J)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (J)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()J
+}
+
+public final class com/davils/katalog/core/file/Rollback : java/lang/Enum {
+	public static final field Completed Lcom/davils/katalog/core/file/Rollback;
+	public static final field Failed Lcom/davils/katalog/core/file/Rollback;
+	public static final field NotPossible Lcom/davils/katalog/core/file/Rollback;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/file/Rollback;
+	public static fun values ()[Lcom/davils/katalog/core/file/Rollback;
+}
+
+public final class com/davils/katalog/core/file/WriteMode : java/lang/Enum {
+	public static final field Append Lcom/davils/katalog/core/file/WriteMode;
+	public static final field CreateNew Lcom/davils/katalog/core/file/WriteMode;
+	public static final field Replace Lcom/davils/katalog/core/file/WriteMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/file/WriteMode;
+	public static fun values ()[Lcom/davils/katalog/core/file/WriteMode;
+}
+
+public final class com/davils/katalog/core/ignore/IgnoreRules : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/ignore/IgnoreRules$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNames ()Ljava/util/List;
+	public final fun getPatterns ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public final fun matches (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/CaseSensitivity;)Z
+	public static synthetic fun matches$default (Lcom/davils/katalog/core/ignore/IgnoreRules;Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/CaseSensitivity;ILjava/lang/Object;)Z
+	public final fun plus (Lcom/davils/katalog/core/ignore/IgnoreRules;)Lcom/davils/katalog/core/ignore/IgnoreRules;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/ignore/IgnoreRules$Companion {
+	public final fun getNONE ()Lcom/davils/katalog/core/ignore/IgnoreRules;
+}
+
+public final class com/davils/katalog/core/ignore/IgnoreRulesBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun glob ([Ljava/lang/String;)V
+	public final fun name ([Ljava/lang/String;)V
+}
+
+public final class com/davils/katalog/core/limit/ArchiveLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/limit/ArchiveLimits$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxCompressionRatio ()I
+	public final fun getMaxEntries ()I
+	public final fun getMaxNesting ()I
+	public final fun getMaxUncompressedBytes ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/limit/ArchiveLimits$Companion {
+	public final fun getDEFAULT ()Lcom/davils/katalog/core/limit/ArchiveLimits;
+}
+
+public final class com/davils/katalog/core/limit/ArchiveLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/limit/ArchiveLimitsBuilder$Companion;
+	public static final field DEFAULT_MAX_COMPRESSION_RATIO I
+	public static final field DEFAULT_MAX_ENTRIES I
+	public static final field DEFAULT_MAX_NESTING I
+	public static final field DEFAULT_MAX_UNCOMPRESSED_BYTES J
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxCompressionRatio ()I
+	public final fun getMaxEntries ()I
+	public final fun getMaxNesting ()I
+	public final fun getMaxUncompressedBytes ()J
+	public final fun setMaxCompressionRatio (I)V
+	public final fun setMaxEntries (I)V
+	public final fun setMaxNesting (I)V
+	public final fun setMaxUncompressedBytes (J)V
+}
+
+public final class com/davils/katalog/core/limit/ArchiveLimitsBuilder$Companion {
+}
+
+public final class com/davils/katalog/core/limit/FileLimit : java/lang/Enum {
+	public static final field ArchiveCompressionRatio Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field ArchiveEntries Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field ArchiveNesting Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field ArchiveUncompressedBytes Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field Depth Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field Entries Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field FileSize Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field LinkTarget Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field OperationBytes Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field OperationEntries Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field PathLength Lcom/davils/katalog/core/limit/FileLimit;
+	public static final field StorageSpace Lcom/davils/katalog/core/limit/FileLimit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/limit/FileLimit;
+	public static fun values ()[Lcom/davils/katalog/core/limit/FileLimit;
+}
+
+public final class com/davils/katalog/core/limit/FileLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/limit/FileLimits$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArchive ()Lcom/davils/katalog/core/limit/ArchiveLimits;
+	public final fun getMaxDepth ()I
+	public final fun getMaxEntries ()I
+	public final fun getMaxFileSize ()J
+	public final fun getMaxOperationBytes ()J
+	public final fun getMaxOperationEntries ()I
+	public final fun getMaxPathLength ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/limit/FileLimits$Companion {
+	public final fun getDEFAULT ()Lcom/davils/katalog/core/limit/FileLimits;
+}
+
+public final class com/davils/katalog/core/limit/FileLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/limit/FileLimitsBuilder$Companion;
+	public static final field DEFAULT_MAX_DEPTH I
+	public static final field DEFAULT_MAX_ENTRIES I
+	public static final field DEFAULT_MAX_FILE_SIZE J
+	public static final field DEFAULT_MAX_OPERATION_BYTES J
+	public static final field DEFAULT_MAX_OPERATION_ENTRIES I
+	public static final field DEFAULT_MAX_PATH_LENGTH I
+	public final fun archive (Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getArchive ()Lcom/davils/katalog/core/limit/ArchiveLimits;
+	public final fun getMaxDepth ()I
+	public final fun getMaxEntries ()I
+	public final fun getMaxFileSize ()J
+	public final fun getMaxOperationBytes ()J
+	public final fun getMaxOperationEntries ()I
+	public final fun getMaxPathLength ()I
+	public final fun setArchive (Lcom/davils/katalog/core/limit/ArchiveLimits;)V
+	public final fun setMaxDepth (I)V
+	public final fun setMaxEntries (I)V
+	public final fun setMaxFileSize (J)V
+	public final fun setMaxOperationBytes (J)V
+	public final fun setMaxOperationEntries (I)V
+	public final fun setMaxPathLength (I)V
+}
+
+public final class com/davils/katalog/core/limit/FileLimitsBuilder$Companion {
+}
+
+public final class com/davils/katalog/core/limit/FileSystemLimits {
+	public static final field HARD_ARCHIVE_BYTES J
+	public static final field HARD_ARCHIVE_ENTRIES I
+	public static final field HARD_ARCHIVE_NESTING I
+	public static final field HARD_CHANGE_BUFFER I
+	public static final field HARD_CHUNK_SIZE I
+	public static final field HARD_COMPRESSION_RATIO I
+	public static final field HARD_CONCURRENCY I
+	public static final field HARD_HINT_CAPACITY I
+	public static final field HARD_MAX_ENTRIES I
+	public static final field HARD_MAX_FILE_SIZE J
+	public static final field HARD_MAX_OPERATION_BYTES J
+	public static final field HARD_MAX_OPERATION_ENTRIES I
+	public static final field HARD_RESTART_ATTEMPTS I
+	public static final field HARD_SNAPSHOT_NODES I
+	public static final field INSTANCE Lcom/davils/katalog/core/limit/FileSystemLimits;
+	public static final field MAX_ACCESS_RULES I
+	public static final field MAX_DEPTH I
+	public static final field MAX_GLOB_ANY_DEPTH I
+	public static final field MAX_GLOB_LENGTH I
+	public static final field MAX_IGNORE_RULES I
+	public static final field MAX_LAYERS I
+	public static final field MAX_LINK_TARGET_LENGTH I
+	public static final field MAX_MOUNTS I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_OPENERS I
+	public static final field MAX_PATH_LENGTH I
+	public static final field MAX_REPORTED_FAILURES I
+	public static final field MAX_ROLE_LENGTH I
+	public static final field MAX_SCHEME_LENGTH I
+	public final fun getHARD_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/memory/MemoryProvider : com/davils/katalog/core/provider/LinkProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/WritableProvider {
+	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun contentOf (Ljava/lang/String;)Lkotlinx/io/bytestring/ByteString;
+	public fun createDirectory (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createSymbolicLink (Lcom/davils/katalog/core/path/RelativePath;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun directory (Ljava/lang/String;)Lcom/davils/katalog/core/provider/ProviderResult;
+	public final fun exists (Ljava/lang/String;)Z
+	public final fun getBytes ()J
+	public final fun getConfiguration ()Lcom/davils/katalog/core/memory/MemoryProviderConfiguration;
+	public final fun getSize ()I
+	public final fun isClosed ()Z
+	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun move (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun owner (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun permissions (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun put (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/katalog/core/provider/ProviderResult;
+	public final fun put (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;)Lcom/davils/katalog/core/provider/ProviderResult;
+	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
+	public fun readLink (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun resync (Ljava/lang/String;Z)V
+	public static synthetic fun resync$default (Lcom/davils/katalog/core/memory/MemoryProvider;Ljava/lang/String;ZILjava/lang/Object;)V
+	public fun setPermissions-qiUVqmQ (Lcom/davils/katalog/core/path/RelativePath;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun textOf (Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun watch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun write (Lcom/davils/katalog/core/path/RelativePath;Lkotlinx/coroutines/flow/Flow;Lcom/davils/katalog/core/file/WriteMode;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/core/memory/MemoryProviderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/memory/MemoryProviderBuilder$Companion;
+	public static final field DEFAULT_HINT_CAPACITY I
+	public static final field DEFAULT_MAX_NODES I
+	public static final field DEFAULT_MAX_TOTAL_BYTES J
+	public static final field DEFAULT_USER Ljava/lang/String;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getHintCapacity ()I
+	public final fun getMaxFileSize ()J
+	public final fun getMaxNodes ()I
+	public final fun getMaxTotalBytes ()J
+	public final fun getOwner ()Lcom/davils/katalog/core/file/FileOwner;
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setHintCapacity (I)V
+	public final fun setMaxFileSize (J)V
+	public final fun setMaxNodes (I)V
+	public final fun setMaxTotalBytes (J)V
+	public final fun setOwner (Lcom/davils/katalog/core/file/FileOwner;)V
+}
+
+public final class com/davils/katalog/core/memory/MemoryProviderBuilder$Companion {
+}
+
+public final class com/davils/katalog/core/memory/MemoryProviderConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getHintCapacity ()I
+	public final fun getMaxFileSize ()J
+	public final fun getMaxNodes ()I
+	public final fun getMaxTotalBytes ()J
+	public final fun getOwner ()Lcom/davils/katalog/core/file/FileOwner;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/memory/MemoryProvidersKt {
+	public static final fun memory (Lcom/davils/katalog/core/mount/MountBuilder;Lcom/davils/katalog/core/memory/MemoryProvider;)V
+	public static synthetic fun memory$default (Lcom/davils/katalog/core/mount/MountBuilder;Lcom/davils/katalog/core/memory/MemoryProvider;ILjava/lang/Object;)V
+	public static final fun memoryProvider (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/memory/MemoryProvider;
+	public static synthetic fun memoryProvider$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/katalog/core/memory/MemoryProvider;
+}
+
+public final class com/davils/katalog/core/mount/Mount {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccess ()Lcom/davils/katalog/core/access/FileAccess;
+	public final fun getCapabilities ()Ljava/util/Set;
+	public final fun getCaseSensitivity ()Lcom/davils/katalog/core/path/CaseSensitivity;
+	public final fun getConfiguration ()Lcom/davils/katalog/core/mount/MountConfiguration;
+	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getScheme-r09MU4w ()Ljava/lang/String;
+	public final fun getWatcherState ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun hashCode ()I
+	public final fun isReadOnly ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/MountBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/mount/MountBuilder$Companion;
+	public static final field DEFAULT_CONCURRENCY I
+	public final fun access (Lkotlin/jvm/functions/Function1;)V
+	public final fun archive (Lcom/davils/katalog/core/path/Path;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAccess ()Lcom/davils/katalog/core/access/FileAccess;
+	public final fun getCaseSensitivity ()Lcom/davils/katalog/core/path/CaseSensitivity;
+	public final fun getConcurrency ()I
+	public final fun getIgnore ()Lcom/davils/katalog/core/ignore/IgnoreRules;
+	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getProvider ()Lcom/davils/katalog/core/provider/FileProvider;
+	public final fun getScheme-r09MU4w ()Ljava/lang/String;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun ignore (Lkotlin/jvm/functions/Function1;)V
+	public final fun isReadOnly ()Z
+	public final fun isWatched ()Z
+	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun setAccess (Lcom/davils/katalog/core/access/FileAccess;)V
+	public final fun setCaseSensitivity (Lcom/davils/katalog/core/path/CaseSensitivity;)V
+	public final fun setConcurrency (I)V
+	public final fun setIgnore (Lcom/davils/katalog/core/ignore/IgnoreRules;)V
+	public final fun setLimits (Lcom/davils/katalog/core/limit/FileLimits;)V
+	public final fun setProvider (Lcom/davils/katalog/core/provider/FileProvider;)V
+	public final fun setReadOnly (Z)V
+	public final fun setTimeout-LRDsOJo (J)V
+	public final fun setWatched (Z)V
+}
+
+public final class com/davils/katalog/core/mount/MountBuilder$Companion {
+	public final fun getDEFAULT_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/mount/MountConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getAccess ()Lcom/davils/katalog/core/access/FileAccess;
+	public final fun getCaseSensitivity ()Lcom/davils/katalog/core/path/CaseSensitivity;
+	public final fun getConcurrency ()I
+	public final fun getIgnore ()Lcom/davils/katalog/core/ignore/IgnoreRules;
+	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getScheme-r09MU4w ()Ljava/lang/String;
+	public final fun getSource ()Lcom/davils/katalog/core/mount/MountSource;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun isReadOnly ()Z
+	public final fun isWatched ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/katalog/core/mount/MountSource {
+}
+
+public final class com/davils/katalog/core/mount/MountSource$Archive : com/davils/katalog/core/mount/MountSource {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/MountSource$Provider : com/davils/katalog/core/mount/MountSource {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProvider ()Lcom/davils/katalog/core/provider/FileProvider;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/RestartBackoff : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/mount/RestartBackoff$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInitial-UwyO8pc ()J
+	public final fun getMaxConsecutiveFailures ()I
+	public final fun getMaximum-UwyO8pc ()J
+	public final fun getMultiplier ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/mount/RestartBackoff$Companion {
+	public final fun getDEFAULT ()Lcom/davils/katalog/core/mount/RestartBackoff;
+}
+
+public final class com/davils/katalog/core/mount/RestartBackoffBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/katalog/core/mount/RestartBackoffBuilder$Companion;
+	public static final field DEFAULT_MAX_CONSECUTIVE_FAILURES I
+	public static final field DEFAULT_MULTIPLIER D
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getInitial-UwyO8pc ()J
+	public final fun getMaxConsecutiveFailures ()I
+	public final fun getMaximum-UwyO8pc ()J
+	public final fun getMultiplier ()D
+	public final fun setInitial-LRDsOJo (J)V
+	public final fun setMaxConsecutiveFailures (I)V
+	public final fun setMaximum-LRDsOJo (J)V
+	public final fun setMultiplier (D)V
+}
+
+public final class com/davils/katalog/core/mount/RestartBackoffBuilder$Companion {
+	public final fun getDEFAULT_INITIAL-UwyO8pc ()J
+	public final fun getDEFAULT_MAXIMUM-UwyO8pc ()J
+}
+
+public abstract interface class com/davils/katalog/core/mount/WatcherState {
+}
+
+public final class com/davils/katalog/core/mount/WatcherState$Failed : com/davils/katalog/core/mount/WatcherState {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/WatcherState$Restarting : com/davils/katalog/core/mount/WatcherState {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempt ()I
+	public final fun getCause ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/WatcherState$Starting : com/davils/katalog/core/mount/WatcherState {
+	public static final field INSTANCE Lcom/davils/katalog/core/mount/WatcherState$Starting;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/WatcherState$Stopped : com/davils/katalog/core/mount/WatcherState {
+	public static final field INSTANCE Lcom/davils/katalog/core/mount/WatcherState$Stopped;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/mount/WatcherState$Watching : com/davils/katalog/core/mount/WatcherState {
+	public static final field INSTANCE Lcom/davils/katalog/core/mount/WatcherState$Watching;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/path/CaseSensitivity : java/lang/Enum {
+	public static final field Insensitive Lcom/davils/katalog/core/path/CaseSensitivity;
+	public static final field InsensitiveNormalized Lcom/davils/katalog/core/path/CaseSensitivity;
+	public static final field Sensitive Lcom/davils/katalog/core/path/CaseSensitivity;
+	public final fun fold (Ljava/lang/String;)Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isSame (Ljava/lang/String;Ljava/lang/String;)Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/path/CaseSensitivity;
+	public static fun values ()[Lcom/davils/katalog/core/path/CaseSensitivity;
+}
+
+public final class com/davils/katalog/core/path/Glob {
+	public static final field Companion Lcom/davils/katalog/core/path/Glob$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLiteralPrefix ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun getPattern ()Ljava/lang/String;
+	public final fun getSensitivity ()Lcom/davils/katalog/core/path/CaseSensitivity;
+	public fun hashCode ()I
+	public final fun isLiteral ()Z
+	public final fun matches (Lcom/davils/katalog/core/path/Path;)Z
+	public final fun matches (Lcom/davils/katalog/core/path/RelativePath;)Z
+	public final fun matchesName (Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/path/Glob$Companion {
+	public final fun getMATCH_ALL ()Lcom/davils/katalog/core/path/Glob;
+	public final fun parse (Ljava/lang/String;Lcom/davils/katalog/core/path/CaseSensitivity;)Lcom/davils/katalog/core/path/Glob;
+	public static synthetic fun parse$default (Lcom/davils/katalog/core/path/Glob$Companion;Ljava/lang/String;Lcom/davils/katalog/core/path/CaseSensitivity;ILjava/lang/Object;)Lcom/davils/katalog/core/path/Glob;
+	public final fun parseOrNull (Ljava/lang/String;Lcom/davils/katalog/core/path/CaseSensitivity;)Lcom/davils/katalog/core/path/Glob;
+	public static synthetic fun parseOrNull$default (Lcom/davils/katalog/core/path/Glob$Companion;Ljava/lang/String;Lcom/davils/katalog/core/path/CaseSensitivity;ILjava/lang/Object;)Lcom/davils/katalog/core/path/Glob;
+	public final fun problemOf (Ljava/lang/String;Lcom/davils/katalog/core/path/CaseSensitivity;)Lcom/davils/katalog/core/path/GlobProblem;
+	public static synthetic fun problemOf$default (Lcom/davils/katalog/core/path/Glob$Companion;Ljava/lang/String;Lcom/davils/katalog/core/path/CaseSensitivity;ILjava/lang/Object;)Lcom/davils/katalog/core/path/GlobProblem;
+}
+
+public final class com/davils/katalog/core/path/GlobProblem : java/lang/Enum {
+	public static final field DanglingEscape Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field Empty Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field InvalidClass Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field InvalidRange Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field InvalidSegment Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field TooDeep Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field TooLong Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field TooManyAnyDepth Lcom/davils/katalog/core/path/GlobProblem;
+	public static final field UnbalancedGroup Lcom/davils/katalog/core/path/GlobProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/path/GlobProblem;
+	public static fun values ()[Lcom/davils/katalog/core/path/GlobProblem;
+}
+
+public final class com/davils/katalog/core/path/Path : java/lang/Comparable {
+	public static final field Companion Lcom/davils/katalog/core/path/Path$Companion;
+	public final fun archiveRoot ()Lcom/davils/katalog/core/path/Path;
+	public final fun child (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+	public fun compareTo (Lcom/davils/katalog/core/path/Path;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArchiveHost ()Lcom/davils/katalog/core/path/Path;
+	public final fun getArchiveNesting ()I
+	public final fun getDepth ()I
+	public final fun getExtension ()Ljava/lang/String;
+	public final fun getInnermost ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun getLayers ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNameWithoutExtension ()Ljava/lang/String;
+	public final fun getOuter ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun getParent ()Lcom/davils/katalog/core/path/Path;
+	public final fun getScheme-r09MU4w ()Ljava/lang/String;
+	public final fun getSegments ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isArchiveEntry ()Z
+	public final fun isRoot ()Z
+	public final fun relativeTo (Lcom/davils/katalog/core/path/Path;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun resolve (Lcom/davils/katalog/core/path/RelativePath;)Lcom/davils/katalog/core/path/Path;
+	public final fun resolve (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+	public final fun resolveOrNull (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+	public final fun sibling (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+	public final fun startsWith (Lcom/davils/katalog/core/path/Path;)Z
+	public final fun toHostPath ()Lcom/davils/katalog/directories/HostPath;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/path/Path$Companion {
+	public final fun file (Lcom/davils/katalog/directories/HostPath;)Lcom/davils/katalog/core/path/Path;
+	public final fun fileOrNull (Lcom/davils/katalog/directories/HostPath;)Lcom/davils/katalog/core/path/Path;
+	public final fun of-Skz41pU (Ljava/lang/String;Lcom/davils/katalog/core/path/RelativePath;)Lcom/davils/katalog/core/path/Path;
+	public final fun parse (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+	public final fun problemOf (Ljava/lang/String;)Lcom/davils/katalog/core/path/PathProblem;
+	public final fun root-ghVUTAc (Ljava/lang/String;)Lcom/davils/katalog/core/path/Path;
+}
+
+public final class com/davils/katalog/core/path/PathProblem : java/lang/Enum {
+	public static final field DotName Lcom/davils/katalog/core/path/PathProblem;
+	public static final field Empty Lcom/davils/katalog/core/path/PathProblem;
+	public static final field EmptyLayer Lcom/davils/katalog/core/path/PathProblem;
+	public static final field EscapesRoot Lcom/davils/katalog/core/path/PathProblem;
+	public static final field InvalidCharacter Lcom/davils/katalog/core/path/PathProblem;
+	public static final field InvalidRoot Lcom/davils/katalog/core/path/PathProblem;
+	public static final field InvalidScheme Lcom/davils/katalog/core/path/PathProblem;
+	public static final field LayerMarker Lcom/davils/katalog/core/path/PathProblem;
+	public static final field MissingScheme Lcom/davils/katalog/core/path/PathProblem;
+	public static final field NameTooLong Lcom/davils/katalog/core/path/PathProblem;
+	public static final field TooDeep Lcom/davils/katalog/core/path/PathProblem;
+	public static final field TooLong Lcom/davils/katalog/core/path/PathProblem;
+	public static final field TooManyLayers Lcom/davils/katalog/core/path/PathProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/path/PathProblem;
+	public static fun values ()[Lcom/davils/katalog/core/path/PathProblem;
+}
+
+public final class com/davils/katalog/core/path/RelativePath : java/lang/Comparable {
+	public static final field Companion Lcom/davils/katalog/core/path/RelativePath$Companion;
+	public final fun child (Ljava/lang/String;)Lcom/davils/katalog/core/path/RelativePath;
+	public fun compareTo (Lcom/davils/katalog/core/path/RelativePath;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public final fun drop (I)Lcom/davils/katalog/core/path/RelativePath;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDepth ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParent ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun getParentOrRoot ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun getSegments ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public final fun relativeTo (Lcom/davils/katalog/core/path/RelativePath;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun resolve (Lcom/davils/katalog/core/path/RelativePath;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun resolve (Ljava/lang/String;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun resolveOrNull (Ljava/lang/String;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun startsWith (Lcom/davils/katalog/core/path/RelativePath;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/path/RelativePath$Companion {
+	public final fun getEMPTY ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun of (Ljava/util/List;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun of ([Ljava/lang/String;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun parse (Ljava/lang/String;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/katalog/core/path/RelativePath;
+	public final fun problemOf (Ljava/lang/String;)Lcom/davils/katalog/core/path/PathProblem;
+}
+
+public final class com/davils/katalog/core/path/Scheme : java/lang/Comparable {
+	public static final field Companion Lcom/davils/katalog/core/path/Scheme$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/katalog/core/path/Scheme;
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo-ghVUTAc (Ljava/lang/String;)I
+	public static fun compareTo-ghVUTAc (Ljava/lang/String;Ljava/lang/String;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/path/Scheme$Companion {
+	public final fun getFILE-r09MU4w ()Ljava/lang/String;
+	public final fun isValid (Ljava/lang/String;)Z
+	public final fun of-sRrHQbk (Ljava/lang/String;)Ljava/lang/String;
+	public final fun ofOrNull-gN7TICM (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/davils/katalog/core/provider/ArchiveOpener {
+	public abstract fun open (Lcom/davils/katalog/core/provider/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/ArchiveSource {
+	public abstract fun getAttributes ()Lcom/davils/katalog/core/file/FileAttributes;
+	public abstract fun getLimits ()Lcom/davils/katalog/core/limit/ArchiveLimits;
+	public abstract fun getPath ()Lcom/davils/katalog/core/path/Path;
+	public abstract fun read (JJ)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/davils/katalog/core/provider/DirectoryEntry {
+	public fun <init> (Ljava/lang/String;Lcom/davils/katalog/core/file/FileAttributes;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttributes ()Lcom/davils/katalog/core/file/FileAttributes;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/katalog/core/provider/FileProvider {
+	public abstract fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
+}
+
+public abstract interface class com/davils/katalog/core/provider/LinkProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun createSymbolicLink (Lcom/davils/katalog/core/path/RelativePath;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun readLink (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/LockableProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/MovableProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun move (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/PermissionProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun owner (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun permissions (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setPermissions-qiUVqmQ (Lcom/davils/katalog/core/path/RelativePath;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/katalog/core/provider/ProviderCapability : java/lang/Enum {
+	public static final field Companion Lcom/davils/katalog/core/provider/ProviderCapability$Companion;
+	public static final field Links Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static final field Lock Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static final field Move Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static final field Permissions Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static final field Watch Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static final field Write Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/provider/ProviderCapability;
+	public static fun values ()[Lcom/davils/katalog/core/provider/ProviderCapability;
+}
+
+public final class com/davils/katalog/core/provider/ProviderCapability$Companion {
+	public final fun of (Lcom/davils/katalog/core/provider/FileProvider;)Ljava/util/Set;
+}
+
+public abstract interface class com/davils/katalog/core/provider/ProviderHint {
+}
+
+public final class com/davils/katalog/core/provider/ProviderHint$Moved : com/davils/katalog/core/provider/ProviderHint {
+	public fun <init> (Lcom/davils/katalog/core/path/RelativePath;Lcom/davils/katalog/core/path/RelativePath;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()Lcom/davils/katalog/core/path/RelativePath;
+	public final fun getTo ()Lcom/davils/katalog/core/path/RelativePath;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/provider/ProviderHint$Resync : com/davils/katalog/core/provider/ProviderHint {
+	public fun <init> (Lcom/davils/katalog/core/path/RelativePath;Z)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Lcom/davils/katalog/core/path/RelativePath;
+	public fun hashCode ()I
+	public final fun isRecursive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/provider/ProviderHint$Touched : com/davils/katalog/core/provider/ProviderHint {
+	public fun <init> (Lcom/davils/katalog/core/path/RelativePath;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Lcom/davils/katalog/core/path/RelativePath;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/katalog/core/provider/ProviderLock {
+	public abstract fun isHeld ()Z
+	public abstract fun isShared ()Z
+	public abstract fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/ProviderResult {
+}
+
+public final class com/davils/katalog/core/provider/ProviderResult$Failure : com/davils/katalog/core/provider/ProviderResult {
+	public fun <init> (Lcom/davils/katalog/core/file/FileFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/katalog/core/file/FileFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/provider/ProviderResult$Success : com/davils/katalog/core/provider/ProviderResult {
+	public fun <init> (Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/core/provider/ProviderResultsKt {
+	public static final fun failureOrNull (Lcom/davils/katalog/core/provider/ProviderResult;)Lcom/davils/katalog/core/file/FileFailure;
+	public static final fun flatMap (Lcom/davils/katalog/core/provider/ProviderResult;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/provider/ProviderResult;
+	public static final fun getOrNull (Lcom/davils/katalog/core/provider/ProviderResult;)Ljava/lang/Object;
+	public static final fun map (Lcom/davils/katalog/core/provider/ProviderResult;Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/provider/ProviderResult;
+}
+
+public final class com/davils/katalog/core/provider/ReservedNames {
+	public static final field INSTANCE Lcom/davils/katalog/core/provider/ReservedNames;
+	public static final field PREFIX Ljava/lang/String;
+	public final fun isReserved (Ljava/lang/String;)Z
+	public final fun isStaging (Ljava/lang/String;)Z
+	public final fun staging (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/davils/katalog/core/provider/WatchableProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun watch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/WritableProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun createDirectory (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun delete (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun write (Lcom/davils/katalog/core/path/RelativePath;Lkotlinx/coroutines/flow/Flow;Lcom/davils/katalog/core/file/WriteMode;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
