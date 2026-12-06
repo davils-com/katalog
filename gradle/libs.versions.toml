@@ -1,11 +1,16 @@
 [versions]
+# build
 kotlin = "2.4.21"
 kreate = "5.6.3"
+
+# davils
 kore = "2.5.2"
 konfetti = "1.1.3"
 kollect = "1.1.2"
 knot = "2.0.0"
 kontinuity = "1.2.1"
+
+# kotlinx
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 
@@ -16,30 +21,30 @@ tooling-jackson = "2.23.0"
 tooling-bouncycastle = "1.87"
 
 [libraries]
-# kore
+# kore: the foundation; kore-testing is added to every test suite by katalog.testing through findLibrary
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
 
-# konfetti
+# konfetti: the events on the topic katalog
 konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
 konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
 
-# kollect
+# kollect: the meters, spans and health of every file system
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 
-# knot
+# knot: the host and the environment behind the storage directories and the shutdown of a file system
 knot-platform = { module = "com.davils:knot-platform", version.ref = "knot" }
 knot-environment = { module = "com.davils:knot-environment", version.ref = "knot" }
 knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
 
-# kontinuity
+# kontinuity: the bulkhead and the timeout of every call of a provider, used internally only
 kontinuity-bulkhead = { module = "com.davils:kontinuity-bulkhead", version.ref = "kontinuity" }
 kontinuity-time-limiter = { module = "com.davils:kontinuity-time-limiter", version.ref = "kontinuity" }
 
-# coroutines
+# coroutines: the suspending calls, flows and scopes of every file system
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
-# io
+# io: the bytes of reads, writes and appends
 kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }
 
 # actual plugins, but needed as dependencies in build-logic
@@ -47,6 +52,7 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
 
 [bundles]
+# everything build-logic puts on its classpath
 build-logic = [
     "kotlin-gradle-plugin",
     "kreate-gradle-plugin"
