@@ -20,7 +20,7 @@ import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.path.Path
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.indexOf
 
@@ -75,7 +75,7 @@ internal class LineSplitter(private val path: Path, private val maxLength: Int) 
         }
         length = 0
         if (end > maxLength) return exceeded(end)
-        val text = contained { buffer.decodeToString(startIndex = 0, endIndex = end, throwOnInvalidSequence = true) }
+        val text = isolated { buffer.decodeToString(startIndex = 0, endIndex = end, throwOnInvalidSequence = true) }
         return text.getOrNull()?.let { found -> FileResult.Success(found) }
             ?: FileResult.Failure(path, FileFailure.Corrupt(INVALID_TEXT))
     }

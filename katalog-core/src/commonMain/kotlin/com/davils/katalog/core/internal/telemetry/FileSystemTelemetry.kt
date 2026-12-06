@@ -31,7 +31,7 @@ import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.EventBus
 import com.davils.konfetti.core.Topic
 import com.davils.konfetti.core.publish.PublishResult
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
@@ -153,7 +153,7 @@ internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, pri
 
     private fun emit(event: FileSystemEvent) {
         val target = topic?.takeIf { listened -> listened.hasConsumers } ?: return
-        val result = contained { target.offer(event) }.getOrNull()
+        val result = isolated { target.offer(event) }.getOrNull()
         if (result is PublishResult.Published) return
         val rejected = rejectedEvents.incrementAndFetch()
         meters?.rejected(rejected)
