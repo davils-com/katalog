@@ -26,6 +26,7 @@ import com.davils.katalog.core.fixture.RecordingTracer
 import com.davils.katalog.core.fixture.gaugeOf
 import com.davils.katalog.core.fixture.memory
 import com.davils.katalog.core.fixture.sumOf
+import com.davils.katalog.core.fixture.problem
 import com.davils.katalog.core.fixture.usingFiles
 import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.memory.memory
@@ -39,12 +40,15 @@ import com.davils.konfetti.testing.testEventBus
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeout
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -66,6 +70,7 @@ private const val READ: Double = 3.0
 
 private const val MEMORY_SCHEME: String = "memory"
 private const val WRITE: String = "write"
+private const val FOREIGN: String = "foreign"
 
 class TelemetryTest : FunSpec({
     coroutineTestScope = true
@@ -139,6 +144,25 @@ class TelemetryTest : FunSpec({
                     names shouldContain "WatcherRecovered"
                     names shouldContain "ConfinementBreached"
                     names shouldContain "MountDetached"
+                }
+            }
+        }
+
+        test("never end an operation through a cancellation thrown on the way to the bus") {
+            withScope { scope ->
+                val bus = testEventBus(scope) { enrich { throw CancellationException(FOREIGN) } }
+                bus.declare(FileSystemEvent.TOPIC)
+                bus[FileSystemEvent.TOPIC].consume("recorder") { handle { } }
+                usingFiles(block = {
+                    mount(MEMORY) {
+                        memory()
+                        limits { maxFileSize = 1L }
+                    }
+                    events = bus
+                }) { files ->
+                    files.writeText(memory("a"), "ab").problem.shouldBeInstanceOf<FileFailure.LimitExceeded>()
+                    files.stat(memory(".katalog-x")).problem.shouldBeInstanceOf<FileFailure.AccessDenied>()
+                    currentCoroutineContext().isActive shouldBe true
                 }
             }
         }
