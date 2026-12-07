@@ -22,7 +22,7 @@ with security first.
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `katalog.kotlin-library` for a multiplatform module, `katalog.jvm-native-library` for the local disk, `katalog.bom` for the BOM and `katalog.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 `katalog-directories` builds on `knot-platform` and `knot-environment`. `katalog-core` builds on `kore-core`,
-`konfetti-core`, `kollect-core`, `kotlinx-coroutines-core`, `kotlinx-io-bytestring`, `knot-shutdown`,
+`kore-kheck`, `konfetti-core`, `kollect-core`, `kotlinx-coroutines-core`, `kotlinx-io-bytestring`, `knot-shutdown`,
 `katalog-directories` and, internally, `kontinuity-bulkhead` and `kontinuity-time-limiter`. `katalog-local`,
 `-archive` and `-web` build on `katalog-core`, and `katalog-testing` on `-core`, `-archive` and `kore-testing`.
 `katalog-directories` never depends on `katalog-core`, so the directories of the operating system stay usable without
@@ -127,9 +127,33 @@ not analyse them.
   because POSIX releases every lock of a file when any channel of the process on that file closes, and the native
   library it loads once. A file system has no effect outside it; its work runs in children of the scope the caller
   hands it, and Katalog never chooses a dispatcher of its own.
-- **No logging.** Katalog has no logger and no log types. Telemetry runs only through the events on the topic
-  `katalog`, the meters, spans and health of kollect and the flows and reports of each file system; an application
-  maps them to its own logs.
+- **Logging through kore-kheck only.** A file system logs to the `Logger` of `kore-kheck` set in the `logging`
+  setting of its `FileSystemBuilder`, a `FileSystemLogging` that defaults to `FileSystemLogging.None`; a provider of
+  the local disk takes the same setting in its `LocalProviderBuilder`. The file system hands its logger to the
+  kontinuity environment of its mounts, whose bulkheads and timeouts write to the child `resilience`.
+  - `kore-kheck` is the one logging dependency of Katalog. Katalog never depends on `kheck-core` or `kheck-testing`,
+    not even in tests: kheck builds on a released Katalog. Tests use the `RecordingLogger` fixture of their module.
+  - The classes of `internal/log` are the only callers of the logger. They make their child loggers once per file
+    system or provider, never under a lock.
+  - Every call goes through the inline functions of `kore-kheck`, so a disabled level never builds a record. Every
+    call runs inside `isolated`, through `write`, `writeAbout` or `writeOnce` of the `LogWriter`, which count the
+    failures of the logger in `loggingFailures` and skip a record written from inside a logger on the same thread. A
+    `VirtualMachineError` or an `InterruptedException` of the logger is not contained, so a path that releases a
+    resource, a lock, a permit or a slot releases it before it logs, or in a `finally`.
+  - Nothing is logged on the path of an operation that succeeds. Denials, broken limits and refused names are logged
+    at the debug level, breaches of the confinement at their occurrences that are a power of two, and a failure of
+    foreign code that may repeat, such as a lock that fails to release, once per file system, mount or provider. Such
+    once-only state is allocated only while logging is active.
+  - The logger never runs under a lock or a mutex. A rotation, a timed flush and a close collect their results under
+    the mutex of their appender and log them after it is released.
+  - Messages are constant sentences and never interpolated. Field keys come from `LogKeys.kt`; enums are written by
+    name. A record names its mount by its scheme; text from elsewhere, such as the type of a failure, appears only as
+    a field value and is cut to `FileSystemLogging.MAXIMUM_TEXT_LENGTH`.
+  - Paths, names of files, contents and the patterns of access rules are never logged. The ids of principals and the
+    messages of failures appear only on opt-in.
+  - A new state change or a new failure of foreign code gets its log record and a test of its level, logger and
+    fields.
+  - `LoggingCostTest` keeps the disabled path free of allocations.
 
 ## Security rules
 
@@ -163,9 +187,9 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   a provider that cannot do that does not implement the capability, and the file system never falls back to
   `WriteMode.Append`. An append is bounded by `maxFileSize`, `appendLine` refuses line breaks and other control
   characters, and a rotation renames under the same checks as a move.
-- **Foreign code is contained.** Providers, observers and watchers of the application run inside `isolated` or, where
-  they suspend, `attempted` of Kore. What they throw is counted and reported, never rethrown into the file system.
-  Fatal errors pass through.
+- **Foreign code is contained.** Providers, observers, watchers and loggers of the application run inside `isolated`
+  or, where they suspend, `attempted` of Kore. What they throw is counted and reported, never rethrown into the file
+  system. Fatal errors pass through.
 - **Every wait is bounded.** Every call of a provider has a timeout and a bulkhead, and every lock a timeout.
 - **Hide what Java must not reach.** Kotlin's `internal` is `public` in the bytecode, so a Java caller on the module
   path reaches every internal class of an exported package. A class whose misuse weakens a guarantee lives in an
@@ -239,8 +263,8 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   `release.publications.list` and `attest.subjects`. A module missing from the release list is silently left out of
   a release.
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains, Kore, Knot, konfetti and kollect
-  may be added when they are needed; kontinuity is approved only as a direct dependency, never as a module of its own;
-  every other dependency needs the approval of a maintainer.
+  may be added when they are needed, and `kore-kheck` is the one logging dependency; kontinuity is approved only as a
+  direct dependency, never as a module of its own; every other dependency needs the approval of a maintainer.
 - Only `repo.davils.com` serves `com.davils` and its subgroups, through `exclusiveContent`. Everything else comes
   from Maven Central, except the Gradle plugins `kotlin-dsl`, `kotlinx-benchmark-plugin` and
   `kotest-framework-plugin-gradle`, which only the Gradle Plugin Portal has, and Node.js and Yarn, which come from

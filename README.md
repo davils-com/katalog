@@ -155,6 +155,56 @@ cannot forge a line; a line, a file and the files a rotation keeps are bounded b
 disk and memory append directly; the origin private file system keeps the appends of a channel until a flush commits
 them. A mount whose provider cannot append, such as an archive or Web Storage, answers `Unsupported`.
 
+## Logging
+
+Katalog writes what changes the state of a file system as structured records to a `Logger` of
+`com.davils:kore-kheck`, the logging API of [Kore](https://github.com/davils-com/kore). `katalog-core` depends on
+`kore-kheck` alone; the application takes the logger from its own [kheck](https://github.com/davils-com/kheck) engine.
+Without a `logging` setting nothing is logged.
+
+```kotlin
+val fileLogs = fileSystemLogging {
+    logger = logging.logger("katalog")
+    failures = FailureLogging.Type    // Type, or Full for the message and the stack
+    arePrincipalsLogged = false       // opt-in: enduser.id of a denied operation
+    silence(Scheme.of("logs"))        // never log about the mount the logger writes to
+}
+
+val files = fileSystem(applicationScope) {
+    logging = fileLogs                                     // the file system and the resilience of its mounts
+    storage(directories) { logging = fileLogs }            // every provider of the local disk logs to <logger>.local
+    mount(Scheme.of("project")) {
+        local {
+            root = HostPath.parse("/srv/project")
+            logging = fileLogs
+        }
+    }
+}
+```
+
+Records go to children of the logger, so each category gets its own level in the configuration of kheck:
+
+| Logger | Records |
+|---|---|
+| `<logger>.mounts` | File system created and closed, mounts attached and detached (Info), mounts refused, providers that fail to close (Warn), the first archive of the file system and the first lock of a mount that fail to close or release (Warn, once) |
+| `<logger>.watchers` | Watching and stopped (Debug), failed and restarted (Warn), recovered (Info), given up (Error) |
+| `<logger>.access` | Denied operations, broken limits and refused names (Debug), breaches of the confinement of a mount (Warn, at the 1st, 2nd, 4th, … occurrence) |
+| `<logger>.appends` | Rotations (Info), failed rotations (Warn), the first appender of a mount that fails to close and the first failed timed flush (Warn, once) |
+| `<logger>.health` | Degraded (Warn) and recovered (Info), the first failure of the event bus (Warn, once), rejected events (Debug, at powers of two) |
+| `<logger>.resilience` | The bulkheads and timeouts of kontinuity behind every call of a provider |
+| `<logger>.local` | The provider of the local disk: the first fallback to the watcher of the JDK, watchers refused or stopped (Warn), watchers opened and the close of the provider (Debug), the first lock that fails to release (Warn, once) |
+
+Messages are constant sentences; the details are fields. Failures follow OpenTelemetry with `error.type`; the rest start
+with `katalog.`, such as `katalog.scheme`, `katalog.operation`, `katalog.failure` and `katalog.watcher.attempt`. A
+record names its mount by its scheme: paths, names of files, contents and the patterns of access rules are never
+logged, and text from elsewhere is cut to 128 characters.
+
+Nothing is logged on the path of an operation that succeeds, and a disabled level costs one level check and allocates
+nothing. The logger never runs under a lock of Katalog: a rotation, a timed flush and a close are logged after the
+mutex of their appender is released, and a lock or an archive is released before its failure is logged. A logger that
+throws is contained and counted in `loggingFailures` of the file system and of the provider; a record written from
+inside a logger on the same thread is skipped, so a logger that writes to a file system of Katalog cannot recurse.
+
 ## Testing
 
 ```kotlin

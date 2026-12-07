@@ -30,7 +30,7 @@ We acknowledge a report within three working days and agree on a disclosure date
 
 Katalog is a library: it runs with the privileges of the application that uses it. It treats as untrusted every path,
 file name, link target, listing, archive, value of Web Storage and message of another tab, every declaration of a mount
-and what providers, observers and watchers of the application do.
+and what providers, observers, watchers and loggers of the application do.
 
 The following are **in scope**:
 
@@ -48,6 +48,9 @@ The following are **in scope**:
   terminal, or a line that `appendLine` writes with a line break or another control character in it,
 - an append that writes outside the root of its mount, overwrites bytes that were flushed before, grows a file past
   `maxFileSize`, or a rotation that renames or deletes a file the access rules of its mount deny,
+- a log record that carries a path, a name of a file, content or the pattern of an access rule, or the id of a
+  principal or the message of a failure without its opt-in, and a logger that throws and changes the result of an
+  operation, keeps a lock, a permit or a file open, or is called under a lock of Katalog,
 - native code of `katalog-local` that uses a handle after it was closed, reads or writes outside a buffer, or throws
   across JNI.
 
@@ -57,7 +60,7 @@ The following are **not** vulnerabilities in Katalog:
   respective project,
 - a secret that an application keeps in Web Storage, which every script of the origin reads,
 - an application that mounts a root it does not trust with `SymbolicLinkPolicy.Follow`,
-- what a provider, an observer or a watcher of the application does with what it is handed.
+- what a provider, an observer, a watcher or a logger of the application does with what it is handed.
 
 ## Known Limitations
 
