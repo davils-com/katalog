@@ -22,6 +22,8 @@ plugins {
     id("katalog.base")
 }
 
+val isRoot: Boolean = path == ":"
+
 kreate {
     assurance {
         enabled = true
@@ -81,7 +83,7 @@ kreate {
         }
 
         aggregate {
-            enabled = true
+            enabled = isRoot
             members = setOf(
                 ":",
                 ":katalog-directories",
