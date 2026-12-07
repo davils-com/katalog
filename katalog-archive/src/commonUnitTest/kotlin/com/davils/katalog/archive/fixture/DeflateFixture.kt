@@ -73,8 +73,8 @@ internal object DeflateFixture {
     }
 
     fun symbol(writer: BitWriter, symbol: Int) {
-        val range = FIXED_CODES.last { candidate -> candidate.first <= symbol }
-        writer.code(code = range.base + symbol - range.first, width = range.width)
+        val (first, base, width) = FIXED_CODES.last { candidate -> candidate.first <= symbol }
+        writer.code(code = base + symbol - first, width = width)
     }
 
     private data class FixedRange(val first: Int, val base: Int, val width: Int)

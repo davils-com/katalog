@@ -34,15 +34,15 @@ internal class IndexBuilder(private val limits: ReadLimits) {
     private var declared: Long = 0L
 
     fun offer(record: CentralRecord, dataOffset: Long) {
-        val decoded = record.decodedName()
-        val entry = entryOf(record = record, name = decoded.text, dataOffset = dataOffset)
-        val reason = UnsafeEntryReason.InvalidEncoding.takeUnless { decoded.isValid }
-            ?: rules.reasonFor(decoded.text)
+        val (text, isValid) = record.decodedName()
+        val entry = entryOf(record = record, name = text, dataOffset = dataOffset)
+        val reason = UnsafeEntryReason.InvalidEncoding.takeUnless { isValid }
+            ?: rules.reasonFor(text)
             ?: tree.offer(entry)
         reason?.let { found ->
             skipped += SkippedEntry(
                 position = record.position,
-                name = decoded.text,
+                name = text,
                 reason = found,
             )
         }
