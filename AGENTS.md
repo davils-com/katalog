@@ -37,7 +37,7 @@ metadata of `katalog-local` names the native artifact of every platform as a run
 configuration `nativeLibraries` that `runtimeElements` extends.
 
 Katalog uses Kore and Knot wherever they have the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and
-violation codes, `Limits`, `SafeText`, `immutableList()`, `contained` and `attempted`, the native loader, the retry
+violation codes, `Limits`, `SafeText`, `immutableList()`, `isolated` and `attempted`, the native loader, the retry
 delays and `WorkBudget` of Kore, the host and platform of `knot-platform`, the environment of `knot-environment` and
 the shutdown of `knot-shutdown`. Never write a second version of something Kore or Knot has; what Katalog needs from
 them and they do not offer yet is added there.
@@ -163,9 +163,9 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   a provider that cannot do that does not implement the capability, and the file system never falls back to
   `WriteMode.Append`. An append is bounded by `maxFileSize`, `appendLine` refuses line breaks and other control
   characters, and a rotation renames under the same checks as a move.
-- **Foreign code is contained.** Providers, observers and watchers of the application run inside `contained` or
-  `attempted` of Kore. What they throw is counted and reported, never rethrown into the file system. Fatal errors
-  pass through.
+- **Foreign code is contained.** Providers, observers and watchers of the application run inside `isolated` or, where
+  they suspend, `attempted` of Kore. What they throw is counted and reported, never rethrown into the file system.
+  Fatal errors pass through.
 - **Every wait is bounded.** Every call of a provider has a timeout and a bulkhead, and every lock a timeout.
 - **Hide what Java must not reach.** Kotlin's `internal` is `public` in the bytecode, so a Java caller on the module
   path reaches every internal class of an exported package. A class whose misuse weakens a guarantee lives in an
