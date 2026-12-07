@@ -29,8 +29,8 @@ internal class OpfsTree(private val backend: OpfsBackend, private val root: Rela
     }
 
     suspend fun remainingBytes(): Long {
-        val estimate = backend.estimate().valueOrNull() ?: return 0
-        return (estimate.quota - estimate.usage).coerceAtLeast(0)
+        val (usage, quota) = backend.estimate().valueOrNull() ?: return 0
+        return (quota - usage).coerceAtLeast(0)
     }
 
     suspend fun parentOf(path: RelativePath, create: Boolean): BrowserResult<OpfsDirectory> =

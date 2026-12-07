@@ -88,10 +88,10 @@ class BrowserValuesTest : FunSpec({
 
     context("an estimate of the storage") {
         test("holds the usage and the quota") {
-            val estimate = StorageEstimate(usage = USAGE, quota = QUOTA)
+            val (usage, quota) = StorageEstimate(usage = USAGE, quota = QUOTA)
 
-            estimate.usage shouldBe USAGE
-            estimate.quota shouldBe QUOTA
+            usage shouldBe USAGE
+            quota shouldBe QUOTA
         }
     }
 
