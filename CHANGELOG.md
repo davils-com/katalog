@@ -35,9 +35,11 @@ the logging API of Kore. Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.
 - **Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.0, kollect 2.0.0 and kontinuity 2.0.0**, which log through
   kore-kheck. An application that uses Katalog together with them moves to these versions as well.
 - Kore 3.0.0 removed `contained`, so the offer of an event and the decoding of a line run through `isolated`.
-- Katalog takes part in local development with Kreate 5.7.1. A build of Kore, Knot, konfetti, kollect or kontinuity
+- Katalog is built with Kotlin 2.5.0 and Kreate 5.7.2 and needs Kotlin 2.5 or newer. Its Wasm tests run under
+  Node.js 24.22.1.
+- Katalog takes part in local development with Kreate 5.7.2. A build of Kore, Knot, konfetti, kollect or kontinuity
   installed with `kreateLocalPublish` on the same machine replaces the release; the pipeline runs kotlin-workflow
-  1.2.2, which removes the trust rule for local builds before every CI build.
+  1.2.3, which removes the trust rule for local builds before every CI build.
 
 ### Fixed
 
