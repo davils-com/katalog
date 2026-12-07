@@ -28,7 +28,7 @@ import com.davils.kore.kheck.log
 import com.davils.kore.kheck.record.LogEventBuilder
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 private const val UNNAMED: String = "Throwable"
 
@@ -51,7 +51,7 @@ internal class LogWriter(val settings: FileSystemLogging) {
     fun notesOrNull(): LogNotes? = LogNotes().takeIf { isActive }
 
     fun failed() {
-        failures.incrementAndFetch()
+        failures += 1
     }
 
     fun isSilenced(scheme: Scheme): Boolean {

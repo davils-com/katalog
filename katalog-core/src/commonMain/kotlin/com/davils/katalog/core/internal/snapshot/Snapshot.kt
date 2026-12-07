@@ -23,7 +23,7 @@ import com.davils.kore.core.concurrency.Guard
 import com.davils.kore.core.concurrency.guard
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 private const val KEEP_NUMERATOR: Int = 9
 private const val KEEP_DENOMINATOR: Int = 10
@@ -49,7 +49,7 @@ internal class Snapshot(val maxNodes: Int, sequence: SequenceCounter) {
 
     private fun settle() {
         writer.isChanged = false
-        versions.incrementAndFetch()
+        versions += 1
         if (table.count > maxNodes) evict(maxNodes / KEEP_DENOMINATOR * KEEP_NUMERATOR)
     }
 
