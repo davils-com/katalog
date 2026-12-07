@@ -24,8 +24,10 @@ import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.LoggerName
 import com.davils.kore.kheck.record.LogEvent
 
-internal class ReenteringLogger(private val log: () -> FileSystemLog?) : Logger {
+internal class ReenteringLogger : Logger {
     val recorded: MutableList<String> = mutableListOf()
+
+    var log: FileSystemLog? = null
 
     var reenter: (FileSystemLog) -> Unit = { inner ->
         inner.access.denied(
@@ -42,7 +44,7 @@ internal class ReenteringLogger(private val log: () -> FileSystemLog?) : Logger 
 
     override fun emit(level: LogLevel, event: LogEvent) {
         recorded += event.message
-        val reentered = log() ?: return
+        val reentered = log ?: return
         reenter(reentered)
     }
 

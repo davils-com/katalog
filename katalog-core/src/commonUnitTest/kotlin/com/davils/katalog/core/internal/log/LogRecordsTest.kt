@@ -317,10 +317,9 @@ class LogRecordsTest : FunSpec({
         }
 
         test("skips a record written once from inside a logger on the same thread") {
-            var log: FileSystemLog? = null
-            val logger = ReenteringLogger { log }
+            val logger = ReenteringLogger()
             val made = FileSystemLog(loggingTo(logger))
-            log = made
+            logger.log = made
             logger.reenter = { inner -> inner.health.eventFailed(IllegalStateException(SECRET)) }
             made.mounts.closed()
             made.health.eventFailed(IllegalStateException(SECRET))

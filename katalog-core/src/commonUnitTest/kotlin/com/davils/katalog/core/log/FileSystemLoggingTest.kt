@@ -35,6 +35,12 @@ import kotlinx.coroutines.Job
 
 private fun schemes(count: Int): List<Scheme> = List(count) { index -> Scheme.of("s$index") }
 
+private fun keptBuilder(): FileSystemLoggingBuilder {
+    var kept: FileSystemLoggingBuilder? = null
+    fileSystemLogging { kept = this }
+    return checkNotNull(kept)
+}
+
 class FileSystemLoggingTest : FunSpec({
     test("is safe by default") {
         val defaults = fileSystemLogging { }
@@ -85,9 +91,7 @@ class FileSystemLoggingTest : FunSpec({
         builder.logging.failures shouldBe FailureLogging.Full
         builder.logging { }
         builder.validate().violations.size shouldBe 1
-        var kept: FileSystemLoggingBuilder? = null
-        fileSystemLogging { kept = this }
-        val closed = checkNotNull(kept)
+        val closed = keptBuilder()
         shouldThrow<IllegalStateException> { closed.logger = Logger.None }
         shouldThrow<IllegalStateException> { closed.failures = FailureLogging.Full }
         shouldThrow<IllegalStateException> { closed.arePrincipalsLogged = true }

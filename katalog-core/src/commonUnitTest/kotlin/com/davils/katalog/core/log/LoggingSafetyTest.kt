@@ -113,10 +113,9 @@ class LoggingSafetyTest : FunSpec({
     }
 
     test("a record written from inside a logger on the same thread is skipped") {
-        var log: FileSystemLog? = null
-        val logger = ReenteringLogger { log }
+        val logger = ReenteringLogger()
         val made = FileSystemLog(loggingTo(logger))
-        log = made
+        logger.log = made
         repeat(2) {
             made.access.denied(
                 scheme = MEMORY,
