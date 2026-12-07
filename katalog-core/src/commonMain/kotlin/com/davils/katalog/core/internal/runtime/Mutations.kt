@@ -36,6 +36,7 @@ import com.davils.katalog.core.provider.DirectoryEntry
 import com.davils.katalog.core.provider.LinkProvider
 import com.davils.katalog.core.provider.LockableProvider
 import com.davils.katalog.core.provider.PermissionProvider
+import com.davils.katalog.core.provider.ProviderLock
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.WritableProvider
 import com.davils.katalog.core.provider.getOrNull
@@ -138,10 +139,17 @@ internal class Mutations(
             }
         }
         return when (locked) {
-            is FileResult.Success -> FileResult.Success(MountLock(path, locked.value))
+            is FileResult.Success -> FileResult.Success(lockOf(path, locked.value))
             is FileResult.Failure -> locked
         }
     }
+
+    private fun lockOf(path: Path, lock: ProviderLock): MountLock = MountLock(
+        path = path,
+        lock = lock,
+        notes = operations.notesOf(path.scheme),
+        log = telemetry.log.mounts,
+    )
 
     suspend fun permissions(path: Path): FileResult<FilePermissions> =
         operations.perform(path = path, name = OperationName.Permissions, operation = FileOperation.Read) { target ->

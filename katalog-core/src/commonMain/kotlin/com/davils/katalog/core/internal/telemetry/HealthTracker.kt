@@ -25,23 +25,33 @@ import com.davils.kore.core.concurrency.guard
 private const val WINDOW: Int = 64
 private const val MINIMUM_SAMPLES: Int = 16
 private const val DEGRADED_SHARE: Int = 2
+private const val RECOVERED_SHARE: Int = 4
 
 internal class HealthTracker {
     private val lock: Guard = guard()
     private val faults: BooleanArray = BooleanArray(WINDOW)
     private var recorded: Int = 0
+    private var faulty: Int = 0
     private var next: Int = 0
+    private var isLoggedDegraded: Boolean = false
 
-    fun record(isFault: Boolean) {
-        lock.locked {
-            faults[next] = isFault
-            next = (next + 1) % WINDOW
-            recorded = minOf(a = recorded + 1, b = WINDOW)
-        }
+    fun record(isFault: Boolean): HealthEdge = lock.locked {
+        if (recorded == WINDOW && faults[next]) faulty--
+        if (isFault) faulty++
+        faults[next] = isFault
+        next = (next + 1) % WINDOW
+        recorded = minOf(a = recorded + 1, b = WINDOW)
+        edge()
     }
 
-    fun isDegraded(): Boolean = lock.locked {
-        val faulty = faults.take(recorded).count { isFault -> isFault }
-        recorded >= MINIMUM_SAMPLES && faulty * DEGRADED_SHARE >= recorded
+    fun isDegraded(): Boolean = lock.locked { degraded() }
+
+    private fun degraded(): Boolean = recorded >= MINIMUM_SAMPLES && faulty * DEGRADED_SHARE >= recorded
+
+    private fun edge(): HealthEdge {
+        val isEntering = !isLoggedDegraded && degraded()
+        val isLeaving = isLoggedDegraded && faulty * RECOVERED_SHARE < recorded
+        if (isEntering || isLeaving) isLoggedDegraded = isEntering
+        return HealthEdge.Degraded.takeIf { isEntering } ?: HealthEdge.Recovered.takeIf { isLeaving } ?: HealthEdge.None
     }
 }

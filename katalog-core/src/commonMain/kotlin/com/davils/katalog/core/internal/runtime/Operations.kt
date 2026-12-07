@@ -19,10 +19,12 @@ package com.davils.katalog.core.internal.runtime
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.FileResult
+import com.davils.katalog.core.internal.log.LogNotes
 import com.davils.katalog.core.internal.telemetry.FileSystemTelemetry
 import com.davils.katalog.core.internal.telemetry.Operated
 import com.davils.katalog.core.internal.telemetry.OperationName
 import com.davils.katalog.core.path.Path
+import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.provider.FileProvider
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.failureOrNull
@@ -49,18 +51,22 @@ internal class Operations(
         val started = timeSource.markNow()
         val result = execute(path = path, operation = operation.takeIf { isGated }, extra = extra, block = block)
         val failure = result.failureOrNull()
+        val breach = failure?.takeIf { found -> found == FileFailure.ConfinementBreach }
         telemetry.concluded(
             scheme = path.scheme,
             operation = Operated(name, operation),
             failure = failure,
             elapsed = started.elapsedNow(),
             span = span,
+            notes = breach?.let { gate.notesOf(path.scheme) },
         )
         return when (result) {
             is ProviderResult.Success -> FileResult.Success(result.value)
             is ProviderResult.Failure -> FileResult.Failure(path, result.failure)
         }
     }
+
+    fun notesOf(scheme: Scheme): LogNotes? = gate.notesOf(scheme)
 
     suspend fun located(path: Path, operation: FileOperation?): ProviderResult<Target> {
         val refusal = gate.refusal(path, operation)

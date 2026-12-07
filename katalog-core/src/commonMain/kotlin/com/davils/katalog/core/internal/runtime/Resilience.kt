@@ -25,19 +25,16 @@ import com.davils.kontinuity.bulkhead.BulkheadPermit
 import com.davils.kontinuity.bulkhead.bulkhead
 import com.davils.kontinuity.core.CallTimeoutException
 import com.davils.kontinuity.core.Environment
-import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.timelimiter.TimeLimiter
 import com.davils.kontinuity.timelimiter.TimeoutStrategy
 import com.davils.kontinuity.timelimiter.timeLimiter
 import com.davils.kore.core.failure.attempted
 import kotlin.time.Duration
-import kotlin.time.TimeSource
 
 private const val INSTANCE: String = "katalog-mount"
 private const val WAITING_PER_CALL: Int = 64
 
-internal class Resilience(val timeout: Duration, concurrency: Int, timeSource: TimeSource.WithComparableMarks) {
-    private val environment: Environment = environment { this.timeSource = timeSource }
+internal class Resilience(val timeout: Duration, concurrency: Int, private val environment: Environment) {
     private val bulkhead: Bulkhead = bulkhead(INSTANCE, environment) {
         maxConcurrentCalls = concurrency
         maxWaitDuration = timeout

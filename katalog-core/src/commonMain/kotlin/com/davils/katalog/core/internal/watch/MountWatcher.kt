@@ -108,6 +108,7 @@ internal class MountWatcher(
         val flow = started.getOrNull()
             ?: return Outcome.of((started as ProviderResult.Failure).failure)
         moved(WatcherState.Watching)
+        telemetry.log.watchers.watching(root.scheme)
         if (isRecovering) telemetry.watcherRecovered(root.scheme)
         offer(hints, ProviderHint.Resync(RelativePath.EMPTY, isRecursive = true))
         return pumped(flow, hints)
@@ -119,10 +120,11 @@ internal class MountWatcher(
     }
 
     private suspend fun restarting(hints: Channel<ProviderHint>, failures: Int, cause: String) {
+        val pause = schedule.delayBefore(failures)
         moved(WatcherState.Restarting(failures, cause))
-        telemetry.watcherFailed(root.scheme, failures, cause)
+        telemetry.watcherFailed(scheme = root.scheme, attempt = failures, cause = cause, delay = pause)
         offer(hints, ProviderHint.Resync(RelativePath.EMPTY, isRecursive = true))
-        delay(schedule.delayBefore(failures))
+        delay(pause)
     }
 
     private fun givenUp(cause: String) {

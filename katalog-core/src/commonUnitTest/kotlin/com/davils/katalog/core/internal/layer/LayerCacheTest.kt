@@ -19,7 +19,13 @@ package com.davils.katalog.core.internal.layer
 import com.davils.katalog.core.file.FileAttributes
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileKind
+import com.davils.katalog.core.fixture.RecordingLogger
+import com.davils.katalog.core.fixture.ThrowingProvider
+import com.davils.katalog.core.fixture.loggingTo
+import com.davils.katalog.core.internal.log.LogWriter
+import com.davils.katalog.core.internal.log.MountLog
 import com.davils.katalog.core.limit.ArchiveLimits
+import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.core.memory.MemoryProvider
 import com.davils.katalog.core.memory.memoryProvider
 import com.davils.katalog.core.path.Path
@@ -48,6 +54,16 @@ private fun opening(into: MutableList<MemoryProvider>): suspend () -> ProviderRe
     ProviderResult.Success(provider)
 }
 
+private const val ARCHIVE_CLOSE_FAILED: String =
+    "An archive failed to close; later failures of archives of this file system are not logged"
+
+private val THROWING: suspend () -> ProviderResult<FileProvider> = { ProviderResult.Success(ThrowingProvider()) }
+
+private suspend fun LayerCache.throwing(path: Path, attributes: FileAttributes): Lease =
+    acquire(path = path, attributes = attributes, parent = null, open = THROWING).lease()
+
+private fun cacheOf(maxOpen: Int): LayerCache = LayerCache(maxOpen, MountLog(LogWriter(FileSystemLogging.None), null))
+
 private fun ProviderResult<Lease>.lease(): Lease = (this as ProviderResult.Success).value
 
 private suspend fun LayerCache.leased(
@@ -60,7 +76,7 @@ private suspend fun LayerCache.leased(
 class LayerCacheTest : FunSpec({
     context("leasing") {
         test("reuses an open layer and opens a changed one again") {
-            val cache = LayerCache(maxOpen = 2)
+            val cache = cacheOf(maxOpen = 2)
             val opened = mutableListOf<MemoryProvider>()
             val first = cache.leased(FIRST, OLD, opened)
             val again = cache.leased(FIRST, OLD, opened)
@@ -74,7 +90,7 @@ class LayerCacheTest : FunSpec({
         }
 
         test("closes an evicted layer only once its last lease is released") {
-            val cache = LayerCache(maxOpen = 1)
+            val cache = cacheOf(maxOpen = 1)
             val opened = mutableListOf<MemoryProvider>()
             val held = cache.leased(FIRST, OLD, opened)
             cache.leased(SECOND, OLD, opened).release()
@@ -84,7 +100,7 @@ class LayerCacheTest : FunSpec({
         }
 
         test("releases the lease of the parent with its layer") {
-            val cache = LayerCache(maxOpen = 1)
+            val cache = cacheOf(maxOpen = 1)
             val opened = mutableListOf<MemoryProvider>()
             val parent = cache.leased(FIRST, OLD, opened)
             val child = cache.leased(path = SECOND, attributes = OLD, opened = opened, parent = parent)
@@ -95,7 +111,7 @@ class LayerCacheTest : FunSpec({
         }
 
         test("reports an opening that fails or throws and refuses after it was closed") {
-            val cache = LayerCache(maxOpen = 1)
+            val cache = cacheOf(maxOpen = 1)
             cache.acquire(FIRST, OLD, parent = null) { ProviderResult.Failure(FileFailure.Corrupt("bad")) } shouldBe
                 ProviderResult.Failure(FileFailure.Corrupt("bad"))
             val thrown = cache.acquire(FIRST, OLD, parent = null) { throw IllegalStateException("broken") }
@@ -110,7 +126,7 @@ class LayerCacheTest : FunSpec({
 
     context("parents and followers") {
         test("release the lease of a parent that a cached layer does not need") {
-            val cache = LayerCache(maxOpen = 4)
+            val cache = cacheOf(maxOpen = 4)
             val opened = mutableListOf<MemoryProvider>()
             val parent = cache.leased(FIRST, OLD, opened)
             val child = cache.leased(path = SECOND, attributes = OLD, opened = opened, parent = parent)
@@ -121,7 +137,7 @@ class LayerCacheTest : FunSpec({
         }
 
         test("release the lease of a parent of a follower and of a failed opening") {
-            val cache = LayerCache(maxOpen = 4)
+            val cache = cacheOf(maxOpen = 4)
             val opened = mutableListOf<MemoryProvider>()
             val parent = cache.leased(FIRST, OLD, opened)
             val gate = CompletableDeferred<Unit>()
@@ -149,7 +165,7 @@ class LayerCacheTest : FunSpec({
         }
 
         test("evict the oldest layer nobody holds") {
-            val cache = LayerCache(maxOpen = 1)
+            val cache = cacheOf(maxOpen = 1)
             val opened = mutableListOf<MemoryProvider>()
             cache.leased(FIRST, OLD, opened).release()
             cache.leased(SECOND, OLD, opened)
@@ -163,6 +179,21 @@ class LayerCacheTest : FunSpec({
             shouldThrow<IllegalArgumentException> { source.read(offset = -1L, length = 1L) }
             shouldThrow<IllegalArgumentException> { source.read(offset = 0L, length = -1L) }
             source.toString() shouldBe "HostArchiveSource(size=1)"
+        }
+    }
+
+    context("a layer that fails to close") {
+        test("is logged once, whether it is evicted, released or stale") {
+            val logger = RecordingLogger()
+            val writer = LogWriter(loggingTo(logger))
+            val cache = LayerCache(maxOpen = 1, log = MountLog(writer, writer.notesOrNull()))
+            cache.throwing(FIRST, OLD).release()
+            val held = cache.throwing(SECOND, OLD)
+            cache.throwing(THIRD, OLD).release()
+            held.release()
+            cache.throwing(THIRD, NEW).release()
+            logger.messages shouldBe listOf(ARCHIVE_CLOSE_FAILED)
+            writer.failureCount shouldBe 0L
         }
     }
 })

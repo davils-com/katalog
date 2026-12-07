@@ -23,6 +23,7 @@ import com.davils.katalog.core.append.FlushPolicy
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.FileResult
+import com.davils.katalog.core.file.failureOrNull
 import com.davils.katalog.core.file.map
 import com.davils.katalog.core.internal.runtime.Appends
 import com.davils.katalog.core.internal.runtime.AttachedMount
@@ -57,7 +58,7 @@ private const val NEWLINE: Byte = 0x0A
 internal class AppendSession(
     val path: Path,
     val configuration: AppenderConfiguration,
-    private val mount: AttachedMount,
+    val mount: AttachedMount,
     private val appends: Appends,
     private val file: AppendTarget,
 ) {
@@ -94,8 +95,17 @@ internal class AppendSession(
         return append(bytes)
     }
 
-    suspend fun append(bytes: ByteString): FileResult<Unit> = mutex.withLock {
-        refusal() ?: rotatedFor(bytes.size) ?: appended(bytes)
+    suspend fun append(bytes: ByteString): FileResult<Unit> {
+        var rotation: Rotated? = null
+        val appended = mutex.withLock {
+            refusal() ?: run {
+                val rotated = rotatedFor(bytes.size)
+                rotation = rotated
+                rotated?.result as? FileResult.Failure ?: appended(bytes)
+            }
+        }
+        rotation?.let { rotated -> reported(rotated) }
+        return appended
     }
 
     suspend fun flush(): FileResult<Unit> = mutex.withLock {
@@ -116,10 +126,19 @@ internal class AppendSession(
     private fun refusal(): FileResult.Failure? =
         FileResult.Failure(path, FileFailure.Unavailable(CLOSED)).takeIf { closed.load() }
 
-    private suspend fun rotatedFor(adding: Int): FileResult.Failure? {
+    private suspend fun rotatedFor(adding: Int): Rotated? {
         val rotating = file.rotating?.takeIf { found -> size > 0L && size + adding > found.rotation.maxSize }
             ?: return null
-        return rotated(rotating) as? FileResult.Failure
+        return rotated(rotating)
+    }
+
+    private fun reported(rotated: Rotated) {
+        val telemetry = appends.telemetry
+        rotated.closing?.let { failure -> telemetry.log.appends.closeFailed(path.scheme, mount.notes, failure) }
+        when (val result = rotated.result) {
+            is FileResult.Success -> telemetry.rotated(path.scheme, rotated.keep)
+            is FileResult.Failure -> telemetry.log.appends.rotationFailed(path.scheme, result.failure)
+        }
     }
 
     private suspend fun appended(bytes: ByteString): FileResult<Unit> {
@@ -163,10 +182,17 @@ internal class AppendSession(
     }
 
     private suspend fun timedFlush() {
-        mutex.withLock {
+        val failure = mutex.withLock {
             pending = null
-            if (isDirty) flushed()
+            dirtyFlushFailure()
         }
+        val log = appends.telemetry.log
+        failure?.let { found -> log.appends.flushFailed(path.scheme, mount.notes, found.failure) }
+    }
+
+    private suspend fun dirtyFlushFailure(): FileResult.Failure? {
+        if (!isDirty) return null
+        return flushed().failureOrNull()
     }
 
     private suspend fun flushed(): FileResult<Unit> {
@@ -192,8 +218,8 @@ internal class AppendSession(
     private suspend fun reopened(): ProviderResult<AppendChannel> =
         file.provider.openAppend(path.outer).map { reopened -> reopened.also { found -> channel.store(found) } }
 
-    private suspend fun rotated(rotating: Rotating): FileResult<Unit> {
-        closedChannel()
+    private suspend fun rotated(rotating: Rotating): Rotated {
+        val closing = closedChannel().failureOrNull()
         val names = LineText.rotated(path, rotating.rotation.keep)
         val shifts = Shifts(appends.changes)
         val rotated = appends.operations.perform(
@@ -206,8 +232,7 @@ internal class AppendSession(
             shifted.flatMap { reopened() }.map { }
         }
         shifts.record()
-        if (rotated is FileResult.Success) appends.telemetry.rotated(path.scheme)
-        return rotated
+        return Rotated(rotated, closing, rotating.rotation.keep)
     }
 
     private suspend fun closedChannel(): ProviderResult<Unit> {

@@ -22,6 +22,9 @@ import com.davils.katalog.core.FileSystemEvent
 import com.davils.katalog.core.access.AccessRefusal
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
+import com.davils.katalog.core.internal.log.FileSystemLog
+import com.davils.katalog.core.internal.log.LogNotes
+import com.davils.katalog.core.mount.MountConfiguration
 import com.davils.katalog.core.mount.WatcherState
 import com.davils.katalog.core.path.Scheme
 import com.davils.kollect.core.MeterRegistry
@@ -49,7 +52,12 @@ private const val LIMIT: String = "limit"
 private const val CONFINEMENT: String = "confinement"
 private const val INVALID_NAME: String = "invalid_name"
 
-internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, private val tracer: Tracer) {
+internal class FileSystemTelemetry(
+    bus: EventBus?,
+    registry: MeterRegistry?,
+    private val tracer: Tracer,
+    val log: FileSystemLog,
+) {
     private val topic: Topic<FileSystemEvent>? = bus?.let { found -> topicOf(found) }
     private val meters: FileSystemMeters? = registry?.let { found -> FileSystemMeters(found) }
     private val rejectedEvents: AtomicLong = AtomicLong(0L)
@@ -63,14 +71,23 @@ internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, pri
         return span
     }
 
-    fun concluded(scheme: Scheme, operation: Operated, failure: FileFailure?, elapsed: Duration, span: Span) {
+    fun concluded(
+        scheme: Scheme,
+        operation: Operated,
+        failure: FileFailure?,
+        elapsed: Duration,
+        span: Span,
+        notes: LogNotes?,
+    ) {
         val outcome = Outcome.of(failure)
-        health.record(Outcome.isFault(failure))
+        val edge = health.record(Outcome.isFault(failure))
         meters?.operation(scheme = scheme.value, operation = operation.name.label, outcome = outcome, elapsed = elapsed)
         span.attribute(key = OUTCOME_ATTRIBUTE, value = outcome)
         span.end(SpanOutcome.Ok.takeIf { failure == null } ?: SpanOutcome.Error)
         (failure as? FileFailure.LimitExceeded)?.let { exceeded -> exceeded(scheme, exceeded) }
-        if (failure == FileFailure.ConfinementBreach) breached(scheme, operation.operation)
+        if (failure == FileFailure.ConfinementBreach) breached(scheme, operation.operation, notes)
+        if (edge == HealthEdge.Degraded) log.health.degraded()
+        if (edge == HealthEdge.Recovered) log.health.recovered()
     }
 
     fun read(scheme: Scheme, amount: Long) {
@@ -85,12 +102,15 @@ internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, pri
         meters?.transferred(scheme = scheme.value, direction = APPEND, amount = amount)
     }
 
-    fun rotated(scheme: Scheme) {
+    fun rotated(scheme: Scheme, keep: Int) {
         emit(FileSystemEvent.Rotated(scheme))
+        log.appends.rotated(scheme, keep)
     }
 
-    fun refusedName(scheme: Scheme) {
-        meters?.refused(scheme = scheme.value, reason = INVALID_NAME)
+    fun refusedNames(scheme: Scheme, count: Int) {
+        if (count == 0) return
+        repeat(count) { meters?.refused(scheme = scheme.value, reason = INVALID_NAME) }
+        log.access.namesRefused(scheme, count)
     }
 
     fun denied(scheme: Scheme, operation: FileOperation, refusal: AccessRefusal, principal: String?) {
@@ -103,26 +123,37 @@ internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, pri
                 principal = principal,
             ),
         )
+        log.access.denied(scheme = scheme, operation = operation, refusal = refusal, principal = principal)
     }
 
-    fun mounted(scheme: Scheme, isArchive: Boolean) {
+    fun mounted(declared: MountConfiguration, isArchive: Boolean, isWatched: Boolean) {
+        val scheme = declared.scheme
         emit(FileSystemEvent.MountAttached(scheme, isArchive))
+        log.mounts.attached(
+            scheme = scheme,
+            isArchive = isArchive,
+            isWatched = isWatched,
+            isReadOnly = declared.isReadOnly,
+        )
     }
 
     fun unmounted(scheme: Scheme) {
         emit(FileSystemEvent.MountDetached(scheme))
     }
 
-    fun watcherFailed(scheme: Scheme, attempt: Int, cause: String) {
+    fun watcherFailed(scheme: Scheme, attempt: Int, cause: String, delay: Duration) {
         emit(FileSystemEvent.WatcherFailed(scheme, attempt, cause))
+        log.watchers.failed(scheme = scheme, attempt = attempt, cause = cause, delay = delay)
     }
 
     fun watcherRecovered(scheme: Scheme) {
         emit(FileSystemEvent.WatcherRecovered(scheme))
+        log.watchers.recovered(scheme)
     }
 
     fun watcherGivenUp(scheme: Scheme, cause: String) {
         emit(FileSystemEvent.WatcherGivenUp(scheme, cause))
+        log.watchers.gaveUp(scheme, cause)
     }
 
     fun watchers(states: List<WatcherState>) {
@@ -144,19 +175,24 @@ internal class FileSystemTelemetry(bus: EventBus?, registry: MeterRegistry?, pri
                 allowed = failure.allowed,
             ),
         )
+        log.access.exceeded(scheme = scheme, limit = failure.limit, actual = failure.actual, allowed = failure.allowed)
     }
 
-    private fun breached(scheme: Scheme, operation: FileOperation) {
+    private fun breached(scheme: Scheme, operation: FileOperation, notes: LogNotes?) {
         meters?.refused(scheme = scheme.value, reason = CONFINEMENT)
         emit(FileSystemEvent.ConfinementBreached(scheme, operation))
+        log.access.breached(scheme, operation, notes)
     }
 
     private fun emit(event: FileSystemEvent) {
         val target = topic?.takeIf { listened -> listened.hasConsumers } ?: return
-        val result = isolated { target.offer(event) }.getOrNull()
-        if (result is PublishResult.Published) return
+        val offered = isolated { target.offer(event) }
+        if (offered.getOrNull() is PublishResult.Published) return
         val rejected = rejectedEvents.incrementAndFetch()
         meters?.rejected(rejected)
+        val failure = offered.exceptionOrNull()
+        if (failure != null) log.health.eventFailed(failure)
+        if (failure == null) log.health.eventsRejected(rejected)
     }
 
     private companion object {

@@ -25,8 +25,10 @@ import com.davils.katalog.core.event.FileEvent
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.FileResult
+import com.davils.katalog.core.internal.append.AppendSession
 import com.davils.katalog.core.internal.layer.LayerCache
 import com.davils.katalog.core.internal.layer.Lease
+import com.davils.katalog.core.internal.log.FileSystemLog
 import com.davils.katalog.core.internal.refresh.RefreshCoordinator
 import com.davils.katalog.core.internal.refresh.RefreshRequest
 import com.davils.katalog.core.internal.refresh.RefreshRun
@@ -38,6 +40,7 @@ import com.davils.katalog.core.internal.watch.MountWatcher
 import com.davils.katalog.core.internal.watch.RestartSchedule
 import com.davils.katalog.core.internal.watch.WatchContext
 import com.davils.katalog.core.limit.FileLimits
+import com.davils.katalog.core.log.FailureLogging
 import com.davils.katalog.core.mount.MountConfiguration
 import com.davils.katalog.core.mount.MountSource
 import com.davils.katalog.core.path.Path
@@ -48,6 +51,8 @@ import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.WatchableProvider
 import com.davils.katalog.core.provider.flatMap
 import com.davils.katalog.core.provider.map
+import com.davils.kontinuity.core.Environment
+import com.davils.kontinuity.core.environment
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -60,6 +65,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import com.davils.kontinuity.core.log.FailureLogging as ResilienceFailures
 
 private const val TOO_MANY_MOUNTS: String = "the scheme is taken or the file system holds the most mounts it may"
 
@@ -69,17 +75,29 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
     private val closed: AtomicBoolean = AtomicBoolean(false)
     private val sequence: SequenceCounter = SequenceCounter()
     private val schedule: RestartSchedule = RestartSchedule(configuration.watcherBackoff, configuration.entropy)
+    private val log: FileSystemLog = FileSystemLog(configuration.logging)
+    private val environment: Environment = environment {
+        timeSource = configuration.timeSource
+        logging {
+            logger = log.resilience
+            failures = resilienceFailures(configuration.logging.failures)
+        }
+    }
 
     val snapshot: Snapshot = Snapshot(configuration.maxSnapshotNodes, sequence)
     val table: MountTable = MountTable()
-    val telemetry: FileSystemTelemetry =
-        FileSystemTelemetry(configuration.events, configuration.meters, configuration.tracer)
+    val telemetry: FileSystemTelemetry = FileSystemTelemetry(
+        bus = configuration.events,
+        registry = configuration.meters,
+        tracer = configuration.tracer,
+        log = log,
+    )
     val publisher: EventPublisher = EventPublisher(
         roots = { table.all.map { mount -> Path.root(mount.scheme) } },
         sequence = sequence,
         capacity = configuration.changeBuffer,
     )
-    private val layers: LayerCache = LayerCache(configuration.maxOpenArchives)
+    private val layers: LayerCache = LayerCache(configuration.maxOpenArchives, log.mounts)
     val streams: Streams = Streams(configuration.chunkSize)
     private val resolver: Resolver = Resolver(
         table = table,
@@ -127,6 +145,12 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
 
     val isClosed: Boolean get() = closed.load()
 
+    val loggingFailures: Long get() = log.writer.failureCount + environment.loggingFailures
+
+    fun created() {
+        log.mounts.created(table.all.size)
+    }
+
     fun limitsOf(path: Path): FileLimits = table[path.scheme]?.limits ?: configuration.limits
 
     fun ignoring(path: Path): (List<String>) -> Boolean {
@@ -138,7 +162,12 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
         val root = Path.root(declared.scheme)
         val refusal = FileFailure.Unavailable(CLOSED).takeIf { isClosed }
             ?: FileFailure.Unavailable(TOO_MANY_MOUNTS).takeUnless { table.reserve(declared.scheme) }
-        if (refusal != null) return FileResult.Failure(root, refusal)
+        val attached = refusal?.let { refused -> FileResult.Failure(root, refused) } ?: sourced(declared, root)
+        if (attached is FileResult.Failure) log.mounts.refused(declared.scheme, attached.failure)
+        return attached
+    }
+
+    private suspend fun sourced(declared: MountConfiguration, root: Path): FileResult<AttachedMount> {
         val attached = when (val source = sourceOf(declared)) {
             is ProviderResult.Success -> FileResult.Success(attached(declared, source.value.first, source.value.second))
             is ProviderResult.Failure -> FileResult.Failure(root, source.failure)
@@ -148,10 +177,12 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
     }
 
     suspend fun detach(scheme: Scheme): Boolean {
-        table[scheme]?.let { attached -> appends.closeOn(attached) }
-        val mount = table.detach(scheme) ?: return false
-        released(mount)
-        return true
+        val appenders = table[scheme]?.let { attached -> appends.closeOn(attached) }.orEmpty()
+        val mount = table.detach(scheme)
+        val failure = mount?.let { found -> released(found) }
+        appends.logged(appenders)
+        mount?.let { found -> detached(found, failure) }
+        return mount != null
     }
 
     suspend fun refresh(path: Path, isRecursive: Boolean): FileResult<FileChangeBatch> =
@@ -199,14 +230,25 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
 
     suspend fun close() {
         if (!closed.compareAndSet(expectedValue = false, newValue = true)) return
-        withContext(NonCancellable) {
-            appends.closeAll()
+        val closing = withContext(NonCancellable) {
+            val appenders = appends.closeAll()
             coordinator.close()
-            table.detachAll().forEach { mount -> released(mount) }
-            layers.close()
+            val providers = table.detachAll().map { mount -> mount to released(mount) }
+            val archive = layers.close()
             publisher.close()
             job.cancelAndJoin()
+            Closing(appenders, providers, archive)
         }
+        appends.logged(closing.appenders)
+        closing.providers.forEach { (mount, failure) -> detached(mount, failure) }
+        closing.archive?.let { cause -> log.mounts.archiveCloseFailed(cause) }
+        log.mounts.closed()
+    }
+
+    private fun detached(mount: AttachedMount, failure: Throwable?) {
+        if (mount.watcher != null) log.watchers.stopped(mount.scheme)
+        failure?.let { cause -> log.mounts.providerCloseFailed(mount.scheme, cause) }
+        log.mounts.detached(mount.scheme)
     }
 
     private fun ProviderResult<ByteString>.at(path: Path): FileResult<ByteString> = when (this) {
@@ -233,14 +275,15 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
             provider = provider,
             limits = limits,
             ignore = configuration.ignore + declared.ignore,
-            resilience = Resilience(declared.timeout, declared.concurrency, configuration.timeSource),
+            resilience = Resilience(declared.timeout, declared.concurrency, environment),
             archive = lease,
+            notes = log.writer.notesOrNull(),
         )
         snapshot.locked { attach(declared.scheme, declared.caseSensitivity) }
         table.attach(mount)
         mount.watcher = watcherOf(mount, limits)
         mount.watcher?.start()
-        telemetry.mounted(declared.scheme, isArchive = lease != null)
+        telemetry.mounted(declared, isArchive = lease != null, isWatched = mount.watcher != null)
         watchersChanged()
         return mount
     }
@@ -270,18 +313,32 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
         )
     }
 
-    private suspend fun released(mount: AttachedMount) {
-        withContext(NonCancellable) {
-            mount.watcher?.stop()
-            coordinator.forget(mount.scheme)
-            val events = mutableListOf<FileEvent>()
-            snapshot.locked { detach(mount.scheme, events) }
-            changes.publish(events, ChangeOrigin.Own)
-            val lease = mount.archive
-            if (lease == null) attempted { mount.provider.close() }
-            lease?.release()
-            telemetry.unmounted(mount.scheme)
-            watchersChanged()
-        }
+    private suspend fun released(mount: AttachedMount): Throwable? = withContext(NonCancellable) {
+        mount.watcher?.stop()
+        coordinator.forget(mount.scheme)
+        val events = mutableListOf<FileEvent>()
+        snapshot.locked { detach(mount.scheme, events) }
+        changes.publish(events, ChangeOrigin.Own)
+        val closing = closedProvider(mount)
+        mount.archive?.release()
+        telemetry.unmounted(mount.scheme)
+        watchersChanged()
+        closing
     }
+
+    private suspend fun closedProvider(mount: AttachedMount): Throwable? {
+        if (mount.archive != null) return null
+        return attempted { mount.provider.close() }.exceptionOrNull()
+    }
+
+    private fun resilienceFailures(failures: FailureLogging): ResilienceFailures = when (failures) {
+        FailureLogging.Type -> ResilienceFailures.Type
+        FailureLogging.Full -> ResilienceFailures.Full
+    }
+
+    private class Closing(
+        val appenders: List<Pair<AppendSession, FileFailure>>,
+        val providers: List<Pair<AttachedMount, Throwable?>>,
+        val archive: Throwable?,
+    )
 }

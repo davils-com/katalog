@@ -35,6 +35,7 @@ public final class com/davils/katalog/core/FileSystem : com/davils/kollect/core/
 	public final fun entry (Lcom/davils/katalog/core/path/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getChanges ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getConfiguration ()Lcom/davils/katalog/core/FileSystemConfiguration;
+	public final fun getLoggingFailures ()J
 	public final fun getMounts ()Ljava/util/List;
 	public final fun getSnapshot ()Lcom/davils/katalog/core/FileSnapshot;
 	public final fun isClosed ()Z
@@ -95,6 +96,7 @@ public final class com/davils/katalog/core/FileSystemBuilder : com/davils/kore/c
 	public final fun getHintMaxLatency-UwyO8pc ()J
 	public final fun getIgnore ()Lcom/davils/katalog/core/ignore/IgnoreRules;
 	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getLogging ()Lcom/davils/katalog/core/log/FileSystemLogging;
 	public final fun getMaxOpenArchives ()I
 	public final fun getMaxSnapshotNodes ()I
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
@@ -106,6 +108,7 @@ public final class com/davils/katalog/core/FileSystemBuilder : com/davils/kore/c
 	public final fun getWatcherBackoff ()Lcom/davils/katalog/core/mount/RestartBackoff;
 	public final fun ignore (Lkotlin/jvm/functions/Function1;)V
 	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun logging (Lkotlin/jvm/functions/Function1;)V
 	public final fun mount-Skz41pU (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun opener (Lcom/davils/katalog/core/provider/ArchiveOpener;)V
 	public final fun setChangeBuffer (I)V
@@ -117,6 +120,7 @@ public final class com/davils/katalog/core/FileSystemBuilder : com/davils/kore/c
 	public final fun setHintMaxLatency-LRDsOJo (J)V
 	public final fun setIgnore (Lcom/davils/katalog/core/ignore/IgnoreRules;)V
 	public final fun setLimits (Lcom/davils/katalog/core/limit/FileLimits;)V
+	public final fun setLogging (Lcom/davils/katalog/core/log/FileSystemLogging;)V
 	public final fun setMaxOpenArchives (I)V
 	public final fun setMaxSnapshotNodes (I)V
 	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
@@ -143,6 +147,7 @@ public final class com/davils/katalog/core/FileSystemConfiguration : com/davils/
 	public final fun getHintMaxLatency-UwyO8pc ()J
 	public final fun getIgnore ()Lcom/davils/katalog/core/ignore/IgnoreRules;
 	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
+	public final fun getLogging ()Lcom/davils/katalog/core/log/FileSystemLogging;
 	public final fun getMaxOpenArchives ()I
 	public final fun getMaxSnapshotNodes ()I
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
@@ -980,6 +985,48 @@ public final class com/davils/katalog/core/limit/FileSystemLimits {
 	public static final field MAX_ROTATED_FILES I
 	public static final field MAX_SCHEME_LENGTH I
 	public final fun getHARD_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/katalog/core/log/FailureLogging : java/lang/Enum {
+	public static final field Full Lcom/davils/katalog/core/log/FailureLogging;
+	public static final field Type Lcom/davils/katalog/core/log/FailureLogging;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/core/log/FailureLogging;
+	public static fun values ()[Lcom/davils/katalog/core/log/FailureLogging;
+}
+
+public final class com/davils/katalog/core/log/FileSystemLogging : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/katalog/core/log/FileSystemLogging$Companion;
+	public static final field MAXIMUM_SILENCED I
+	public static final field MAXIMUM_TEXT_LENGTH I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArePrincipalsLogged ()Z
+	public final fun getFailures ()Lcom/davils/katalog/core/log/FailureLogging;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getSilenced ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/katalog/core/log/FileSystemLogging$Companion {
+	public final fun getNone ()Lcom/davils/katalog/core/log/FileSystemLogging;
+}
+
+public final class com/davils/katalog/core/log/FileSystemLoggingBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getArePrincipalsLogged ()Z
+	public final fun getFailures ()Lcom/davils/katalog/core/log/FailureLogging;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun setArePrincipalsLogged (Z)V
+	public final fun setFailures (Lcom/davils/katalog/core/log/FailureLogging;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun silence-ghVUTAc (Ljava/lang/String;)V
+	public final fun unsilence-ghVUTAc (Ljava/lang/String;)V
+}
+
+public final class com/davils/katalog/core/log/LoggingDslKt {
+	public static final fun fileSystemLogging (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/core/log/FileSystemLogging;
 }
 
 public final class com/davils/katalog/core/memory/MemoryProvider : com/davils/katalog/core/provider/AppendableProvider, com/davils/katalog/core/provider/LinkProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/WritableProvider {

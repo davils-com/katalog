@@ -19,9 +19,11 @@ package com.davils.katalog.core.internal.runtime
 import com.davils.katalog.core.access.AccessRefusal
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
+import com.davils.katalog.core.internal.log.LogNotes
 import com.davils.katalog.core.internal.telemetry.FileSystemTelemetry
 import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.path.Path
+import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.provider.ReservedNames
 import com.davils.kore.core.principal.currentPrincipal
 
@@ -38,6 +40,8 @@ internal class Gate(
         if (closed != null || mount == null) return closed ?: FileFailure.NotMounted
         return limitOf(path, mount) ?: operation?.let { checked -> accessOf(path, checked, mount) }
     }
+
+    fun notesOf(scheme: Scheme): LogNotes? = table[scheme]?.notes
 
     private fun limitOf(path: Path, mount: AttachedMount): FileFailure? {
         val length = path.toString().length.toLong()

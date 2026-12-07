@@ -18,6 +18,7 @@ package com.davils.katalog.core.internal.runtime
 
 import com.davils.katalog.core.ignore.IgnoreRules
 import com.davils.katalog.core.internal.layer.Lease
+import com.davils.katalog.core.internal.log.LogNotes
 import com.davils.katalog.core.internal.watch.MountWatcher
 import com.davils.katalog.core.limit.FileLimits
 import com.davils.katalog.core.mount.MountConfiguration
@@ -32,6 +33,7 @@ internal class AttachedMount(
     val ignore: IgnoreRules,
     val resilience: Resilience,
     val archive: Lease?,
+    val notes: LogNotes?,
 ) {
     var watcher: MountWatcher? = null
 

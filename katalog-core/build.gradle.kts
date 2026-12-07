@@ -27,6 +27,7 @@ kreate {
 
 dependencies {
     commonMainApi(libs.kore.core)
+    commonMainApi(libs.kore.kheck)
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.kollect.core)
     commonMainApi(libs.kotlinx.coroutines.core)

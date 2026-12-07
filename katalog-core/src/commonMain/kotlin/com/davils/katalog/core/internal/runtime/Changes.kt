@@ -126,7 +126,7 @@ internal class Changes(
         sink: MutableList<FileEvent>? = null,
     ): ProviderResult<List<EntryFacts>> {
         val refused = entries.count { entry -> !Names.isName(entry.name) }
-        repeat(refused) { telemetry.refusedName(path.scheme) }
+        telemetry.refusedNames(path.scheme, refused)
         val directory = materialise(path)
         val ref = directory.getOrNull() ?: return directory as ProviderResult.Failure
         val events = mutableListOf<FileEvent>()

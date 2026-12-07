@@ -21,6 +21,8 @@ import com.davils.katalog.core.ignore.IgnoreRulesBuilder
 import com.davils.katalog.core.limit.FileLimits
 import com.davils.katalog.core.limit.FileLimitsBuilder
 import com.davils.katalog.core.limit.FileSystemLimits
+import com.davils.katalog.core.log.FileSystemLogging
+import com.davils.katalog.core.log.FileSystemLoggingBuilder
 import com.davils.katalog.core.mount.MountBuilder
 import com.davils.katalog.core.mount.MountConfiguration
 import com.davils.katalog.core.mount.RestartBackoff
@@ -185,6 +187,15 @@ public class FileSystemBuilder internal constructor(public val scope: CoroutineS
     public var watcherBackoff: RestartBackoff = RestartBackoff.DEFAULT
 
     /**
+     * Where and how much the file system logs; [FileSystemLogging.None] by default, which writes nothing. See
+     * [FileSystemLogging] for what is logged; its logger is also handed to the bulkheads and timeouts of every mount,
+     * which write to its child `resilience`.
+     *
+     * @since 1.2.0
+     */
+    public var logging: FileSystemLogging = FileSystemLogging.None
+
+    /**
      * Declares the mount [scheme], attached when the file system is created.
      *
      * @param scheme the scheme, declared at most once.
@@ -225,6 +236,16 @@ public class FileSystemBuilder internal constructor(public val scope: CoroutineS
      */
     public fun limits(block: FileLimitsBuilder.() -> Unit) {
         limits = nested(FileLimitsBuilder(), ::limits, block) ?: return
+    }
+
+    /**
+     * Declares where and how much the file system logs.
+     *
+     * @param block declares the logging.
+     * @since 1.2.0
+     */
+    public fun logging(block: FileSystemLoggingBuilder.() -> Unit) {
+        logging = nested(FileSystemLoggingBuilder(), ::logging, block) ?: return
     }
 
     /**

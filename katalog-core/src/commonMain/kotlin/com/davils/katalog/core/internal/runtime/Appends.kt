@@ -23,6 +23,7 @@ import com.davils.katalog.core.append.Rotation
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.FileResult
+import com.davils.katalog.core.file.failureOrNull
 import com.davils.katalog.core.file.flatMap
 import com.davils.katalog.core.internal.append.AppendSession
 import com.davils.katalog.core.internal.append.AppendTarget
@@ -71,18 +72,32 @@ internal class Appends(
         lock.locked { sessions.remove(session) }
     }
 
-    suspend fun closeOn(mount: AttachedMount) {
+    suspend fun closeOn(mount: AttachedMount): List<Pair<AppendSession, FileFailure>> {
         val closing = lock.locked { sessions.filter { session -> session.isOn(mount) } }
-        withContext(NonCancellable) { closing.forEach { session -> session.close() } }
+        return closed(closing)
     }
 
-    suspend fun closeAll() {
+    suspend fun closeAll(): List<Pair<AppendSession, FileFailure>> {
         val closing = lock.locked {
             isClosing = true
             sessions.toList()
         }
-        withContext(NonCancellable) { closing.forEach { session -> session.close() } }
+        return closed(closing)
     }
+
+    fun logged(failures: List<Pair<AppendSession, FileFailure>>) {
+        failures.forEach { (session, failure) ->
+            telemetry.log.appends.closeFailed(session.path.scheme, session.mount.notes, failure)
+        }
+    }
+
+    private suspend fun closed(closing: List<AppendSession>): List<Pair<AppendSession, FileFailure>> =
+        withContext(NonCancellable) {
+            closing.mapNotNull { session ->
+                val failure = session.close().failureOrNull()
+                failure?.let { found -> session to found.failure }
+            }
+        }
 
     private suspend fun registered(
         path: Path,

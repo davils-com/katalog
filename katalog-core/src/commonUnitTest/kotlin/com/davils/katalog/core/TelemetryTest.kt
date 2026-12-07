@@ -25,8 +25,8 @@ import com.davils.katalog.core.fixture.OTHER
 import com.davils.katalog.core.fixture.RecordingTracer
 import com.davils.katalog.core.fixture.gaugeOf
 import com.davils.katalog.core.fixture.memory
-import com.davils.katalog.core.fixture.sumOf
 import com.davils.katalog.core.fixture.problem
+import com.davils.katalog.core.fixture.sumOf
 import com.davils.katalog.core.fixture.usingFiles
 import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.memory.memory
@@ -71,6 +71,8 @@ private const val READ: Double = 3.0
 private const val MEMORY_SCHEME: String = "memory"
 private const val WRITE: String = "write"
 private const val FOREIGN: String = "foreign"
+private const val RECORDER: String = "recorder"
+private const val RESERVED: String = ".katalog-x"
 
 class TelemetryTest : FunSpec({
     coroutineTestScope = true
@@ -90,7 +92,7 @@ class TelemetryTest : FunSpec({
                 files.writeText(memory("a"), "abc")
                 files.readText(memory("a"))
                 files.writeText(memory("b"), "abcde")
-                files.stat(memory(".katalog-x"))
+                files.stat(memory(RESERVED))
                 files.list(Path.root(MEMORY))
                 files.mount(MEMORY)?.watcherState?.first { state -> state == WatcherState.Watching }
                 registry.sumOf(OPERATIONS, MEMORY_SCHEME, WRITE, "ok") shouldBe 1.0
@@ -113,7 +115,7 @@ class TelemetryTest : FunSpec({
                 val bus = testEventBus(scope)
                 val recorder = EventRecorder<FileSystemEvent>()
                 bus.declare(FileSystemEvent.TOPIC)
-                bus[FileSystemEvent.TOPIC].consume("recorder") { handle(recorder::record) }
+                bus[FileSystemEvent.TOPIC].consume(RECORDER) { handle(recorder::record) }
                 val fake = FakeWatchProvider()
                 fake.failNextStart(FileFailure.Unavailable("no watch"))
                 usingFiles(block = {
@@ -129,7 +131,7 @@ class TelemetryTest : FunSpec({
                     }
                 }) { files ->
                     files.writeText(memory("a"), "ab")
-                    files.stat(memory(".katalog-x"))
+                    files.stat(memory(RESERVED))
                     files.mount(OTHER)?.watcherState?.first { state -> state == WatcherState.Watching }
                     files.mount(Scheme.of("third")) { provider = FailingProvider(FileFailure.ConfinementBreach) }
                     files.stat(Path.parse("third://x"))
@@ -152,7 +154,7 @@ class TelemetryTest : FunSpec({
             withScope { scope ->
                 val bus = testEventBus(scope) { enrich { throw CancellationException(FOREIGN) } }
                 bus.declare(FileSystemEvent.TOPIC)
-                bus[FileSystemEvent.TOPIC].consume("recorder") { handle { } }
+                bus[FileSystemEvent.TOPIC].consume(RECORDER) { handle { } }
                 usingFiles(block = {
                     mount(MEMORY) {
                         memory()
@@ -161,7 +163,7 @@ class TelemetryTest : FunSpec({
                     events = bus
                 }) { files ->
                     files.writeText(memory("a"), "ab").problem.shouldBeInstanceOf<FileFailure.LimitExceeded>()
-                    files.stat(memory(".katalog-x")).problem.shouldBeInstanceOf<FileFailure.AccessDenied>()
+                    files.stat(memory(RESERVED)).problem.shouldBeInstanceOf<FileFailure.AccessDenied>()
                     currentCoroutineContext().isActive shouldBe true
                 }
             }

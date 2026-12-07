@@ -100,6 +100,14 @@ public class FileSystem internal constructor(
     public val isClosed: Boolean get() = runtime.isClosed
 
     /**
+     * How often the logger of [FileSystemConfiguration.logging] threw since the file system was created, in the file
+     * system and in the bulkheads and timeouts of its mounts; a logger that throws never changes an operation.
+     *
+     * @since 1.2.0
+     */
+    public val loggingFailures: Long get() = runtime.loggingFailures
+
+    /**
      * A cold flow of every change batch, from the moment it is collected; a collector that falls more than
      * [FileSystemConfiguration.changeBuffer] batches behind misses batches and receives a batch of
      * [com.davils.katalog.core.event.FileEvent.Resynchronized] events for every mount first. The flow ends
@@ -479,6 +487,7 @@ public class FileSystem internal constructor(
                 declared,
             ) as? FileResult.Failure
         }
+        if (failure == null) runtime.created()
         return failure ?: FileResult.Success(Unit)
     }
 

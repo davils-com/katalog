@@ -23,6 +23,7 @@ import com.davils.katalog.core.internal.inDuration
 import com.davils.katalog.core.internal.inSetting
 import com.davils.katalog.core.limit.FileLimits
 import com.davils.katalog.core.limit.FileSystemLimits
+import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.core.mount.MountConfiguration
 import com.davils.katalog.core.mount.RestartBackoff
 import com.davils.katalog.core.provider.ArchiveOpener
@@ -176,6 +177,13 @@ public class FileSystemConfiguration internal constructor(
      * @since 1.0.0
      */
     public val watcherBackoff: RestartBackoff = builder.watcherBackoff
+
+    /**
+     * See [FileSystemBuilder.logging].
+     *
+     * @since 1.2.0
+     */
+    public val logging: FileSystemLogging = builder.logging
 
     /**
      * The declared mounts, in the order they were declared.

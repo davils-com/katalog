@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
+@SuppressWarnings({"requires-automatic", "requires-transitive-automatic"})
 module com.davils.katalog.core {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
+    requires transitive com.davils.kore.kheck;
     requires transitive com.davils.konfetti.core;
     requires transitive com.davils.kollect.core;
     requires transitive kotlinx.coroutines.core;
@@ -33,6 +35,7 @@ module com.davils.katalog.core {
     exports com.davils.katalog.core.file;
     exports com.davils.katalog.core.ignore;
     exports com.davils.katalog.core.limit;
+    exports com.davils.katalog.core.log;
     exports com.davils.katalog.core.memory;
     exports com.davils.katalog.core.mount;
     exports com.davils.katalog.core.path;

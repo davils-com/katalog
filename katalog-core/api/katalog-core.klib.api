@@ -136,6 +136,17 @@ final enum class com.davils.katalog.core.limit/FileLimit : kotlin/Enum<com.davil
     final fun values(): kotlin/Array<com.davils.katalog.core.limit/FileLimit> // com.davils.katalog.core.limit/FileLimit.values|values#static(){}[0]
 }
 
+final enum class com.davils.katalog.core.log/FailureLogging : kotlin/Enum<com.davils.katalog.core.log/FailureLogging> { // com.davils.katalog.core.log/FailureLogging|null[0]
+    enum entry Full // com.davils.katalog.core.log/FailureLogging.Full|null[0]
+    enum entry Type // com.davils.katalog.core.log/FailureLogging.Type|null[0]
+
+    final val entries // com.davils.katalog.core.log/FailureLogging.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.core.log/FailureLogging> // com.davils.katalog.core.log/FailureLogging.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.core.log/FailureLogging // com.davils.katalog.core.log/FailureLogging.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.core.log/FailureLogging> // com.davils.katalog.core.log/FailureLogging.values|values#static(){}[0]
+}
+
 final enum class com.davils.katalog.core.path/CaseSensitivity : kotlin/Enum<com.davils.katalog.core.path/CaseSensitivity> { // com.davils.katalog.core.path/CaseSensitivity|null[0]
     enum entry Insensitive // com.davils.katalog.core.path/CaseSensitivity.Insensitive|null[0]
     enum entry InsensitiveNormalized // com.davils.katalog.core.path/CaseSensitivity.InsensitiveNormalized|null[0]
@@ -1077,6 +1088,47 @@ final class com.davils.katalog.core.limit/FileLimitsBuilder : com.davils.kore.co
     }
 }
 
+final class com.davils.katalog.core.log/FileSystemLogging : com.davils.kore.core.validation/Validatable { // com.davils.katalog.core.log/FileSystemLogging|null[0]
+    final val arePrincipalsLogged // com.davils.katalog.core.log/FileSystemLogging.arePrincipalsLogged|{}arePrincipalsLogged[0]
+        final fun <get-arePrincipalsLogged>(): kotlin/Boolean // com.davils.katalog.core.log/FileSystemLogging.arePrincipalsLogged.<get-arePrincipalsLogged>|<get-arePrincipalsLogged>(){}[0]
+    final val failures // com.davils.katalog.core.log/FileSystemLogging.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.katalog.core.log/FailureLogging // com.davils.katalog.core.log/FileSystemLogging.failures.<get-failures>|<get-failures>(){}[0]
+    final val logger // com.davils.katalog.core.log/FileSystemLogging.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.katalog.core.log/FileSystemLogging.logger.<get-logger>|<get-logger>(){}[0]
+    final val silenced // com.davils.katalog.core.log/FileSystemLogging.silenced|{}silenced[0]
+        final fun <get-silenced>(): kotlin.collections/Set<com.davils.katalog.core.path/Scheme> // com.davils.katalog.core.log/FileSystemLogging.silenced.<get-silenced>|<get-silenced>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.core.log/FileSystemLogging.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.core.log/FileSystemLogging.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.core.log/FileSystemLogging.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.core.log/FileSystemLogging.toString|toString(){}[0]
+
+    final object Companion { // com.davils.katalog.core.log/FileSystemLogging.Companion|null[0]
+        final const val MAXIMUM_SILENCED // com.davils.katalog.core.log/FileSystemLogging.Companion.MAXIMUM_SILENCED|{}MAXIMUM_SILENCED[0]
+            final fun <get-MAXIMUM_SILENCED>(): kotlin/Int // com.davils.katalog.core.log/FileSystemLogging.Companion.MAXIMUM_SILENCED.<get-MAXIMUM_SILENCED>|<get-MAXIMUM_SILENCED>(){}[0]
+        final const val MAXIMUM_TEXT_LENGTH // com.davils.katalog.core.log/FileSystemLogging.Companion.MAXIMUM_TEXT_LENGTH|{}MAXIMUM_TEXT_LENGTH[0]
+            final fun <get-MAXIMUM_TEXT_LENGTH>(): kotlin/Int // com.davils.katalog.core.log/FileSystemLogging.Companion.MAXIMUM_TEXT_LENGTH.<get-MAXIMUM_TEXT_LENGTH>|<get-MAXIMUM_TEXT_LENGTH>(){}[0]
+
+        final val None // com.davils.katalog.core.log/FileSystemLogging.Companion.None|{}None[0]
+            final fun <get-None>(): com.davils.katalog.core.log/FileSystemLogging // com.davils.katalog.core.log/FileSystemLogging.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+final class com.davils.katalog.core.log/FileSystemLoggingBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.core.log/FileSystemLogging> { // com.davils.katalog.core.log/FileSystemLoggingBuilder|null[0]
+    final var arePrincipalsLogged // com.davils.katalog.core.log/FileSystemLoggingBuilder.arePrincipalsLogged|{}arePrincipalsLogged[0]
+        final fun <get-arePrincipalsLogged>(): kotlin/Boolean // com.davils.katalog.core.log/FileSystemLoggingBuilder.arePrincipalsLogged.<get-arePrincipalsLogged>|<get-arePrincipalsLogged>(){}[0]
+        final fun <set-arePrincipalsLogged>(kotlin/Boolean) // com.davils.katalog.core.log/FileSystemLoggingBuilder.arePrincipalsLogged.<set-arePrincipalsLogged>|<set-arePrincipalsLogged>(kotlin.Boolean){}[0]
+    final var failures // com.davils.katalog.core.log/FileSystemLoggingBuilder.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.katalog.core.log/FailureLogging // com.davils.katalog.core.log/FileSystemLoggingBuilder.failures.<get-failures>|<get-failures>(){}[0]
+        final fun <set-failures>(com.davils.katalog.core.log/FailureLogging) // com.davils.katalog.core.log/FileSystemLoggingBuilder.failures.<set-failures>|<set-failures>(com.davils.katalog.core.log.FailureLogging){}[0]
+    final var logger // com.davils.katalog.core.log/FileSystemLoggingBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.katalog.core.log/FileSystemLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.katalog.core.log/FileSystemLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
+
+    final fun silence(com.davils.katalog.core.path/Scheme) // com.davils.katalog.core.log/FileSystemLoggingBuilder.silence|silence(com.davils.katalog.core.path.Scheme){}[0]
+    final fun unsilence(com.davils.katalog.core.path/Scheme) // com.davils.katalog.core.log/FileSystemLoggingBuilder.unsilence|unsilence(com.davils.katalog.core.path.Scheme){}[0]
+}
+
 final class com.davils.katalog.core.memory/MemoryProvider : com.davils.katalog.core.provider/AppendableProvider, com.davils.katalog.core.provider/LinkProvider, com.davils.katalog.core.provider/LockableProvider, com.davils.katalog.core.provider/MovableProvider, com.davils.katalog.core.provider/PermissionProvider, com.davils.katalog.core.provider/WatchableProvider, com.davils.katalog.core.provider/WritableProvider { // com.davils.katalog.core.memory/MemoryProvider|null[0]
     final val bytes // com.davils.katalog.core.memory/MemoryProvider.bytes|{}bytes[0]
         final fun <get-bytes>(): kotlin/Long // com.davils.katalog.core.memory/MemoryProvider.bytes.<get-bytes>|<get-bytes>(){}[0]
@@ -1483,6 +1535,8 @@ final class com.davils.katalog.core/FileSystem : com.davils.kollect.core.health/
         final fun <get-configuration>(): com.davils.katalog.core/FileSystemConfiguration // com.davils.katalog.core/FileSystem.configuration.<get-configuration>|<get-configuration>(){}[0]
     final val isClosed // com.davils.katalog.core/FileSystem.isClosed|{}isClosed[0]
         final fun <get-isClosed>(): kotlin/Boolean // com.davils.katalog.core/FileSystem.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+    final val loggingFailures // com.davils.katalog.core/FileSystem.loggingFailures|{}loggingFailures[0]
+        final fun <get-loggingFailures>(): kotlin/Long // com.davils.katalog.core/FileSystem.loggingFailures.<get-loggingFailures>|<get-loggingFailures>(){}[0]
     final val mounts // com.davils.katalog.core/FileSystem.mounts|{}mounts[0]
         final fun <get-mounts>(): kotlin.collections/List<com.davils.katalog.core.mount/Mount> // com.davils.katalog.core/FileSystem.mounts.<get-mounts>|<get-mounts>(){}[0]
     final val snapshot // com.davils.katalog.core/FileSystem.snapshot|{}snapshot[0]
@@ -1552,6 +1606,9 @@ final class com.davils.katalog.core/FileSystemBuilder : com.davils.kore.core.dsl
     final var limits // com.davils.katalog.core/FileSystemBuilder.limits|{}limits[0]
         final fun <get-limits>(): com.davils.katalog.core.limit/FileLimits // com.davils.katalog.core/FileSystemBuilder.limits.<get-limits>|<get-limits>(){}[0]
         final fun <set-limits>(com.davils.katalog.core.limit/FileLimits) // com.davils.katalog.core/FileSystemBuilder.limits.<set-limits>|<set-limits>(com.davils.katalog.core.limit.FileLimits){}[0]
+    final var logging // com.davils.katalog.core/FileSystemBuilder.logging|{}logging[0]
+        final fun <get-logging>(): com.davils.katalog.core.log/FileSystemLogging // com.davils.katalog.core/FileSystemBuilder.logging.<get-logging>|<get-logging>(){}[0]
+        final fun <set-logging>(com.davils.katalog.core.log/FileSystemLogging) // com.davils.katalog.core/FileSystemBuilder.logging.<set-logging>|<set-logging>(com.davils.katalog.core.log.FileSystemLogging){}[0]
     final var maxOpenArchives // com.davils.katalog.core/FileSystemBuilder.maxOpenArchives|{}maxOpenArchives[0]
         final fun <get-maxOpenArchives>(): kotlin/Int // com.davils.katalog.core/FileSystemBuilder.maxOpenArchives.<get-maxOpenArchives>|<get-maxOpenArchives>(){}[0]
         final fun <set-maxOpenArchives>(kotlin/Int) // com.davils.katalog.core/FileSystemBuilder.maxOpenArchives.<set-maxOpenArchives>|<set-maxOpenArchives>(kotlin.Int){}[0]
@@ -1579,6 +1636,7 @@ final class com.davils.katalog.core/FileSystemBuilder : com.davils.kore.core.dsl
 
     final fun ignore(kotlin/Function1<com.davils.katalog.core.ignore/IgnoreRulesBuilder, kotlin/Unit>) // com.davils.katalog.core/FileSystemBuilder.ignore|ignore(kotlin.Function1<com.davils.katalog.core.ignore.IgnoreRulesBuilder,kotlin.Unit>){}[0]
     final fun limits(kotlin/Function1<com.davils.katalog.core.limit/FileLimitsBuilder, kotlin/Unit>) // com.davils.katalog.core/FileSystemBuilder.limits|limits(kotlin.Function1<com.davils.katalog.core.limit.FileLimitsBuilder,kotlin.Unit>){}[0]
+    final fun logging(kotlin/Function1<com.davils.katalog.core.log/FileSystemLoggingBuilder, kotlin/Unit>) // com.davils.katalog.core/FileSystemBuilder.logging|logging(kotlin.Function1<com.davils.katalog.core.log.FileSystemLoggingBuilder,kotlin.Unit>){}[0]
     final fun mount(com.davils.katalog.core.path/Scheme, kotlin/Function1<com.davils.katalog.core.mount/MountBuilder, kotlin/Unit>) // com.davils.katalog.core/FileSystemBuilder.mount|mount(com.davils.katalog.core.path.Scheme;kotlin.Function1<com.davils.katalog.core.mount.MountBuilder,kotlin.Unit>){}[0]
     final fun opener(com.davils.katalog.core.provider/ArchiveOpener) // com.davils.katalog.core/FileSystemBuilder.opener|opener(com.davils.katalog.core.provider.ArchiveOpener){}[0]
     final fun watcherBackoff(kotlin/Function1<com.davils.katalog.core.mount/RestartBackoffBuilder, kotlin/Unit>) // com.davils.katalog.core/FileSystemBuilder.watcherBackoff|watcherBackoff(kotlin.Function1<com.davils.katalog.core.mount.RestartBackoffBuilder,kotlin.Unit>){}[0]
@@ -1623,6 +1681,8 @@ final class com.davils.katalog.core/FileSystemConfiguration : com.davils.kore.co
         final fun <get-ignore>(): com.davils.katalog.core.ignore/IgnoreRules // com.davils.katalog.core/FileSystemConfiguration.ignore.<get-ignore>|<get-ignore>(){}[0]
     final val limits // com.davils.katalog.core/FileSystemConfiguration.limits|{}limits[0]
         final fun <get-limits>(): com.davils.katalog.core.limit/FileLimits // com.davils.katalog.core/FileSystemConfiguration.limits.<get-limits>|<get-limits>(){}[0]
+    final val logging // com.davils.katalog.core/FileSystemConfiguration.logging|{}logging[0]
+        final fun <get-logging>(): com.davils.katalog.core.log/FileSystemLogging // com.davils.katalog.core/FileSystemConfiguration.logging.<get-logging>|<get-logging>(){}[0]
     final val maxOpenArchives // com.davils.katalog.core/FileSystemConfiguration.maxOpenArchives|{}maxOpenArchives[0]
         final fun <get-maxOpenArchives>(): kotlin/Int // com.davils.katalog.core/FileSystemConfiguration.maxOpenArchives.<get-maxOpenArchives>|<get-maxOpenArchives>(){}[0]
     final val maxSnapshotNodes // com.davils.katalog.core/FileSystemConfiguration.maxSnapshotNodes|{}maxSnapshotNodes[0]
@@ -1910,6 +1970,7 @@ final fun (com.davils.knot.shutdown/ShutdownPlanBuilder<*>).com.davils.katalog.c
 final fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/getOrNull(): #A? // com.davils.katalog.core.file/getOrNull|getOrNull@com.davils.katalog.core.file.FileResult<0:0>(){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/getOrThrow(): #A // com.davils.katalog.core.file/getOrThrow|getOrThrow@com.davils.katalog.core.file.FileResult<0:0>(){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (com.davils.katalog.core.provider/ProviderResult<#A>).com.davils.katalog.core.provider/getOrNull(): #A? // com.davils.katalog.core.provider/getOrNull|getOrNull@com.davils.katalog.core.provider.ProviderResult<0:0>(){0§<kotlin.Any?>}[0]
+final fun com.davils.katalog.core.log/fileSystemLogging(kotlin/Function1<com.davils.katalog.core.log/FileSystemLoggingBuilder, kotlin/Unit>): com.davils.katalog.core.log/FileSystemLogging // com.davils.katalog.core.log/fileSystemLogging|fileSystemLogging(kotlin.Function1<com.davils.katalog.core.log.FileSystemLoggingBuilder,kotlin.Unit>){}[0]
 final fun com.davils.katalog.core.memory/memoryProvider(kotlin/Function1<com.davils.katalog.core.memory/MemoryProviderBuilder, kotlin/Unit> = ...): com.davils.katalog.core.memory/MemoryProvider // com.davils.katalog.core.memory/memoryProvider|memoryProvider(kotlin.Function1<com.davils.katalog.core.memory.MemoryProviderBuilder,kotlin.Unit>){}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/flatMap(kotlin/Function1<#A, com.davils.katalog.core.file/FileResult<#B>>): com.davils.katalog.core.file/FileResult<#B> // com.davils.katalog.core.file/flatMap|flatMap@com.davils.katalog.core.file.FileResult<0:0>(kotlin.Function1<0:0,com.davils.katalog.core.file.FileResult<0:1>>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (com.davils.katalog.core.file/FileResult<#A>).com.davils.katalog.core.file/fold(kotlin/Function1<#A, #B>, kotlin/Function1<com.davils.katalog.core.file/FileResult.Failure, #B>): #B // com.davils.katalog.core.file/fold|fold@com.davils.katalog.core.file.FileResult<0:0>(kotlin.Function1<0:0,0:1>;kotlin.Function1<com.davils.katalog.core.file.FileResult.Failure,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]

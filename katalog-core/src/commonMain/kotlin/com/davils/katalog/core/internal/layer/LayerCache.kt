@@ -20,6 +20,7 @@ package com.davils.katalog.core.internal.layer
 
 import com.davils.katalog.core.file.FileAttributes
 import com.davils.katalog.core.file.FileFailure
+import com.davils.katalog.core.internal.log.MountLog
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.provider.FileProvider
 import com.davils.katalog.core.provider.ProviderResult
@@ -35,7 +36,7 @@ import kotlinx.coroutines.withContext
 
 private const val CLOSED: String = "the archive was closed"
 
-internal class LayerCache(private val maxOpen: Int) {
+internal class LayerCache(private val maxOpen: Int, private val log: MountLog) {
     private val lock: Guard = guard()
     private val layers: LinkedHashMap<Path, Layer> = LinkedHashMap()
     private val flights: SingleFlight<Path, ProviderResult<Layer>> = SingleFlight()
@@ -49,8 +50,9 @@ internal class LayerCache(private val maxOpen: Int) {
     ): ProviderResult<Lease> {
         val stale = mutableListOf<Layer>()
         val cached = lock.locked { cachedLease(path, attributes, stale) }
-        stale.forEach { layer -> closed(layer) }
+        val failure = closedAll(stale)
         if (cached != null) parent?.release()
+        failure?.let { cause -> log.archiveCloseFailed(cause) }
         return cached?.let { lease ->
             ProviderResult.Success(
                 lease,
@@ -58,14 +60,14 @@ internal class LayerCache(private val maxOpen: Int) {
         } ?: opened(path = path, attributes = attributes, parent = parent, open = open)
     }
 
-    suspend fun close() {
+    suspend fun close(): Throwable? {
         val open = lock.locked {
             isClosed = true
             val all = layers.values.toList()
             layers.clear()
             all.onEach { layer -> layer.isEvicted = true }.filter { layer -> layer.leases == 0 }
         }
-        open.forEach { layer -> closed(layer) }
+        return closedAll(open)
     }
 
     internal suspend fun released(layer: Layer) {
@@ -73,7 +75,8 @@ internal class LayerCache(private val maxOpen: Int) {
             layer.leases--
             layer.isEvicted && layer.leases == 0
         }
-        if (isDue) closed(layer)
+        val failure = layer.takeIf { isDue }?.let { due -> closed(due) }
+        failure?.let { cause -> log.archiveCloseFailed(cause) }
     }
 
     private suspend fun opened(
@@ -114,7 +117,8 @@ internal class LayerCache(private val maxOpen: Int) {
         }
         val layer = Layer(provider, attributes, parent)
         val evicted = lock.locked { admitted(path, layer) }
-        evicted.forEach { stale -> closed(stale) }
+        val failure = closedAll(evicted)
+        failure?.let { cause -> log.archiveCloseFailed(cause) }
         return ProviderResult.Success(layer)
     }
 
@@ -149,11 +153,21 @@ internal class LayerCache(private val maxOpen: Int) {
         return listOf(layer).filter { candidate -> candidate.leases == 0 }
     }
 
-    private suspend fun closed(layer: Layer) {
+    private suspend fun closedAll(closing: List<Layer>): Throwable? {
+        var first: Throwable? = null
+        closing.forEach { layer ->
+            val failure = closed(layer)
+            first = first ?: failure
+        }
+        return first
+    }
+
+    private suspend fun closed(layer: Layer): Throwable? {
         lock.locked { layer.isClosed = true }
-        withContext(NonCancellable) {
-            attempted { layer.provider.close() }
+        return withContext(NonCancellable) {
+            val failure = attempted { layer.provider.close() }.exceptionOrNull()
             layer.parent?.release()
+            failure
         }
     }
 }
