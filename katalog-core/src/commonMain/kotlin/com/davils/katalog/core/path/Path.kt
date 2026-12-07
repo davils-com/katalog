@@ -368,8 +368,8 @@ public class Path private constructor(
          * @since 1.0.0
          */
         public fun parseOrNull(text: String): Path? {
-            val parts = PathGrammar.parse(text).valueOrNull() ?: return null
-            return Path(parts.scheme, parts.layers.map(RelativePath::trusted))
+            val (scheme, layers) = PathGrammar.parse(text).valueOrNull() ?: return null
+            return Path(scheme, layers.map(RelativePath::trusted))
         }
 
         /**

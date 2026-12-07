@@ -192,9 +192,9 @@ internal class MemoryStore(private val configuration: MemoryProviderConfiguratio
 
     private fun relocated(found: Located, source: RelativePath, target: RelativePath): ProviderResult<FileAttributes> {
         val node = found.node
-        return slot(target, FileFailure.TargetInsideSource).map { into ->
+        return slot(target, FileFailure.TargetInsideSource).map { (directory, name) ->
             tree.remove(directory = found.directory, name = found.name, node = node)
-            tree.put(into.directory, into.name, node)
+            tree.put(directory, name, node)
             hints.moved(from = source, to = target)
             node.attributes()
         }
