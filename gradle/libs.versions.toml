@@ -14,7 +14,7 @@ kontinuity = "2.0.0"
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 
-# classpath patches to fix vulnerabilities, read by katalog.tool-classpaths through findVersion
+# classpath patches to fix vulnerabilities
 #noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
 #noinspection UnusedVersionCatalogEntry
