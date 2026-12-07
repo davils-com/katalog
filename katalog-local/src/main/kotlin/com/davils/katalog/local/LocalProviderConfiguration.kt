@@ -16,6 +16,7 @@
 
 package com.davils.katalog.local
 
+import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.directories.PathStyle
 import com.davils.kore.core.validation.Validatable
@@ -28,30 +29,82 @@ import kotlin.time.Duration.Companion.hours
 /**
  * The declaration of a [LocalProviderBuilder], validated before the provider is created.
  *
- * @property root see [LocalProviderBuilder.root].
- * @property symbolicLinks see [LocalProviderBuilder.symbolicLinks].
- * @property durability see [LocalProviderBuilder.durability].
- * @property watcher see [LocalProviderBuilder.watcher].
- * @property isOwnerOnly see [LocalProviderBuilder.isOwnerOnly].
- * @property isRootCreated see [LocalProviderBuilder.isRootCreated].
- * @property stagingGrace see [LocalProviderBuilder.stagingGrace].
- * @property clock see [LocalProviderBuilder.clock].
- * @property context see [LocalProviderBuilder.context].
- * @property style the style of the paths of the host, which [root] must be written in.
+ * @param builder the builder whose declaration this is.
  * @since 1.0.0
  */
-public class LocalProviderConfiguration internal constructor(
-    public val root: HostPath?,
-    public val symbolicLinks: SymbolicLinkPolicy,
-    public val durability: Durability,
-    public val watcher: WatcherPreference,
-    public val isOwnerOnly: Boolean,
-    public val isRootCreated: Boolean,
-    public val stagingGrace: Duration,
-    public val clock: Clock,
-    public val context: CoroutineContext,
-    internal val style: PathStyle,
-) : Validatable {
+public class LocalProviderConfiguration internal constructor(builder: LocalProviderBuilder) : Validatable {
+    /**
+     * See [LocalProviderBuilder.root].
+     *
+     * @since 1.0.0
+     */
+    public val root: HostPath? = builder.root
+
+    /**
+     * See [LocalProviderBuilder.symbolicLinks].
+     *
+     * @since 1.0.0
+     */
+    public val symbolicLinks: SymbolicLinkPolicy = builder.symbolicLinks
+
+    /**
+     * See [LocalProviderBuilder.durability].
+     *
+     * @since 1.0.0
+     */
+    public val durability: Durability = builder.durability
+
+    /**
+     * See [LocalProviderBuilder.watcher].
+     *
+     * @since 1.0.0
+     */
+    public val watcher: WatcherPreference = builder.watcher
+
+    /**
+     * See [LocalProviderBuilder.isOwnerOnly].
+     *
+     * @since 1.0.0
+     */
+    public val isOwnerOnly: Boolean = builder.isOwnerOnly
+
+    /**
+     * See [LocalProviderBuilder.isRootCreated].
+     *
+     * @since 1.0.0
+     */
+    public val isRootCreated: Boolean = builder.isRootCreated
+
+    /**
+     * See [LocalProviderBuilder.stagingGrace].
+     *
+     * @since 1.0.0
+     */
+    public val stagingGrace: Duration = builder.stagingGrace
+
+    /**
+     * See [LocalProviderBuilder.clock].
+     *
+     * @since 1.0.0
+     */
+    public val clock: Clock = builder.clock
+
+    /**
+     * See [LocalProviderBuilder.context].
+     *
+     * @since 1.0.0
+     */
+    public val context: CoroutineContext = builder.context
+
+    /**
+     * See [LocalProviderBuilder.logging].
+     *
+     * @since 1.2.0
+     */
+    public val logging: FileSystemLogging = builder.logging
+
+    internal val style: PathStyle = builder.style
+
     private val facts: List<Any?>
         get() = listOf(
             root,
@@ -63,6 +116,7 @@ public class LocalProviderConfiguration internal constructor(
             stagingGrace,
             clock,
             context,
+            logging,
         )
 
     override fun ValidationScope.validate() {
@@ -89,5 +143,5 @@ public class LocalProviderConfiguration internal constructor(
      */
     override fun toString(): String = "LocalProviderConfiguration(symbolicLinks=$symbolicLinks, " +
         "durability=$durability, watcher=$watcher, isOwnerOnly=$isOwnerOnly, isRootCreated=$isRootCreated, " +
-        "stagingGrace=$stagingGrace)"
+        "stagingGrace=$stagingGrace, logging=$logging)"
 }

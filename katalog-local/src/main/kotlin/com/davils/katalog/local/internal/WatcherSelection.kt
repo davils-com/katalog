@@ -31,4 +31,7 @@ internal object WatcherSelection {
             WatcherPreference.Jdk -> WatcherKind.Jdk
             WatcherPreference.Native -> nativeKinds[system]?.takeIf { isNativeLoaded } ?: WatcherKind.Jdk
         }
+
+    fun isFallback(preference: WatcherPreference, system: HostSystem, isNativeLoaded: Boolean): Boolean =
+        preference == WatcherPreference.Native && system in nativeKinds && !isNativeLoaded
 }

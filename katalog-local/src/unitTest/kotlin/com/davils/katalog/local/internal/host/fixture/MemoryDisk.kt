@@ -281,7 +281,10 @@ internal class MemoryDisk(
         private fun acquired(isShared: Boolean): HeldLock {
             if (isShared) node.sharedHolders += 1
             if (!isShared) node.isExclusive = true
-            return HeldLock { release(isShared) }
+            return HeldLock {
+                release(isShared)
+                checked(DiskCall.Unlock, "") { done }
+            }
         }
 
         override fun close() {

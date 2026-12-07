@@ -16,6 +16,7 @@
 
 package com.davils.katalog.local
 
+import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.directories.PathStyle
 import com.davils.kore.core.annotation.DavilsDsl
@@ -109,16 +110,14 @@ public class LocalProviderBuilder internal constructor() : ValidatingBuilder<Loc
      */
     public var context: CoroutineContext = EmptyCoroutineContext
 
-    override fun assemble(): LocalProviderConfiguration = LocalProviderConfiguration(
-        root = root,
-        symbolicLinks = symbolicLinks,
-        durability = durability,
-        watcher = watcher,
-        isOwnerOnly = isOwnerOnly,
-        isRootCreated = isRootCreated,
-        stagingGrace = stagingGrace,
-        clock = clock,
-        context = context,
-        style = style,
-    )
+    /**
+     * Where and how much the provider logs, such as the logging of the file system it is mounted in;
+     * [FileSystemLogging.None] by default, which writes nothing. The provider writes to the child `local` of its
+     * logger; the silenced schemes and the principals of the settings do not apply to it.
+     *
+     * @since 1.2.0
+     */
+    public var logging: FileSystemLogging = FileSystemLogging.None
+
+    override fun assemble(): LocalProviderConfiguration = LocalProviderConfiguration(this)
 }

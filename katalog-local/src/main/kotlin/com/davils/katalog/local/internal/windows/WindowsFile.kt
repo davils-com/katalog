@@ -75,7 +75,7 @@ internal class WindowsFile(private val calls: WindowsCalls, private val handle: 
         val result = calls.api.lock(handle.value, isExclusive = !isShared)
         val isHeldElsewhere = !result.isSuccess && result.errorCode == WindowsConstants.ERROR_LOCK_VIOLATION
         if (!result.isSuccess && !isHeldElsewhere) return calls.failureOf(result).failed()
-        return HostResult.Ok(HeldLock { calls.api.unlock(handle.value) }.takeIf { result.isSuccess })
+        return HostResult.Ok(HeldLock { calls.unitOf(calls.api.unlock(handle.value)) }.takeIf { result.isSuccess })
     }
 
     override fun close() {

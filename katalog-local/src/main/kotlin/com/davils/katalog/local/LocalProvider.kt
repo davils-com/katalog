@@ -42,6 +42,7 @@ import com.davils.katalog.directories.HostPath
 import com.davils.katalog.local.internal.host.HostResult
 import com.davils.katalog.local.internal.host.LocalHost
 import com.davils.katalog.local.internal.host.LockMode
+import com.davils.katalog.local.internal.log.LocalLog
 import com.davils.katalog.local.internal.provider.HostSession
 import com.davils.katalog.local.internal.provider.LocalLock
 import com.davils.katalog.local.internal.provider.LocalPlatform
@@ -80,6 +81,13 @@ import kotlin.time.Duration
  * the thread of the coroutine context of the configuration while the disk works; the provider is safe to use from
  * several threads. A provider is created by [localProvider] and runs on the JVM only.
  *
+ * The provider logs to the child `local` of the logger of [LocalProviderConfiguration.logging]: the first fallback from
+ * the native watcher of macOS or Windows to the watcher of the JDK, a watcher that is opened, refused or stops, the
+ * first lock of the operating system that fails to release and the close of the provider. It never logs a path or a
+ * name of a file, and it never logs under a lock; a logger that throws is contained and counted in [loggingFailures],
+ * but a `VirtualMachineError` or an `InterruptedException` of the logger is not contained, and a lock is always
+ * released before its failure is logged.
+ *
  * Paths of a `file:` scheme carry the drive or the share as their first name; a local provider serves the names
  * below its own root only, so a mount of the whole disk is a provider rooted at `/` on POSIX and one provider per
  * drive, each under a scheme of its own, on Windows.
@@ -99,7 +107,13 @@ public class LocalProvider internal constructor(
     PermissionProvider,
     LinkProvider {
     private val session = HostSession(root, configuration, platform)
-    private val watches = LocalWatches(platform, configuration.watcher, configuration.context)
+    private val log = LocalLog(configuration.logging)
+    private val watches = LocalWatches(
+        platform = platform,
+        preference = configuration.watcher,
+        context = configuration.context,
+        log = log,
+    )
 
     /**
      * Whether [close] was called.
@@ -107,6 +121,14 @@ public class LocalProvider internal constructor(
      * @since 1.0.0
      */
     public val isClosed: Boolean get() = !session.isOpen
+
+    /**
+     * How often the logger of [LocalProviderConfiguration.logging] threw since the provider was created; a logger
+     * that throws never changes an operation.
+     *
+     * @since 1.2.0
+     */
+    public val loggingFailures: Long get() = log.failureCount
 
     override suspend fun attributes(path: RelativePath): ProviderResult<FileAttributes> =
         within(FileOperation.Read) { host -> LocalWrites.attributes(host, path.segments, FileOperation.Read) }
@@ -187,7 +209,7 @@ public class LocalProvider internal constructor(
         within(FileOperation.Lock) { host ->
             val mode = LockMode.Shared.takeIf { isShared } ?: LockMode.Exclusive
             val locked = host.lock(path = path.segments, mode = mode, timeout = timeout, creates = false)
-            ProviderFailures.resultOf(locked, FileOperation.Lock).map { lock -> LocalLock(lock) }
+            ProviderFailures.resultOf(locked, FileOperation.Lock).map { lock -> LocalLock(lock, log) }
         }
 
     override suspend fun permissions(path: RelativePath): ProviderResult<FilePermissions> =
@@ -232,7 +254,8 @@ public class LocalProvider internal constructor(
     }
 
     override suspend fun close() {
-        session.close()
+        val isClosing = session.close()
+        if (isClosing) log.closed()
     }
 
     /**

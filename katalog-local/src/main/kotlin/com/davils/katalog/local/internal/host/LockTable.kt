@@ -175,17 +175,16 @@ internal class LockTable(private val pollInterval: Duration, private val timeSou
             closedAttempt() ?: Attempt.Done(HostResult.Ok(lockOf(entry)))
         }
 
-    private fun release(entry: LockEntry) {
-        guard.locked {
-            val isLast = entry.leave() && entries[entry.identity] === entry
-            if (isLast) entries.remove(entry.identity)
-            if (isLast) released(entry)
-        }
+    private fun release(entry: LockEntry): HostFailure? = guard.locked {
+        val isLast = entry.leave() && entries[entry.identity] === entry
+        if (isLast) entries.remove(entry.identity)
+        entry.takeIf { isLast }?.let { last -> released(last) }
     }
 
-    private fun released(entry: LockEntry) {
-        entry.held.release()
+    private fun released(entry: LockEntry): HostFailure? {
+        val unlocked = entry.held.release()
         entry.file.close()
+        return unlocked.failureOrNull()
     }
 
     private sealed interface Attempt {

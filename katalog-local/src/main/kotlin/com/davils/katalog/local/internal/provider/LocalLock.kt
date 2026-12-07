@@ -19,13 +19,15 @@ package com.davils.katalog.local.internal.provider
 import com.davils.katalog.core.provider.ProviderLock
 import com.davils.katalog.local.internal.host.HostLock
 import com.davils.katalog.local.internal.host.LockMode
+import com.davils.katalog.local.internal.log.LocalLog
 
-internal class LocalLock(private val lock: HostLock) : ProviderLock {
+internal class LocalLock(private val lock: HostLock, private val log: LocalLog) : ProviderLock {
     override val isShared: Boolean = lock.mode == LockMode.Shared
 
     override val isHeld: Boolean get() = lock.isHeld
 
     override suspend fun release() {
-        lock.close()
+        val failure = lock.release()
+        failure?.let { found -> log.lockReleaseFailed(found) }
     }
 }

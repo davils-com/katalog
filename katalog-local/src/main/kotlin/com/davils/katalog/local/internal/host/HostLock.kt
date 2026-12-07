@@ -18,12 +18,17 @@ package com.davils.katalog.local.internal.host
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-internal class HostLock(val mode: LockMode, private val release: () -> Unit) : Releasable {
+internal class HostLock(val mode: LockMode, private val unlock: () -> HostFailure?) : Releasable {
     private val released = AtomicBoolean(false)
 
     val isHeld: Boolean get() = !released.get()
 
+    fun release(): HostFailure? {
+        if (!released.compareAndSet(false, true)) return null
+        return unlock()
+    }
+
     override fun close() {
-        if (released.compareAndSet(false, true)) release()
+        release()
     }
 }

@@ -52,14 +52,17 @@ internal class HostSession(
 
     fun opened(): HostResult<LocalHost> = guard.locked { current() }
 
-    fun close() {
+    fun close(): Boolean {
+        var isFirstClose = false
         val closing = guard.locked {
+            isFirstClose = !isClosed
             isClosed = true
             val open = host
             host = null
             open
         }
         closing?.close()
+        return isFirstClose
     }
 
     private fun current(): HostResult<LocalHost> {

@@ -22,9 +22,12 @@ import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.local.WatcherPreference
 import com.davils.katalog.local.internal.WatchRoot
+import com.davils.katalog.local.internal.WatcherKind
 import com.davils.katalog.local.internal.WatcherSelection
+import com.davils.katalog.local.internal.host.HostFailure
 import com.davils.katalog.local.internal.host.HostResult
 import com.davils.katalog.local.internal.host.LocalHost
+import com.davils.katalog.local.internal.log.LocalLog
 import com.davils.katalog.local.internal.watch.Watcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelChildren
@@ -48,6 +51,7 @@ internal class LocalWatches(
     private val platform: LocalPlatform,
     private val preference: WatcherPreference,
     private val context: CoroutineContext,
+    private val log: LocalLog,
 ) {
     private val own = MutableSharedFlow<ProviderHint>(
         extraBufferCapacity = OWN_HINTS,
@@ -60,21 +64,29 @@ internal class LocalWatches(
 
     fun start(host: LocalHost, root: HostPath): ProviderResult<Flow<ProviderHint>> {
         val kind = WatcherSelection.kindOf(preference, platform.system, platform.isNativeLoaded)
+        val isFallback = WatcherSelection.isFallback(preference, platform.system, platform.isNativeLoaded)
+        if (isFallback) log.watcherFallback(platform.system)
         val watchRoot = WatchRoot(path = root, realPath = platform.realPath(root)) { names ->
             host.stat(names, followsLinks = false) is HostResult.Ok
         }
         return when (val opened = platform.watchers.open(kind, watchRoot)) {
-            is HostResult.Ok -> ProviderResult.Success(flowOf(opened.value))
-            is HostResult.Failed -> ProviderFailures.failed(FileFailure.Unavailable(ProviderFailures.NO_WATCH))
+            is HostResult.Ok -> ProviderResult.Success(flowOf(kind, opened.value))
+            is HostResult.Failed -> refused(kind, opened.failure)
         }
     }
 
-    private fun flowOf(watcher: Watcher?): Flow<ProviderHint> = flow {
+    private fun refused(kind: WatcherKind, failure: HostFailure): ProviderResult<Flow<ProviderHint>> {
+        log.watcherRefused(kind, failure)
+        return ProviderFailures.failed(FileFailure.Unavailable(ProviderFailures.NO_WATCH))
+    }
+
+    private fun flowOf(kind: WatcherKind, watcher: Watcher?): Flow<ProviderHint> = flow {
         coroutineScope {
             val hints = Channel<ProviderHint>(capacity = OWN_HINTS, onBufferOverflow = BufferOverflow.DROP_OLDEST)
             launch(start = CoroutineStart.UNDISPATCHED) { own.collect { hint -> hints.send(hint) } }
-            if (watcher != null) launch { polled(watcher, hints) }
+            if (watcher != null) launch { polled(kind, watcher, hints) }
             try {
+                if (watcher != null) log.watcherOpened(kind)
                 for (hint in hints) emit(hint)
             } finally {
                 watcher?.close()
@@ -83,12 +95,19 @@ internal class LocalWatches(
         }
     }
 
-    private tailrec suspend fun polled(watcher: Watcher, hints: SendChannel<ProviderHint>) {
+    private tailrec suspend fun polled(kind: WatcherKind, watcher: Watcher, hints: SendChannel<ProviderHint>) {
         val polled = runInterruptible(context) { watcher.poll(Duration.ZERO) }
-        if (polled !is HostResult.Ok) return
-        polled.value.forEach { hint -> hints.send(ProviderConversions.hintOf(hint)) }
-        if (polled.value.isEmpty()) delay(POLL)
-        polled(watcher, hints)
+        val found = when (polled) {
+            is HostResult.Failed -> return stopped(kind, polled.failure)
+            is HostResult.Ok -> polled.value
+        }
+        found.forEach { hint -> hints.send(ProviderConversions.hintOf(hint)) }
+        if (found.isEmpty()) delay(POLL)
+        polled(kind, watcher, hints)
+    }
+
+    private fun stopped(kind: WatcherKind, failure: HostFailure) {
+        if (failure != HostFailure.Closed) log.watcherStopped(kind, failure)
     }
 
     private companion object {

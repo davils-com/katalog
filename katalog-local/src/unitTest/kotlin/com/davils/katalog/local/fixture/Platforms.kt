@@ -35,12 +35,13 @@ import com.davils.knot.platform.HostSystem
 internal object Platforms {
     fun of(
         vararg disks: DiskApi,
+        system: HostSystem = HostSystem.Linux,
         watchService: () -> HostResult<WatchServiceApi> = { HostResult.Ok(FakeWatchServiceApi()) },
     ): LocalPlatform = LocalPlatform(
         disks = DiskSelection(posix = { disks.first() }, nativePosix = { disks.getOrNull(1) }, windows = { null }),
         watchers = WatcherFactory(jdk = { watchService() }, fsEvents = null, directoryChanges = null),
         locks = lockTable(),
-        system = HostSystem.Linux,
+        system = system,
         isNativeLoaded = false,
         realPath = { path -> path.toString() },
     )

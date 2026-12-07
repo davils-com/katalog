@@ -36,4 +36,5 @@ internal enum class DiskCall {
     Size,
     Force,
     TryLock,
+    Unlock,
 }

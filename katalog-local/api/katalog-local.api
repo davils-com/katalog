@@ -27,6 +27,7 @@ public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/c
 	public fun createSymbolicLink (Lcom/davils/katalog/core/path/RelativePath;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun delete (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getConfiguration ()Lcom/davils/katalog/local/LocalProviderConfiguration;
+	public final fun getLoggingFailures ()J
 	public final fun isClosed ()Z
 	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lock-exY8QGI (Lcom/davils/katalog/core/path/RelativePath;ZJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -48,6 +49,7 @@ public final class com/davils/katalog/local/LocalProviderBuilder : com/davils/ko
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
 	public final fun getDurability ()Lcom/davils/katalog/local/Durability;
+	public final fun getLogging ()Lcom/davils/katalog/core/log/FileSystemLogging;
 	public final fun getRoot ()Lcom/davils/katalog/directories/HostPath;
 	public final fun getStagingGrace-UwyO8pc ()J
 	public final fun getSymbolicLinks ()Lcom/davils/katalog/local/SymbolicLinkPolicy;
@@ -57,6 +59,7 @@ public final class com/davils/katalog/local/LocalProviderBuilder : com/davils/ko
 	public final fun setClock (Lkotlin/time/Clock;)V
 	public final fun setContext (Lkotlin/coroutines/CoroutineContext;)V
 	public final fun setDurability (Lcom/davils/katalog/local/Durability;)V
+	public final fun setLogging (Lcom/davils/katalog/core/log/FileSystemLogging;)V
 	public final fun setOwnerOnly (Z)V
 	public final fun setRoot (Lcom/davils/katalog/directories/HostPath;)V
 	public final fun setRootCreated (Z)V
@@ -70,6 +73,7 @@ public final class com/davils/katalog/local/LocalProviderConfiguration : com/dav
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
 	public final fun getDurability ()Lcom/davils/katalog/local/Durability;
+	public final fun getLogging ()Lcom/davils/katalog/core/log/FileSystemLogging;
 	public final fun getRoot ()Lcom/davils/katalog/directories/HostPath;
 	public final fun getStagingGrace-UwyO8pc ()J
 	public final fun getSymbolicLinks ()Lcom/davils/katalog/local/SymbolicLinkPolicy;

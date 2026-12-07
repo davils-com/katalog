@@ -170,10 +170,10 @@ class LocalHostTest : FunSpec({
     context("open resources") {
         test("are refused once they were closed") {
             val resources = OpenResources(limit = 1)
-            val first = HostLock(LockMode.Shared) {}
+            val first = HostLock(LockMode.Shared) { null }
 
             resources.add(first) shouldBe true
-            resources.add(HostLock(LockMode.Shared) {}) shouldBe false
+            resources.add(HostLock(LockMode.Shared) { null }) shouldBe false
             resources.closeAll()
 
             first.isHeld shouldBe false

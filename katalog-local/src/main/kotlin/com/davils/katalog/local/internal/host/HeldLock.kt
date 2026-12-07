@@ -17,5 +17,5 @@
 package com.davils.katalog.local.internal.host
 
 internal fun interface HeldLock {
-    fun release()
+    fun release(): HostResult<Unit>
 }
