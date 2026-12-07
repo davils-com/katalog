@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.0 - 2026-12-07
+
+Logging: a file system and the provider of the local disk write what changes their state to a logger of kore-kheck,
+the logging API of Kore. Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.0, kollect 2.0.0 and kontinuity
+2.0.0.
+
+### Added
+
+- `katalog-core`: `FileSystemBuilder.logging` and `logging { }` take a `FileSystemLogging`, built by
+  `fileSystemLogging { logger; failures; arePrincipalsLogged; silence(scheme) }`, with `FailureLogging.Type` or
+  `Full`. It defaults to `FileSystemLogging.None`, which writes nothing. A file system writes to the children
+  `mounts`, `watchers`, `access`, `appends` and `health` of the logger: created and closed, mounts attached, refused
+  and detached, watchers watching, failed, recovered, given up and stopped, rotations and failed rotations, the edges
+  of its health, and the results it used to drop: a provider, an archive or an appender that fails to close, a lock
+  that fails to release, a timed flush that fails and an event bus that throws. Denials, broken limits and refused
+  names are logged at the debug level, breaches of the confinement at their occurrences that are a power of two.
+- `katalog-core`: the file system hands its logger to the kontinuity environment of its mounts, so their bulkheads and
+  timeouts write to the child `resilience`.
+- `katalog-core`: `FileSystem.loggingFailures` counts how often the logger threw; a logger that throws, even a
+  cancellation, never changes an operation.
+- `katalog-local`: `LocalProviderBuilder.logging` takes the same setting. The provider writes to the child `local`:
+  the first fallback from the native watcher to the watcher of the JDK, watchers opened, refused and stopped, the
+  first lock of the operating system that fails to release and its close. `LocalProvider.loggingFailures` counts the
+  failures of its logger.
+
+### Changed
+
+- **Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.0, kollect 2.0.0 and kontinuity 2.0.0**, which log through
+  kore-kheck. An application that uses Katalog together with them moves to these versions as well.
+- Kore 3.0.0 removed `contained`, so the offer of an event and the decoding of a line run through `isolated`.
+- Katalog takes part in local development with Kreate 5.7.1. A build of Kore, Knot, konfetti, kollect or kontinuity
+  installed with `kreateLocalPublish` on the same machine replaces the release; the pipeline runs kotlin-workflow
+  1.2.2, which removes the trust rule for local builds before every CI build.
+
+### Fixed
+
+- A `CancellationException` that an event bus throws while it takes an event no longer ends the operation that
+  emits it; it is contained and counted as a rejected event.
+
 ## 1.1.0 - 2026-12-02
 
 Streams for logs: an appender that writes only the appended bytes, rotation, and reading a file line by line or

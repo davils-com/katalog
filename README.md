@@ -42,7 +42,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:katalog-bom:1.1.0"))
+    implementation(platform("com.davils:katalog-bom:1.2.0"))
     implementation("com.davils:katalog-core")
     implementation("com.davils:katalog-local")
     implementation("com.davils:katalog-archive")
