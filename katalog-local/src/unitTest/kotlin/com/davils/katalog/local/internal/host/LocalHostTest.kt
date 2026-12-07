@@ -116,10 +116,10 @@ class LocalHostTest : FunSpec({
             disk.file(root, ReservedNames.staging("pending"))
             val host = hostOf(disk)
 
-            val listing = host.list(emptyList()).value()
+            val (entries, refused) = host.list(emptyList()).value()
 
-            listing.entries.map { entry -> entry.name } shouldBe listOf("a", "b")
-            listing.refused shouldBe 1
+            entries.map { entry -> entry.name } shouldBe listOf("a", "b")
+            refused shouldBe 1
         }
 
         test("refuses names that differ only in letter case on Windows") {
@@ -130,10 +130,10 @@ class LocalHostTest : FunSpec({
             disk.file(root, "other")
             val host = hostOf(disk, root = windowsRoot)
 
-            val listing = host.list(emptyList()).value()
+            val (entries, refused) = host.list(emptyList()).value()
 
-            listing.entries.map { entry -> entry.name } shouldBe listOf("other")
-            listing.refused shouldBe 2
+            entries.map { entry -> entry.name } shouldBe listOf("other")
+            refused shouldBe 2
         }
 
         test("drops entries that vanish and refuses a file or a directory too large") {
