@@ -36,9 +36,7 @@ internal class Crc32 {
         private const val TABLE_SIZE: Int = 256
 
         private val TABLE: IntArray = IntArray(TABLE_SIZE) { index ->
-            var crc = index
-            repeat(Byte.SIZE_BITS) { crc = crc ushr 1 xor (POLYNOMIAL and -(crc and 1)) }
-            crc
+            (0 until Byte.SIZE_BITS).fold(index) { crc, _ -> crc ushr 1 xor (POLYNOMIAL and -(crc and 1)) }
         }
     }
 }
