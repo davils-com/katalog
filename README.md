@@ -17,7 +17,7 @@ JVM and on WebAssembly (`wasmJs`). It touches storage only where the application
 | `katalog-testing` | `com.davils:katalog-testing` | The contract every provider passes, a watch fake and a writer of valid and hostile ZIP archives |
 | `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module |
 
-Every module is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer, except
+Every module is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.5 or newer, except
 `katalog-local`, a JVM library with native code for macOS and Windows. On the JVM it requires JDK 25 and is a named Java
 module, such as `com.davils.katalog.core`. On Wasm it runs in the browser, in web workers, under Node.js, Deno and Bun,
 and is tested under Node.js.
