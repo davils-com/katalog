@@ -17,7 +17,7 @@
 package com.davils.katalog.local.internal.host.fixture
 
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.SymbolicLinkPolicy
 import com.davils.katalog.local.internal.host.HostOptions
 import com.davils.katalog.local.internal.host.HostResult

@@ -16,6 +16,7 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.validation.violation.ViolationCode
 
 /**

@@ -16,7 +16,7 @@
 
 package com.davils.katalog.local.internal.watch
 
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.internal.host.NameRules
 import java.nio.ByteBuffer
 

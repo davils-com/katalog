@@ -27,4 +27,5 @@ kreate {
 
 dependencies {
     commonMainApi(libs.kore.core)
+    commonMainApi(libs.knot.platform)
 }

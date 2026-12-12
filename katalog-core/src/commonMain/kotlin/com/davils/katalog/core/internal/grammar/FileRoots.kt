@@ -18,7 +18,7 @@ package com.davils.katalog.core.internal.grammar
 
 import com.davils.katalog.core.path.PathProblem
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 
 private const val DRIVE_LENGTH: Int = 2
 private const val SHARE_PREFIX: String = """\\"""

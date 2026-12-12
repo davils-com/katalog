@@ -18,7 +18,7 @@ package com.davils.katalog.local
 
 import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import kotlin.coroutines.CoroutineContext

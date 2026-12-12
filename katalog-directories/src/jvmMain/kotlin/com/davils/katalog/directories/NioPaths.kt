@@ -16,6 +16,7 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle
 import java.nio.file.FileSystems
 import java.nio.file.Path
 

@@ -16,6 +16,8 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.knot.platform.Host
 import com.davils.knot.platform.HostSystem
 import io.kotest.assertions.throwables.shouldThrow
@@ -55,6 +57,15 @@ class HostPathTest : FunSpec({
 
         test("collapses repeated separators and drops the current directory") {
             posix("//home//./ada/").toString() shouldBe ADA
+        }
+
+        test("is the same location as its file path") {
+            val path = posix(ADA_CONFIG)
+
+            path.toFilePath() shouldBe FilePath.parse(ADA_CONFIG, PathStyle.Posix)
+            path.toFilePath().isAbsolute shouldBe true
+            windows("""\\files\home\ada""").rootText shouldBe """\\files\home\"""
+            posix(ADA).resolve() shouldBe posix(ADA)
         }
 
         test("is a root without names") {
@@ -132,7 +143,7 @@ class HostPathTest : FunSpec({
         test("refuses an extended form that names no drive or share") {
             windowsProblem("""\\?\""") shouldBe HostPathProblem.DeviceNamespace
             windowsProblem("""\\?\UNC\server""") shouldBe HostPathProblem.NotAbsolute
-            windowsProblem("\u00e9:\\Data") shouldBe HostPathProblem.NotAbsolute
+            windowsProblem("\u00e9:\\Data") shouldBe HostPathProblem.InvalidCharacter
         }
 
         test("refuses the namespaces of devices") {
@@ -144,7 +155,8 @@ class HostPathTest : FunSpec({
         test("refuses a path relative to a drive or to the current drive") {
             windowsProblem("C:Data") shouldBe HostPathProblem.NotAbsolute
             windowsProblem("""\Data""") shouldBe HostPathProblem.NotAbsolute
-            windowsProblem("""1:\Data""") shouldBe HostPathProblem.NotAbsolute
+            windowsProblem("""1:\Data""") shouldBe HostPathProblem.InvalidCharacter
+            windowsProblem("\u0131:\\Data") shouldBe HostPathProblem.InvalidCharacter
             windowsProblem("C:") shouldBe HostPathProblem.NotAbsolute
             windowsProblem("Data") shouldBe HostPathProblem.NotAbsolute
         }

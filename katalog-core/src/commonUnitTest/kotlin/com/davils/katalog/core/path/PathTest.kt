@@ -19,7 +19,7 @@ package com.davils.katalog.core.path
 import com.davils.katalog.core.fixture.adversarialText
 import com.davils.katalog.core.limit.FileSystemLimits
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe

@@ -26,6 +26,7 @@ kreate {
 }
 
 dependencies {
+    commonMainApi(project(":katalog-files"))
     commonMainApi(libs.knot.platform)
     commonMainApi(libs.knot.environment)
 }

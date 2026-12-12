@@ -16,7 +16,7 @@
 
 package com.davils.katalog.local.fixture
 
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.LocalProvider
 import com.davils.katalog.local.LocalProviderBuilder
 import com.davils.katalog.local.WatcherPreference

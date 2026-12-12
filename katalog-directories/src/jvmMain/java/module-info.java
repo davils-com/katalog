@@ -17,6 +17,7 @@
 module com.davils.katalog.directories {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
+    requires transitive com.davils.katalog.files;
     requires transitive com.davils.knot.platform;
     requires transitive com.davils.knot.environment;
 

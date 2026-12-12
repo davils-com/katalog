@@ -16,6 +16,8 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle
+
 /**
  * Why a text is no [HostPath] of a [PathStyle].
  *

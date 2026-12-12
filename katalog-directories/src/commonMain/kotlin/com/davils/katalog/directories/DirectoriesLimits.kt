@@ -16,6 +16,9 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.FileLimits
+import com.davils.katalog.files.PathStyle
+
 /**
  * The upper bounds that a [HostPath] and the resolution of [StorageDirectories] are held to.
  *
@@ -30,7 +33,7 @@ public object DirectoriesLimits {
      *
      * @since 1.0.0
      */
-    public const val MAX_PATH_LENGTH: Int = 32_767
+    public const val MAX_PATH_LENGTH: Int = FileLimits.MAX_PATH_LENGTH
 
     /**
      * The longest name of a [HostPath]: 255 UTF-8 bytes for [PathStyle.Posix] and 255 UTF-16 code units for
@@ -38,7 +41,7 @@ public object DirectoriesLimits {
      *
      * @since 1.0.0
      */
-    public const val MAX_NAME_LENGTH: Int = 255
+    public const val MAX_NAME_LENGTH: Int = FileLimits.MAX_NAME_LENGTH
 
     /**
      * The most paths one list variable, such as `XDG_CONFIG_DIRS`, contributes to a search; further paths are left

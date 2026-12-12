@@ -20,7 +20,7 @@ import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderHint
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.fixture.Platforms
 import com.davils.katalog.local.fixture.failureOf
 import com.davils.katalog.local.fixture.valueOf

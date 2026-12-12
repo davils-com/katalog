@@ -18,6 +18,7 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.collection.immutableMap

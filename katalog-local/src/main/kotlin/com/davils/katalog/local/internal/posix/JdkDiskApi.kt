@@ -19,8 +19,8 @@
 package com.davils.katalog.local.internal.posix
 
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
 import com.davils.katalog.directories.toNioPath
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.internal.host.DirectoryNode
 import com.davils.katalog.local.internal.host.DiskApi
 import com.davils.katalog.local.internal.host.FileNode

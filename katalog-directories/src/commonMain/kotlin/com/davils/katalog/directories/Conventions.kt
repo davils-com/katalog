@@ -16,6 +16,8 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle
+
 private const val LIST_SEPARATOR: Char = ':'
 private const val POSIX_HOME: String = "HOME"
 private const val WINDOWS_HOME: String = "USERPROFILE"

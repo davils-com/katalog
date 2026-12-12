@@ -18,7 +18,7 @@
 
 package com.davils.katalog.local.internal.watch
 
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.LocalLimits
 import com.davils.katalog.local.internal.binding.NativeHandle
 import com.davils.katalog.local.internal.host.HostFailure

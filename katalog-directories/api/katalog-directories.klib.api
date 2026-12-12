@@ -24,26 +24,6 @@ final enum class com.davils.katalog.directories/HostPathProblem : kotlin/Enum<co
     final fun values(): kotlin/Array<com.davils.katalog.directories/HostPathProblem> // com.davils.katalog.directories/HostPathProblem.values|values#static(){}[0]
 }
 
-final enum class com.davils.katalog.directories/PathStyle : kotlin/Enum<com.davils.katalog.directories/PathStyle> { // com.davils.katalog.directories/PathStyle|null[0]
-    enum entry Posix // com.davils.katalog.directories/PathStyle.Posix|null[0]
-    enum entry Windows // com.davils.katalog.directories/PathStyle.Windows|null[0]
-
-    final val entries // com.davils.katalog.directories/PathStyle.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.directories/PathStyle> // com.davils.katalog.directories/PathStyle.entries.<get-entries>|<get-entries>#static(){}[0]
-    final val separator // com.davils.katalog.directories/PathStyle.separator|{}separator[0]
-        final fun <get-separator>(): kotlin/Char // com.davils.katalog.directories/PathStyle.separator.<get-separator>|<get-separator>(){}[0]
-
-    final fun valueOf(kotlin/String): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/PathStyle.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.davils.katalog.directories/PathStyle> // com.davils.katalog.directories/PathStyle.values|values#static(){}[0]
-
-    final object Companion { // com.davils.katalog.directories/PathStyle.Companion|null[0]
-        final val current // com.davils.katalog.directories/PathStyle.Companion.current|{}current[0]
-            final fun <get-current>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/PathStyle.Companion.current.<get-current>|<get-current>(){}[0]
-
-        final fun of(com.davils.knot.platform/HostSystem): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/PathStyle.Companion.of|of(com.davils.knot.platform.HostSystem){}[0]
-    }
-}
-
 final enum class com.davils.katalog.directories/StorageArea : kotlin/Enum<com.davils.katalog.directories/StorageArea> { // com.davils.katalog.directories/StorageArea|null[0]
     enum entry Cache // com.davils.katalog.directories/StorageArea.Cache|null[0]
     enum entry Config // com.davils.katalog.directories/StorageArea.Config|null[0]
@@ -149,7 +129,7 @@ final class com.davils.katalog.directories/DirectoriesConfiguration : com.davils
     final val qualifier // com.davils.katalog.directories/DirectoriesConfiguration.qualifier|{}qualifier[0]
         final fun <get-qualifier>(): kotlin/String? // com.davils.katalog.directories/DirectoriesConfiguration.qualifier.<get-qualifier>|<get-qualifier>(){}[0]
     final val style // com.davils.katalog.directories/DirectoriesConfiguration.style|{}style[0]
-        final fun <get-style>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/DirectoriesConfiguration.style.<get-style>|<get-style>(){}[0]
+        final fun <get-style>(): com.davils.katalog.files/PathStyle // com.davils.katalog.directories/DirectoriesConfiguration.style.<get-style>|<get-style>(){}[0]
     final val temporaryDirectory // com.davils.katalog.directories/DirectoriesConfiguration.temporaryDirectory|{}temporaryDirectory[0]
         final fun <get-temporaryDirectory>(): kotlin/String? // com.davils.katalog.directories/DirectoriesConfiguration.temporaryDirectory.<get-temporaryDirectory>|<get-temporaryDirectory>(){}[0]
 
@@ -169,7 +149,7 @@ final class com.davils.katalog.directories/HostPath : kotlin/Comparable<com.davi
     final val rootText // com.davils.katalog.directories/HostPath.rootText|{}rootText[0]
         final fun <get-rootText>(): kotlin/String // com.davils.katalog.directories/HostPath.rootText.<get-rootText>|<get-rootText>(){}[0]
     final val style // com.davils.katalog.directories/HostPath.style|{}style[0]
-        final fun <get-style>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/HostPath.style.<get-style>|<get-style>(){}[0]
+        final fun <get-style>(): com.davils.katalog.files/PathStyle // com.davils.katalog.directories/HostPath.style.<get-style>|<get-style>(){}[0]
 
     final fun compareTo(com.davils.katalog.directories/HostPath): kotlin/Int // com.davils.katalog.directories/HostPath.compareTo|compareTo(com.davils.katalog.directories.HostPath){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/HostPath.equals|equals(kotlin.Any?){}[0]
@@ -178,13 +158,14 @@ final class com.davils.katalog.directories/HostPath : kotlin/Comparable<com.davi
     final fun resolve(kotlin/Array<out kotlin/String>...): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/HostPath.resolve|resolve(kotlin.Array<out|kotlin.String>...){}[0]
     final fun startsWith(com.davils.katalog.directories/HostPath): kotlin/Boolean // com.davils.katalog.directories/HostPath.startsWith|startsWith(com.davils.katalog.directories.HostPath){}[0]
     final fun toExtendedText(): kotlin/String // com.davils.katalog.directories/HostPath.toExtendedText|toExtendedText(){}[0]
+    final fun toFilePath(): com.davils.katalog.files/FilePath // com.davils.katalog.directories/HostPath.toFilePath|toFilePath(){}[0]
     final fun toString(): kotlin/String // com.davils.katalog.directories/HostPath.toString|toString(){}[0]
 
     final object Companion { // com.davils.katalog.directories/HostPath.Companion|null[0]
-        final fun parse(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/HostPath.Companion.parse|parse(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
-        final fun parseOrNull(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/HostPath.Companion.parseOrNull|parseOrNull(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
-        final fun problemOf(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPathProblem? // com.davils.katalog.directories/HostPath.Companion.problemOf|problemOf(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
-        final fun problemOfName(kotlin/String, com.davils.katalog.directories/PathStyle = ...): com.davils.katalog.directories/HostPathProblem? // com.davils.katalog.directories/HostPath.Companion.problemOfName|problemOfName(kotlin.String;com.davils.katalog.directories.PathStyle){}[0]
+        final fun parse(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.directories/HostPath // com.davils.katalog.directories/HostPath.Companion.parse|parse(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun parseOrNull(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.directories/HostPath? // com.davils.katalog.directories/HostPath.Companion.parseOrNull|parseOrNull(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun problemOf(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.directories/HostPathProblem? // com.davils.katalog.directories/HostPath.Companion.problemOf|problemOf(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun problemOfName(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.directories/HostPathProblem? // com.davils.katalog.directories/HostPath.Companion.problemOfName|problemOfName(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
     }
 }
 
@@ -200,7 +181,7 @@ final class com.davils.katalog.directories/StorageDirectories { // com.davils.ka
     final val refusedVariables // com.davils.katalog.directories/StorageDirectories.refusedVariables|{}refusedVariables[0]
         final fun <get-refusedVariables>(): kotlin.collections/List<kotlin/String> // com.davils.katalog.directories/StorageDirectories.refusedVariables.<get-refusedVariables>|<get-refusedVariables>(){}[0]
     final val style // com.davils.katalog.directories/StorageDirectories.style|{}style[0]
-        final fun <get-style>(): com.davils.katalog.directories/PathStyle // com.davils.katalog.directories/StorageDirectories.style.<get-style>|<get-style>(){}[0]
+        final fun <get-style>(): com.davils.katalog.files/PathStyle // com.davils.katalog.directories/StorageDirectories.style.<get-style>|<get-style>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.directories/StorageDirectories.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.katalog.directories/StorageDirectories.hashCode|hashCode(){}[0]

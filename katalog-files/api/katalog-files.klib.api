@@ -6,6 +6,92 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:katalog-files>
+final enum class com.davils.katalog.files/FilePathProblem : kotlin/Enum<com.davils.katalog.files/FilePathProblem> { // com.davils.katalog.files/FilePathProblem|null[0]
+    enum entry DeviceNamespace // com.davils.katalog.files/FilePathProblem.DeviceNamespace|null[0]
+    enum entry EmptyName // com.davils.katalog.files/FilePathProblem.EmptyName|null[0]
+    enum entry InvalidCharacter // com.davils.katalog.files/FilePathProblem.InvalidCharacter|null[0]
+    enum entry InvalidRoot // com.davils.katalog.files/FilePathProblem.InvalidRoot|null[0]
+    enum entry InvalidUri // com.davils.katalog.files/FilePathProblem.InvalidUri|null[0]
+    enum entry NameTooLong // com.davils.katalog.files/FilePathProblem.NameTooLong|null[0]
+    enum entry ReservedName // com.davils.katalog.files/FilePathProblem.ReservedName|null[0]
+    enum entry TooLong // com.davils.katalog.files/FilePathProblem.TooLong|null[0]
+    enum entry TrailingDotOrSpace // com.davils.katalog.files/FilePathProblem.TrailingDotOrSpace|null[0]
+
+    final val entries // com.davils.katalog.files/FilePathProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/FilePathProblem> // com.davils.katalog.files/FilePathProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/FilePathProblem // com.davils.katalog.files/FilePathProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/FilePathProblem> // com.davils.katalog.files/FilePathProblem.values|values#static(){}[0]
+}
+
+final enum class com.davils.katalog.files/PathStyle : kotlin/Enum<com.davils.katalog.files/PathStyle> { // com.davils.katalog.files/PathStyle|null[0]
+    enum entry Posix // com.davils.katalog.files/PathStyle.Posix|null[0]
+    enum entry Windows // com.davils.katalog.files/PathStyle.Windows|null[0]
+
+    final val entries // com.davils.katalog.files/PathStyle.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/PathStyle> // com.davils.katalog.files/PathStyle.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val separator // com.davils.katalog.files/PathStyle.separator|{}separator[0]
+        final fun <get-separator>(): kotlin/Char // com.davils.katalog.files/PathStyle.separator.<get-separator>|<get-separator>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/PathStyle // com.davils.katalog.files/PathStyle.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/PathStyle> // com.davils.katalog.files/PathStyle.values|values#static(){}[0]
+
+    final object Companion { // com.davils.katalog.files/PathStyle.Companion|null[0]
+        final val current // com.davils.katalog.files/PathStyle.Companion.current|{}current[0]
+            final fun <get-current>(): com.davils.katalog.files/PathStyle // com.davils.katalog.files/PathStyle.Companion.current.<get-current>|<get-current>(){}[0]
+
+        final fun of(com.davils.knot.platform/HostSystem): com.davils.katalog.files/PathStyle // com.davils.katalog.files/PathStyle.Companion.of|of(com.davils.knot.platform.HostSystem){}[0]
+    }
+}
+
+final class com.davils.katalog.files/FilePath : kotlin/Comparable<com.davils.katalog.files/FilePath> { // com.davils.katalog.files/FilePath|null[0]
+    final val fileName // com.davils.katalog.files/FilePath.fileName|{}fileName[0]
+        final fun <get-fileName>(): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilePath.fileName.<get-fileName>|<get-fileName>(){}[0]
+    final val isAbsolute // com.davils.katalog.files/FilePath.isAbsolute|{}isAbsolute[0]
+        final fun <get-isAbsolute>(): kotlin/Boolean // com.davils.katalog.files/FilePath.isAbsolute.<get-isAbsolute>|<get-isAbsolute>(){}[0]
+    final val isEmpty // com.davils.katalog.files/FilePath.isEmpty|{}isEmpty[0]
+        final fun <get-isEmpty>(): kotlin/Boolean // com.davils.katalog.files/FilePath.isEmpty.<get-isEmpty>|<get-isEmpty>(){}[0]
+    final val name // com.davils.katalog.files/FilePath.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.davils.katalog.files/FilePath.name.<get-name>|<get-name>(){}[0]
+    final val nameCount // com.davils.katalog.files/FilePath.nameCount|{}nameCount[0]
+        final fun <get-nameCount>(): kotlin/Int // com.davils.katalog.files/FilePath.nameCount.<get-nameCount>|<get-nameCount>(){}[0]
+    final val names // com.davils.katalog.files/FilePath.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/List<kotlin/String> // com.davils.katalog.files/FilePath.names.<get-names>|<get-names>(){}[0]
+    final val parent // com.davils.katalog.files/FilePath.parent|{}parent[0]
+        final fun <get-parent>(): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilePath.parent.<get-parent>|<get-parent>(){}[0]
+    final val rootPath // com.davils.katalog.files/FilePath.rootPath|{}rootPath[0]
+        final fun <get-rootPath>(): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilePath.rootPath.<get-rootPath>|<get-rootPath>(){}[0]
+    final val style // com.davils.katalog.files/FilePath.style|{}style[0]
+        final fun <get-style>(): com.davils.katalog.files/PathStyle // com.davils.katalog.files/FilePath.style.<get-style>|<get-style>(){}[0]
+
+    final fun compareTo(com.davils.katalog.files/FilePath): kotlin/Int // com.davils.katalog.files/FilePath.compareTo|compareTo(com.davils.katalog.files.FilePath){}[0]
+    final fun endsWith(com.davils.katalog.files/FilePath): kotlin/Boolean // com.davils.katalog.files/FilePath.endsWith|endsWith(com.davils.katalog.files.FilePath){}[0]
+    final fun endsWith(kotlin/String): kotlin/Boolean // com.davils.katalog.files/FilePath.endsWith|endsWith(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FilePath.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/FilePath.hashCode|hashCode(){}[0]
+    final fun name(kotlin/Int): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.name|name(kotlin.Int){}[0]
+    final fun normalize(): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.normalize|normalize(){}[0]
+    final fun relativize(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.relativize|relativize(com.davils.katalog.files.FilePath){}[0]
+    final fun resolve(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.resolve|resolve(com.davils.katalog.files.FilePath){}[0]
+    final fun resolve(kotlin/String): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.resolve|resolve(kotlin.String){}[0]
+    final fun resolveSibling(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.resolveSibling|resolveSibling(com.davils.katalog.files.FilePath){}[0]
+    final fun startsWith(com.davils.katalog.files/FilePath): kotlin/Boolean // com.davils.katalog.files/FilePath.startsWith|startsWith(com.davils.katalog.files.FilePath){}[0]
+    final fun startsWith(kotlin/String): kotlin/Boolean // com.davils.katalog.files/FilePath.startsWith|startsWith(kotlin.String){}[0]
+    final fun subpath(kotlin/Int, kotlin/Int): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.subpath|subpath(kotlin.Int;kotlin.Int){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FilePath.toString|toString(){}[0]
+    final fun toUri(): kotlin/String // com.davils.katalog.files/FilePath.toUri|toUri(){}[0]
+
+    final object Companion { // com.davils.katalog.files/FilePath.Companion|null[0]
+        final fun fromUri(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.Companion.fromUri|fromUri(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun fromUriOrNull(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilePath.Companion.fromUriOrNull|fromUriOrNull(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun of(kotlin/String, kotlin/Array<out kotlin/String>...): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.Companion.of|of(kotlin.String;kotlin.Array<out|kotlin.String>...){}[0]
+        final fun parse(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.files/FilePath // com.davils.katalog.files/FilePath.Companion.parse|parse(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun parseOrNull(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilePath.Companion.parseOrNull|parseOrNull(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun problemOf(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.files/FilePathProblem? // com.davils.katalog.files/FilePath.Companion.problemOf|problemOf(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+        final fun problemOfName(kotlin/String, com.davils.katalog.files/PathStyle = ...): com.davils.katalog.files/FilePathProblem? // com.davils.katalog.files/FilePath.Companion.problemOfName|problemOfName(kotlin.String;com.davils.katalog.files.PathStyle){}[0]
+    }
+}
+
 final object com.davils.katalog.files.unicode/UnicodeNormalization { // com.davils.katalog.files.unicode/UnicodeNormalization|null[0]
     final const val MAX_TEXT_LENGTH // com.davils.katalog.files.unicode/UnicodeNormalization.MAX_TEXT_LENGTH|{}MAX_TEXT_LENGTH[0]
         final fun <get-MAX_TEXT_LENGTH>(): kotlin/Int // com.davils.katalog.files.unicode/UnicodeNormalization.MAX_TEXT_LENGTH.<get-MAX_TEXT_LENGTH>|<get-MAX_TEXT_LENGTH>(){}[0]
@@ -13,4 +99,13 @@ final object com.davils.katalog.files.unicode/UnicodeNormalization { // com.davi
     final fun composed(kotlin/String): kotlin/String // com.davils.katalog.files.unicode/UnicodeNormalization.composed|composed(kotlin.String){}[0]
     final fun decomposed(kotlin/String): kotlin/String // com.davils.katalog.files.unicode/UnicodeNormalization.decomposed|decomposed(kotlin.String){}[0]
     final fun isComposed(kotlin/String): kotlin/Boolean // com.davils.katalog.files.unicode/UnicodeNormalization.isComposed|isComposed(kotlin.String){}[0]
+}
+
+final object com.davils.katalog.files/FileLimits { // com.davils.katalog.files/FileLimits|null[0]
+    final const val MAX_NAME_LENGTH // com.davils.katalog.files/FileLimits.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
+        final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.davils.katalog.files/FileLimits.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
+    final const val MAX_PATH_LENGTH // com.davils.katalog.files/FileLimits.MAX_PATH_LENGTH|{}MAX_PATH_LENGTH[0]
+        final fun <get-MAX_PATH_LENGTH>(): kotlin/Int // com.davils.katalog.files/FileLimits.MAX_PATH_LENGTH.<get-MAX_PATH_LENGTH>|<get-MAX_PATH_LENGTH>(){}[0]
+    final const val MAX_URI_LENGTH // com.davils.katalog.files/FileLimits.MAX_URI_LENGTH|{}MAX_URI_LENGTH[0]
+        final fun <get-MAX_URI_LENGTH>(): kotlin/Int // com.davils.katalog.files/FileLimits.MAX_URI_LENGTH.<get-MAX_URI_LENGTH>|<get-MAX_URI_LENGTH>(){}[0]
 }

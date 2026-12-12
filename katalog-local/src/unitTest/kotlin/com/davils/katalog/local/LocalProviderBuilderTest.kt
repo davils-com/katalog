@@ -16,7 +16,7 @@
 
 package com.davils.katalog.local
 
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.internal.host.fixture.posixRoot
 import com.davils.katalog.local.internal.host.fixture.windowsRoot
 import com.davils.kore.core.validation.report.ValidationException

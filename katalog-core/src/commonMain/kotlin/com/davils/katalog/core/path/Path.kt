@@ -26,7 +26,7 @@ import com.davils.katalog.core.internal.grammar.problemOrNull
 import com.davils.katalog.core.internal.grammar.valueOrNull
 import com.davils.katalog.core.limit.FileSystemLimits
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.text.SafeText

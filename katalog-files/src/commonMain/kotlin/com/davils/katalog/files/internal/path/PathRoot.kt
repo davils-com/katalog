@@ -14,20 +14,40 @@
  * limitations under the License.
  */
 
-package com.davils.katalog.directories
+package com.davils.katalog.files.internal.path
 
-internal sealed interface HostRoot {
+internal sealed interface PathRoot {
     val text: String
 
-    data object Slash : HostRoot {
+    val isAbsolute: Boolean
+
+    data object Slash : PathRoot {
         override val text: String = "/"
+
+        override val isAbsolute: Boolean = true
     }
 
-    data class Drive(val letter: Char) : HostRoot {
+    data object Backslash : PathRoot {
+        override val text: String = "\\"
+
+        override val isAbsolute: Boolean = false
+    }
+
+    data class Drive(val letter: Char) : PathRoot {
         override val text: String = "$letter:\\"
+
+        override val isAbsolute: Boolean = true
     }
 
-    data class Share(val server: String, val share: String) : HostRoot {
+    data class DriveRelative(val letter: Char) : PathRoot {
+        override val text: String = "$letter:"
+
+        override val isAbsolute: Boolean = false
+    }
+
+    data class Share(val server: String, val share: String) : PathRoot {
         override val text: String = """\\$server\$share\"""
+
+        override val isAbsolute: Boolean = true
     }
 }

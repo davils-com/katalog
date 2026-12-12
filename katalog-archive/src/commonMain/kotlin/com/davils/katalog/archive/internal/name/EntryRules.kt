@@ -21,7 +21,7 @@ import com.davils.katalog.archive.internal.ReadLimits
 import com.davils.katalog.core.provider.ReservedNames
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.directories.HostPathProblem
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 
 internal class EntryRules(private val limits: ReadLimits) {
     fun reasonFor(name: String): UnsafeEntryReason? {

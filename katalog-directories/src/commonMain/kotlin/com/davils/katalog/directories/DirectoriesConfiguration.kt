@@ -18,6 +18,7 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle
 import com.davils.knot.environment.Environment
 import com.davils.knot.platform.Host
 import com.davils.kore.core.annotation.DavilsInternal

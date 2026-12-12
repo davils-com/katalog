@@ -19,6 +19,7 @@ package com.davils.katalog.directories
 import com.davils.katalog.directories.fixture.Hosts
 import com.davils.katalog.directories.fixture.environmentOf
 import com.davils.katalog.directories.fixture.resolved
+import com.davils.katalog.files.PathStyle
 import com.davils.knot.environment.Environment
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow

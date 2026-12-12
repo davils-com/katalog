@@ -22,9 +22,9 @@ import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.writeText
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
 import com.davils.katalog.directories.StorageArea
 import com.davils.katalog.directories.directories
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.fixture.Platforms
 import com.davils.katalog.local.internal.host.HostPermission
 import com.davils.katalog.local.internal.host.fixture.MemoryDisk

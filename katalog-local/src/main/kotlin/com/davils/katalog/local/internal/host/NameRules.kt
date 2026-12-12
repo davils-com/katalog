@@ -17,7 +17,7 @@
 package com.davils.katalog.local.internal.host
 
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.LocalLimits
 
 internal object NameRules {

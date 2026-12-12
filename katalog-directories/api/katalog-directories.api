@@ -26,7 +26,7 @@ public final class com/davils/katalog/directories/DirectoriesConfiguration : com
 	public final fun getOverrides ()Ljava/util/Map;
 	public final fun getPortableRoot ()Lcom/davils/katalog/directories/HostPath;
 	public final fun getQualifier ()Ljava/lang/String;
-	public final fun getStyle ()Lcom/davils/katalog/directories/PathStyle;
+	public final fun getStyle ()Lcom/davils/katalog/files/PathStyle;
 	public final fun getTemporaryDirectory ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -62,24 +62,25 @@ public final class com/davils/katalog/directories/HostPath : java/lang/Comparabl
 	public final fun getNames ()Ljava/util/List;
 	public final fun getParent ()Lcom/davils/katalog/directories/HostPath;
 	public final fun getRootText ()Ljava/lang/String;
-	public final fun getStyle ()Lcom/davils/katalog/directories/PathStyle;
+	public final fun getStyle ()Lcom/davils/katalog/files/PathStyle;
 	public fun hashCode ()I
 	public final fun relativeTo (Lcom/davils/katalog/directories/HostPath;)Ljava/util/List;
 	public final fun resolve ([Ljava/lang/String;)Lcom/davils/katalog/directories/HostPath;
 	public final fun startsWith (Lcom/davils/katalog/directories/HostPath;)Z
 	public final fun toExtendedText ()Ljava/lang/String;
+	public final fun toFilePath ()Lcom/davils/katalog/files/FilePath;
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/katalog/directories/HostPath$Companion {
-	public final fun parse (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPath;
-	public static synthetic fun parse$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPath;
-	public final fun parseOrNull (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPath;
-	public static synthetic fun parseOrNull$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPath;
-	public final fun problemOf (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPathProblem;
-	public static synthetic fun problemOf$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPathProblem;
-	public final fun problemOfName (Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;)Lcom/davils/katalog/directories/HostPathProblem;
-	public static synthetic fun problemOfName$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/directories/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPathProblem;
+	public final fun parse (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/directories/HostPath;
+	public static synthetic fun parse$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPath;
+	public final fun parseOrNull (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/directories/HostPath;
+	public static synthetic fun parseOrNull$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPath;
+	public final fun problemOf (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/directories/HostPathProblem;
+	public static synthetic fun problemOf$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPathProblem;
+	public final fun problemOfName (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/directories/HostPathProblem;
+	public static synthetic fun problemOfName$default (Lcom/davils/katalog/directories/HostPath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/directories/HostPathProblem;
 }
 
 public final class com/davils/katalog/directories/HostPathProblem : java/lang/Enum {
@@ -100,21 +101,6 @@ public final class com/davils/katalog/directories/HostPathProblem : java/lang/En
 public final class com/davils/katalog/directories/NioPathsKt {
 	public static final fun toHostPath (Ljava/nio/file/Path;)Lcom/davils/katalog/directories/HostPath;
 	public static final fun toNioPath (Lcom/davils/katalog/directories/HostPath;)Ljava/nio/file/Path;
-}
-
-public final class com/davils/katalog/directories/PathStyle : java/lang/Enum {
-	public static final field Companion Lcom/davils/katalog/directories/PathStyle$Companion;
-	public static final field Posix Lcom/davils/katalog/directories/PathStyle;
-	public static final field Windows Lcom/davils/katalog/directories/PathStyle;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getSeparator ()C
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/directories/PathStyle;
-	public static fun values ()[Lcom/davils/katalog/directories/PathStyle;
-}
-
-public final class com/davils/katalog/directories/PathStyle$Companion {
-	public final fun getCurrent ()Lcom/davils/katalog/directories/PathStyle;
-	public final fun of (Lcom/davils/knot/platform/HostSystem;)Lcom/davils/katalog/directories/PathStyle;
 }
 
 public final class com/davils/katalog/directories/StorageArea : java/lang/Enum {
@@ -138,7 +124,7 @@ public final class com/davils/katalog/directories/StorageDirectories {
 	public final fun getLeaf ()Ljava/lang/String;
 	public final fun getQualifier ()Ljava/lang/String;
 	public final fun getRefusedVariables ()Ljava/util/List;
-	public final fun getStyle ()Lcom/davils/katalog/directories/PathStyle;
+	public final fun getStyle ()Lcom/davils/katalog/files/PathStyle;
 	public fun hashCode ()I
 	public final fun location (Lcom/davils/katalog/directories/StorageArea;)Lcom/davils/katalog/directories/StorageLocation;
 	public final fun path (Lcom/davils/katalog/directories/StorageArea;)Lcom/davils/katalog/directories/HostPath;

@@ -18,6 +18,8 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.text.SafeText
@@ -40,53 +42,47 @@ private const val SHARE_PREFIX: String = """\\"""
  * only in case are different values, so a check such as [startsWith] never accepts more than it should.
  *
  * A host path only names a location; creating one never reads or writes the disk. It is immutable and safe to share
- * between threads, and exists on the JVM and on Wasm.
+ * between threads, and exists on every target. [toFilePath] turns it into a [FilePath] of `katalog-files`.
  *
  * @since 1.0.0
  */
-public class HostPath internal constructor(
+public class HostPath internal constructor(internal val path: FilePath) : Comparable<HostPath> {
     /**
      * The style of the operating system the path belongs to.
      *
      * @since 1.0.0
      */
-    public val style: PathStyle,
-    internal val root: HostRoot,
-    names: List<String>,
-) : Comparable<HostPath> {
+    public val style: PathStyle get() = path.style
+
     /**
      * The names below the root, outermost first; empty for the root itself.
      *
      * @since 1.0.0
      */
-    public val names: List<String> = names.immutableList()
+    public val names: List<String> get() = path.names
 
-    private val text: String = root.text + names.joinToString(separator = style.separator.toString())
+    private val text: String = path.toString()
 
     /**
      * The last name of the path, or `null` for a root.
      *
      * @since 1.0.0
      */
-    public val name: String? get() = names.lastOrNull()
+    public val name: String? get() = path.name
 
     /**
      * The path one level up, or `null` for a root.
      *
      * @since 1.0.0
      */
-    public val parent: HostPath?
-        get() {
-            if (names.isEmpty()) return null
-            return HostPath(style = style, root = root, names = names.dropLast(1))
-        }
+    public val parent: HostPath? get() = path.parent?.let(::HostPath)
 
     /**
      * The root of the path as the operating system writes it, such as `/`, `C:\` or `\\server\share\`.
      *
      * @since 1.0.0
      */
-    public val rootText: String get() = root.text
+    public val rootText: String get() = text.removeSuffix(names.joinToString(separator = style.separator.toString()))
 
     /**
      * Returns the path of [children] below this path, each a single name.
@@ -99,17 +95,19 @@ public class HostPath internal constructor(
      */
     public fun resolve(vararg children: String): HostPath {
         children.forEach { child -> requireName(child) }
-        val resolved = HostPath(style = style, root = root, names = names + children)
-        require(resolved.text.length <= DirectoriesLimits.MAX_PATH_LENGTH) {
+        return requireNotNull(resolveOrNull(children.asList())) {
             "The resolved path would be longer than ${DirectoriesLimits.MAX_PATH_LENGTH} characters"
         }
-        return resolved
     }
 
     internal fun resolveOrNull(children: List<String>): HostPath? {
         val isValid = children.all { child -> HostPathGrammar.problemOfName(child, style) == null }
-        val resolved = HostPath(style = style, root = root, names = names + children).takeIf { isValid }
-        return resolved?.takeIf { path -> path.text.length <= DirectoriesLimits.MAX_PATH_LENGTH }
+        val joined = children.joinToString(separator = style.separator.toString())
+        val gap = minOf(a = names.size, b = children.size, c = 1)
+        val isShort = text.length + gap + joined.length <= DirectoriesLimits.MAX_PATH_LENGTH
+        val isAcceptable = isValid && isShort
+        if (!isAcceptable) return null
+        return HostPath(path.resolve(FilePath.parse(joined, style)))
     }
 
     /**
@@ -119,11 +117,7 @@ public class HostPath internal constructor(
      * @return `true` if this path equals [other] or lies below it.
      * @since 1.0.0
      */
-    public fun startsWith(other: HostPath): Boolean {
-        val isSameRoot = style == other.style && root == other.root
-        val isLonger = names.size >= other.names.size
-        return isSameRoot && isLonger && names.subList(fromIndex = 0, toIndex = other.names.size) == other.names
-    }
+    public fun startsWith(other: HostPath): Boolean = path.startsWith(other.path)
 
     /**
      * Returns the names that lead from [base] to this path, or `null` if this path does not lie below [base].
@@ -144,11 +138,21 @@ public class HostPath internal constructor(
      * @return the extended text of the path.
      * @since 1.0.0
      */
-    public fun toExtendedText(): String = when (root) {
-        is HostRoot.Drive -> EXTENDED_PREFIX + text
-        is HostRoot.Share -> EXTENDED_SHARE_PREFIX + text.removePrefix(SHARE_PREFIX)
-        HostRoot.Slash -> text
+    public fun toExtendedText(): String {
+        val isShare = text.startsWith(SHARE_PREFIX)
+        return when (style) {
+            PathStyle.Posix -> text
+            PathStyle.Windows -> extendedWindowsText(isShare)
+        }
     }
+
+    /**
+     * Returns this host path as a [FilePath], to be used with the files of `katalog-files`.
+     *
+     * @return the same location as a file path.
+     * @since 2.0.0
+     */
+    public fun toFilePath(): FilePath = path
 
     override fun compareTo(other: HostPath): Int = text.compareTo(other.text)
 
@@ -163,6 +167,11 @@ public class HostPath internal constructor(
      * @since 1.0.0
      */
     override fun toString(): String = text
+
+    private fun extendedWindowsText(isShare: Boolean): String = when (isShare) {
+        true -> EXTENDED_SHARE_PREFIX + text.removePrefix(SHARE_PREFIX)
+        false -> EXTENDED_PREFIX + text
+    }
 
     private fun requireName(child: String) {
         val problem = HostPathGrammar.problemOfName(child, style)

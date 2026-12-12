@@ -17,7 +17,7 @@
 package com.davils.katalog.local.internal.watch
 
 import com.davils.katalog.core.provider.ReservedNames
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.internal.host.HostFailure
 import com.davils.katalog.local.internal.host.HostResult
 import com.davils.katalog.local.internal.host.failed

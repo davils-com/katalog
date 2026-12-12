@@ -16,7 +16,7 @@
 
 package com.davils.katalog.local.internal
 
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.WatcherPreference
 import com.davils.katalog.local.internal.host.HostFailure
 import com.davils.katalog.local.internal.host.HostResult

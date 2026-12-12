@@ -16,7 +16,7 @@
 
 package com.davils.katalog.local.internal
 
-import com.davils.katalog.directories.PathStyle
+import com.davils.katalog.files.PathStyle
 import com.davils.katalog.local.internal.host.DiskApi
 
 internal class DiskSelection(

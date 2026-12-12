@@ -1,3 +1,91 @@
+public final class com/davils/katalog/files/FileLimits {
+	public static final field INSTANCE Lcom/davils/katalog/files/FileLimits;
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_PATH_LENGTH I
+	public static final field MAX_URI_LENGTH I
+}
+
+public final class com/davils/katalog/files/FilePath : java/lang/Comparable {
+	public static final field Companion Lcom/davils/katalog/files/FilePath$Companion;
+	public fun compareTo (Lcom/davils/katalog/files/FilePath;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public final fun endsWith (Lcom/davils/katalog/files/FilePath;)Z
+	public final fun endsWith (Ljava/lang/String;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFileName ()Lcom/davils/katalog/files/FilePath;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNameCount ()I
+	public final fun getNames ()Ljava/util/List;
+	public final fun getParent ()Lcom/davils/katalog/files/FilePath;
+	public final fun getRootPath ()Lcom/davils/katalog/files/FilePath;
+	public final fun getStyle ()Lcom/davils/katalog/files/PathStyle;
+	public fun hashCode ()I
+	public final fun isAbsolute ()Z
+	public final fun isEmpty ()Z
+	public final fun name (I)Lcom/davils/katalog/files/FilePath;
+	public final fun normalize ()Lcom/davils/katalog/files/FilePath;
+	public final fun relativize (Lcom/davils/katalog/files/FilePath;)Lcom/davils/katalog/files/FilePath;
+	public final fun resolve (Lcom/davils/katalog/files/FilePath;)Lcom/davils/katalog/files/FilePath;
+	public final fun resolve (Ljava/lang/String;)Lcom/davils/katalog/files/FilePath;
+	public final fun resolveSibling (Lcom/davils/katalog/files/FilePath;)Lcom/davils/katalog/files/FilePath;
+	public final fun startsWith (Lcom/davils/katalog/files/FilePath;)Z
+	public final fun startsWith (Ljava/lang/String;)Z
+	public final fun subpath (II)Lcom/davils/katalog/files/FilePath;
+	public fun toString ()Ljava/lang/String;
+	public final fun toUri ()Ljava/lang/String;
+}
+
+public final class com/davils/katalog/files/FilePath$Companion {
+	public final fun fromUri (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/files/FilePath;
+	public static synthetic fun fromUri$default (Lcom/davils/katalog/files/FilePath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/files/FilePath;
+	public final fun fromUriOrNull (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/files/FilePath;
+	public static synthetic fun fromUriOrNull$default (Lcom/davils/katalog/files/FilePath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/files/FilePath;
+	public final fun of (Ljava/lang/String;[Ljava/lang/String;)Lcom/davils/katalog/files/FilePath;
+	public final fun parse (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/files/FilePath;
+	public static synthetic fun parse$default (Lcom/davils/katalog/files/FilePath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/files/FilePath;
+	public final fun parseOrNull (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/files/FilePath;
+	public static synthetic fun parseOrNull$default (Lcom/davils/katalog/files/FilePath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/files/FilePath;
+	public final fun problemOf (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/files/FilePathProblem;
+	public static synthetic fun problemOf$default (Lcom/davils/katalog/files/FilePath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/files/FilePathProblem;
+	public final fun problemOfName (Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;)Lcom/davils/katalog/files/FilePathProblem;
+	public static synthetic fun problemOfName$default (Lcom/davils/katalog/files/FilePath$Companion;Ljava/lang/String;Lcom/davils/katalog/files/PathStyle;ILjava/lang/Object;)Lcom/davils/katalog/files/FilePathProblem;
+}
+
+public final class com/davils/katalog/files/FilePathProblem : java/lang/Enum {
+	public static final field DeviceNamespace Lcom/davils/katalog/files/FilePathProblem;
+	public static final field EmptyName Lcom/davils/katalog/files/FilePathProblem;
+	public static final field InvalidCharacter Lcom/davils/katalog/files/FilePathProblem;
+	public static final field InvalidRoot Lcom/davils/katalog/files/FilePathProblem;
+	public static final field InvalidUri Lcom/davils/katalog/files/FilePathProblem;
+	public static final field NameTooLong Lcom/davils/katalog/files/FilePathProblem;
+	public static final field ReservedName Lcom/davils/katalog/files/FilePathProblem;
+	public static final field TooLong Lcom/davils/katalog/files/FilePathProblem;
+	public static final field TrailingDotOrSpace Lcom/davils/katalog/files/FilePathProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/files/FilePathProblem;
+	public static fun values ()[Lcom/davils/katalog/files/FilePathProblem;
+}
+
+public final class com/davils/katalog/files/NioPathsKt {
+	public static final fun toFilePath (Ljava/nio/file/Path;)Lcom/davils/katalog/files/FilePath;
+	public static final fun toNioPath (Lcom/davils/katalog/files/FilePath;)Ljava/nio/file/Path;
+}
+
+public final class com/davils/katalog/files/PathStyle : java/lang/Enum {
+	public static final field Companion Lcom/davils/katalog/files/PathStyle$Companion;
+	public static final field Posix Lcom/davils/katalog/files/PathStyle;
+	public static final field Windows Lcom/davils/katalog/files/PathStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSeparator ()C
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/katalog/files/PathStyle;
+	public static fun values ()[Lcom/davils/katalog/files/PathStyle;
+}
+
+public final class com/davils/katalog/files/PathStyle$Companion {
+	public final fun getCurrent ()Lcom/davils/katalog/files/PathStyle;
+	public final fun of (Lcom/davils/knot/platform/HostSystem;)Lcom/davils/katalog/files/PathStyle;
+}
+
 public final class com/davils/katalog/files/unicode/UnicodeNormalization {
 	public static final field INSTANCE Lcom/davils/katalog/files/unicode/UnicodeNormalization;
 	public static final field MAX_TEXT_LENGTH I
