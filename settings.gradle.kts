@@ -58,7 +58,7 @@ pluginManagement {
 }
 
 plugins {
-    id("com.davils.kreate.settings") version "5.7.2"
+    id("com.davils.kreate.settings") version "5.10.0"
 }
 
 pluginManagement.repositories {
@@ -128,6 +128,8 @@ dependencyResolutionManagement {
                 includeModule("com.yarnpkg", "yarn")
             }
         }
+
+        kreateSettings.nativeToolchainRepository(this)
 
         mavenCentral()
     }
