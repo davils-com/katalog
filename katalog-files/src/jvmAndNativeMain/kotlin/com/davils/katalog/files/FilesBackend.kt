@@ -23,7 +23,7 @@ package com.davils.katalog.files
  */
 public enum class FilesBackend {
     /**
-     * `java.nio` of the JDK, on the JVM without `katalog-files-native`.
+     * `java.nio` of the JDK, on the JVM where the native library of Katalog is not available.
      *
      * The JDK reports some errors of the operating system only as the text of `strerror`, which follows the locale
      * of the process; such an error is classified when the text is English and is [FileError.Failed] otherwise.
@@ -35,7 +35,7 @@ public enum class FilesBackend {
     Jdk,
 
     /**
-     * `java.nio` of the JDK together with the native library of `katalog-files-native` for what the JDK cannot do.
+     * `java.nio` of the JDK together with the native library of Katalog for what the JDK cannot do.
      *
      * @since 2.0.0
      */
@@ -49,7 +49,8 @@ public enum class FilesBackend {
     Posix,
 
     /**
-     * The system calls of Windows, under Kotlin/Native.
+     * The system calls of Windows under Kotlin/Native, every entry opened relative to an open directory handle
+     * through the native API of Windows.
      *
      * @since 2.0.0
      */

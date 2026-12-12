@@ -22,8 +22,8 @@ import kotlin.coroutines.CoroutineContext
 /**
  * Creates the files of the local disk, every call of the operating system running in [context].
  *
- * Creating them reads nothing from the disk and starts nothing; on the JVM the native library of
- * `katalog-files-native` is loaded once, when it is on the class path.
+ * Creating them reads nothing from the disk and starts nothing; on the JVM the native library of Katalog is
+ * loaded once, when one exists for the platform.
  *
  * @param context the context every blocking call runs in, such as `Dispatchers.IO`.
  * @param block declares the limits.

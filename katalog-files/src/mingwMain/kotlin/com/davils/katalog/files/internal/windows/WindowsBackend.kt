@@ -18,7 +18,6 @@
 
 package com.davils.katalog.files.internal.windows
 
-import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FileLimits
 import com.davils.katalog.files.FilePath
 import com.davils.katalog.files.FileStore
@@ -31,7 +30,6 @@ import com.davils.katalog.files.internal.disk.PolledWatch
 import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.WatchHandle
 import com.davils.katalog.files.internal.disk.WatchLimits
-import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
 import com.davils.katalog.files.internal.disk.then
 import com.davils.kore.core.annotation.DavilsInternal
@@ -45,19 +43,14 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKStringFromUtf16
 import kotlinx.cinterop.value
-import platform.windows.CloseHandle
-import platform.windows.FILE_NAME_NORMALIZED
-import platform.windows.FILE_READ_ATTRIBUTES
 import platform.windows.FILE_READ_ONLY_VOLUME
 import platform.windows.GetCurrentDirectoryW
 import platform.windows.GetDiskFreeSpaceExW
-import platform.windows.GetFinalPathNameByHandleW
 import platform.windows.GetLogicalDrives
 import platform.windows.GetTempPathW
 import platform.windows.GetVolumeInformationW
 import platform.windows.GetVolumePathNameW
 import platform.windows.Sleep
-import platform.windows.VOLUME_NAME_DOS
 import platform.windows._ULARGE_INTEGER
 
 private const val DRIVE_COUNT: Int = 26
@@ -71,40 +64,21 @@ internal object WindowsBackend : FileBackend {
 
     override val capabilities: FilesCapabilities = FilesCapabilities(
         backend = FilesBackend.Windows,
-        isConfined = false,
+        isConfined = true,
         hasPosixAttributes = false,
         hasDosAttributes = true,
         isNativeWatch = false,
     )
 
+    private val disk: NtDisk = NtDisk(Win32NtApi)
+
     private val pathUnits: Int = FileLimits.MAX_PATH_LENGTH * UTF16_UNITS
 
-    override fun openDirectory(path: FilePath): Raw<DirectoryHandle> {
-        val text = path.toString()
-        return WindowsInfo.attributes(text, isFollowingLinks = true).then { found ->
-            FileError.NotDirectory.failed().takeUnless { found.isDirectory } ?: Raw.Ok(WindowsDirectory(text))
-        }
-    }
+    override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = absolute(path).then(disk::openDirectory)
 
     override fun absolute(path: FilePath): Raw<FilePath> = currentDirectory().map { current -> current.resolve(path) }
 
-    override fun realPath(path: FilePath): Raw<FilePath> =
-        WindowsInfo.opened(path.toString(), FILE_READ_ATTRIBUTES.toUInt(), isFollowingLinks = true).then { handle ->
-            try {
-                memScoped {
-                    val buffer = allocArray<UShortVar>(pathUnits)
-                    val flags = (FILE_NAME_NORMALIZED or VOLUME_NAME_DOS).toUInt()
-                    val length = GetFinalPathNameByHandleW(handle, buffer, pathUnits.toUInt(), flags).toInt()
-                    WindowsErrors
-                        .checked(
-                            length in 1 until pathUnits,
-                        ) { buffer.toKStringFromUtf16() }
-                        .then(WindowsPaths::parsed)
-                }
-            } finally {
-                CloseHandle(handle)
-            }
-        }
+    override fun realPath(path: FilePath): Raw<FilePath> = absolute(path).then(disk::realPath)
 
     override fun temporaryDirectory(): Raw<FilePath> = memScoped {
         val buffer = allocArray<UShortVar>(pathUnits)

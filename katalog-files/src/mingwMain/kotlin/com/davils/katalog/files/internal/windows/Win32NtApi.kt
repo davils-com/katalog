@@ -14,12 +14,17 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalForeignApi::class)
+@file:OptIn(ExperimentalForeignApi::class, DavilsInternal::class)
 
 package com.davils.katalog.files.internal.windows
 
-import kotlinx.cinterop.CPointed
-import kotlinx.cinterop.CPointer
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.annotation.DavilsPlatformBinding
 import kotlinx.cinterop.ExperimentalForeignApi
 
-internal typealias Handle = CPointer<out CPointed>
+@DavilsPlatformBinding
+internal object Win32NtApi :
+    NtApi,
+    NtHandleApi by Win32Handles,
+    NtIoApi by Win32Io,
+    NtInformationApi by Win32Information
