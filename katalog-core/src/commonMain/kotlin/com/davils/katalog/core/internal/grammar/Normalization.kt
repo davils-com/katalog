@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.katalog.core.internal.grammar
 
-internal expect fun composed(text: String): String
+import com.davils.katalog.files.unicode.UnicodeNormalization
+import com.davils.kore.core.annotation.DavilsInternal
+
+internal fun composed(text: String): String = UnicodeNormalization.composed(text)

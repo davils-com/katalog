@@ -13,15 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import com.davils.kreate.platform.WebEnvironment
 
-@file:OptIn(ExperimentalWasmJsInterop::class)
+plugins {
+    id("katalog.base")
+}
 
-package com.davils.katalog.archive.internal.name
-
-internal actual fun normalized(text: String): String = composed(text)
-
-@JsFun(
-    """(text) => { try { return (typeof text.normalize === "function") ? text.normalize("NFC") : text; }
-        catch (e) { return text; } }""",
-)
-private external fun composed(text: String): String
+pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+    kreate {
+        platform {
+            multiplatform {
+                targets {
+                    wasmJs = setOf(WebEnvironment.NODE)
+                }
+            }
+        }
+    }
+}

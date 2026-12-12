@@ -25,6 +25,7 @@ module com.davils.katalog.core {
     requires transitive kotlinx.io.bytestring;
     requires transitive com.davils.knot.shutdown;
     requires transitive com.davils.katalog.directories;
+    requires com.davils.katalog.files;
     requires com.davils.kontinuity.bulkhead;
     requires com.davils.kontinuity.timelimiter;
 

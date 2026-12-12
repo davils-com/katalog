@@ -18,6 +18,7 @@ module com.davils.katalog.archive {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
     requires transitive com.davils.katalog.core;
+    requires com.davils.katalog.files;
 
     exports com.davils.katalog.archive;
 }

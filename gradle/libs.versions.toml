@@ -19,6 +19,8 @@ kotlinx-io = "0.9.3"
 tooling-jackson = "2.23.0"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.67.0"
 
 [libraries]
 # kore: the foundation and the logging API; kore-testing is added to every test suite by katalog.testing through findLibrary

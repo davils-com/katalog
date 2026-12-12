@@ -14,8 +14,19 @@
  * limitations under the License.
  */
 
-package com.davils.katalog.core.internal.grammar
+package com.davils.katalog.core.internal.log
 
-import java.text.Normalizer
+import kotlin.native.concurrent.ThreadLocal
 
-internal actual fun composed(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+@ThreadLocal
+private val inside: BooleanArray = BooleanArray(1)
+
+internal actual fun enterLogging(): Boolean {
+    val isFree = !inside[0]
+    inside[0] = true
+    return isFree
+}
+
+internal actual fun leaveLogging() {
+    inside[0] = false
+}

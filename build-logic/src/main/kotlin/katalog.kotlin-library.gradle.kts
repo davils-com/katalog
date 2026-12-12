@@ -22,6 +22,7 @@ plugins {
     id("katalog.trivy")
     id("katalog.assurance")
     id("katalog.platform")
+    id("katalog.web-platform")
     id("katalog.web-tools")
     id("katalog.testing")
     id("katalog.detekt")
@@ -45,6 +46,12 @@ kreate {
                 "wasmJsRuntimeClasspath",
                 "wasmJsTestCompileClasspath",
                 "wasmJsTestRuntimeClasspath",
+                "linuxX64CompileKlibraries",
+                "linuxX64TestCompileKlibraries",
+                "macosArm64CompileKlibraries",
+                "macosArm64TestCompileKlibraries",
+                "mingwX64CompileKlibraries",
+                "mingwX64TestCompileKlibraries",
             )
         }
     }

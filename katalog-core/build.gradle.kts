@@ -34,11 +34,12 @@ dependencies {
     commonMainApi(libs.kotlinx.io.bytestring)
     commonMainApi(libs.knot.shutdown)
     commonMainApi(project(":katalog-directories"))
+    commonMainImplementation(project(":katalog-files"))
     commonMainImplementation(libs.kontinuity.bulkhead)
     commonMainImplementation(libs.kontinuity.time.limiter)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation", "nativeTestImplementation")
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.project(":katalog-testing"))

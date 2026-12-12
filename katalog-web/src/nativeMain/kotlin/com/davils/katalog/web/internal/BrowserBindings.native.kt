@@ -14,8 +14,18 @@
  * limitations under the License.
  */
 
-package com.davils.katalog.archive.internal.name
+package com.davils.katalog.web.internal
 
-import java.text.Normalizer
+import com.davils.katalog.web.WebStorageArea
 
-internal actual fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+internal actual fun storageBackendOf(area: WebStorageArea): StorageBackend = UnavailableBrowser
+
+internal actual fun opfsBackend(): OpfsBackend = UnavailableBrowser
+
+internal actual fun lockBackend(): LockBackend = UnavailableBrowser
+
+internal actual fun broadcastBackend(): BroadcastBackend = UnavailableBrowser
+
+internal actual fun observerBackend(): ObserverBackend = UnavailableBrowser
+
+internal actual fun browserFeatures(): BrowserFeatures = BrowserFeatures.NONE
