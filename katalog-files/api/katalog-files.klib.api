@@ -1,5 +1,6 @@
 // Klib ABI Dump
 // Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Alias: native => [linuxX64, macosArm64, mingwX64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -109,3 +110,697 @@ final object com.davils.katalog.files/FileLimits { // com.davils.katalog.files/F
     final const val MAX_URI_LENGTH // com.davils.katalog.files/FileLimits.MAX_URI_LENGTH|{}MAX_URI_LENGTH[0]
         final fun <get-MAX_URI_LENGTH>(): kotlin/Int // com.davils.katalog.files/FileLimits.MAX_URI_LENGTH.<get-MAX_URI_LENGTH>|<get-MAX_URI_LENGTH>(){}[0]
 }
+
+// Targets: [native]
+final enum class com.davils.katalog.files/CopyOption : kotlin/Enum<com.davils.katalog.files/CopyOption> { // com.davils.katalog.files/CopyOption|null[0]
+    enum entry CopyAttributes // com.davils.katalog.files/CopyOption.CopyAttributes|null[0]
+    enum entry NoFollowLinks // com.davils.katalog.files/CopyOption.NoFollowLinks|null[0]
+    enum entry ReplaceExisting // com.davils.katalog.files/CopyOption.ReplaceExisting|null[0]
+
+    final val entries // com.davils.katalog.files/CopyOption.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/CopyOption> // com.davils.katalog.files/CopyOption.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/CopyOption // com.davils.katalog.files/CopyOption.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/CopyOption> // com.davils.katalog.files/CopyOption.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/DosAttribute : kotlin/Enum<com.davils.katalog.files/DosAttribute> { // com.davils.katalog.files/DosAttribute|null[0]
+    enum entry Archive // com.davils.katalog.files/DosAttribute.Archive|null[0]
+    enum entry Hidden // com.davils.katalog.files/DosAttribute.Hidden|null[0]
+    enum entry ReadOnly // com.davils.katalog.files/DosAttribute.ReadOnly|null[0]
+    enum entry System // com.davils.katalog.files/DosAttribute.System|null[0]
+
+    final val entries // com.davils.katalog.files/DosAttribute.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/DosAttribute> // com.davils.katalog.files/DosAttribute.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/DosAttribute // com.davils.katalog.files/DosAttribute.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/DosAttribute> // com.davils.katalog.files/DosAttribute.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/FileError : kotlin/Enum<com.davils.katalog.files/FileError> { // com.davils.katalog.files/FileError|null[0]
+    enum entry AccessDenied // com.davils.katalog.files/FileError.AccessDenied|null[0]
+    enum entry AlreadyExists // com.davils.katalog.files/FileError.AlreadyExists|null[0]
+    enum entry Busy // com.davils.katalog.files/FileError.Busy|null[0]
+    enum entry Closed // com.davils.katalog.files/FileError.Closed|null[0]
+    enum entry ConfinementBreach // com.davils.katalog.files/FileError.ConfinementBreach|null[0]
+    enum entry CrossDevice // com.davils.katalog.files/FileError.CrossDevice|null[0]
+    enum entry Failed // com.davils.katalog.files/FileError.Failed|null[0]
+    enum entry InvalidPath // com.davils.katalog.files/FileError.InvalidPath|null[0]
+    enum entry IsDirectory // com.davils.katalog.files/FileError.IsDirectory|null[0]
+    enum entry LimitExceeded // com.davils.katalog.files/FileError.LimitExceeded|null[0]
+    enum entry LinkLoop // com.davils.katalog.files/FileError.LinkLoop|null[0]
+    enum entry Locked // com.davils.katalog.files/FileError.Locked|null[0]
+    enum entry MalformedText // com.davils.katalog.files/FileError.MalformedText|null[0]
+    enum entry NameTooLong // com.davils.katalog.files/FileError.NameTooLong|null[0]
+    enum entry NoSpace // com.davils.katalog.files/FileError.NoSpace|null[0]
+    enum entry NotDirectory // com.davils.katalog.files/FileError.NotDirectory|null[0]
+    enum entry NotEmpty // com.davils.katalog.files/FileError.NotEmpty|null[0]
+    enum entry NotFound // com.davils.katalog.files/FileError.NotFound|null[0]
+    enum entry NotLink // com.davils.katalog.files/FileError.NotLink|null[0]
+    enum entry ReadOnlyStore // com.davils.katalog.files/FileError.ReadOnlyStore|null[0]
+    enum entry Timeout // com.davils.katalog.files/FileError.Timeout|null[0]
+    enum entry Unsupported // com.davils.katalog.files/FileError.Unsupported|null[0]
+
+    final val entries // com.davils.katalog.files/FileError.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/FileError> // com.davils.katalog.files/FileError.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/FileError // com.davils.katalog.files/FileError.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/FileError> // com.davils.katalog.files/FileError.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/FileType : kotlin/Enum<com.davils.katalog.files/FileType> { // com.davils.katalog.files/FileType|null[0]
+    enum entry Directory // com.davils.katalog.files/FileType.Directory|null[0]
+    enum entry Other // com.davils.katalog.files/FileType.Other|null[0]
+    enum entry RegularFile // com.davils.katalog.files/FileType.RegularFile|null[0]
+    enum entry SymbolicLink // com.davils.katalog.files/FileType.SymbolicLink|null[0]
+
+    final val entries // com.davils.katalog.files/FileType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/FileType> // com.davils.katalog.files/FileType.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/FileType // com.davils.katalog.files/FileType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/FileType> // com.davils.katalog.files/FileType.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/FilesBackend : kotlin/Enum<com.davils.katalog.files/FilesBackend> { // com.davils.katalog.files/FilesBackend|null[0]
+    enum entry Jdk // com.davils.katalog.files/FilesBackend.Jdk|null[0]
+    enum entry JdkWithNative // com.davils.katalog.files/FilesBackend.JdkWithNative|null[0]
+    enum entry Posix // com.davils.katalog.files/FilesBackend.Posix|null[0]
+    enum entry Windows // com.davils.katalog.files/FilesBackend.Windows|null[0]
+
+    final val entries // com.davils.katalog.files/FilesBackend.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/FilesBackend> // com.davils.katalog.files/FilesBackend.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/FilesBackend // com.davils.katalog.files/FilesBackend.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/FilesBackend> // com.davils.katalog.files/FilesBackend.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/MoveOption : kotlin/Enum<com.davils.katalog.files/MoveOption> { // com.davils.katalog.files/MoveOption|null[0]
+    enum entry AtomicMove // com.davils.katalog.files/MoveOption.AtomicMove|null[0]
+    enum entry ReplaceExisting // com.davils.katalog.files/MoveOption.ReplaceExisting|null[0]
+
+    final val entries // com.davils.katalog.files/MoveOption.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/MoveOption> // com.davils.katalog.files/MoveOption.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/MoveOption // com.davils.katalog.files/MoveOption.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/MoveOption> // com.davils.katalog.files/MoveOption.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/OpenOption : kotlin/Enum<com.davils.katalog.files/OpenOption> { // com.davils.katalog.files/OpenOption|null[0]
+    enum entry Append // com.davils.katalog.files/OpenOption.Append|null[0]
+    enum entry Create // com.davils.katalog.files/OpenOption.Create|null[0]
+    enum entry CreateNew // com.davils.katalog.files/OpenOption.CreateNew|null[0]
+    enum entry DataSync // com.davils.katalog.files/OpenOption.DataSync|null[0]
+    enum entry NoFollowLinks // com.davils.katalog.files/OpenOption.NoFollowLinks|null[0]
+    enum entry Read // com.davils.katalog.files/OpenOption.Read|null[0]
+    enum entry Sync // com.davils.katalog.files/OpenOption.Sync|null[0]
+    enum entry Truncate // com.davils.katalog.files/OpenOption.Truncate|null[0]
+    enum entry Write // com.davils.katalog.files/OpenOption.Write|null[0]
+
+    final val entries // com.davils.katalog.files/OpenOption.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/OpenOption> // com.davils.katalog.files/OpenOption.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/OpenOption // com.davils.katalog.files/OpenOption.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/OpenOption> // com.davils.katalog.files/OpenOption.values|values#static(){}[0]
+}
+
+// Targets: [native]
+final enum class com.davils.katalog.files/PosixPermission : kotlin/Enum<com.davils.katalog.files/PosixPermission> { // com.davils.katalog.files/PosixPermission|null[0]
+    enum entry GroupExecute // com.davils.katalog.files/PosixPermission.GroupExecute|null[0]
+    enum entry GroupRead // com.davils.katalog.files/PosixPermission.GroupRead|null[0]
+    enum entry GroupWrite // com.davils.katalog.files/PosixPermission.GroupWrite|null[0]
+    enum entry OthersExecute // com.davils.katalog.files/PosixPermission.OthersExecute|null[0]
+    enum entry OthersRead // com.davils.katalog.files/PosixPermission.OthersRead|null[0]
+    enum entry OthersWrite // com.davils.katalog.files/PosixPermission.OthersWrite|null[0]
+    enum entry OwnerExecute // com.davils.katalog.files/PosixPermission.OwnerExecute|null[0]
+    enum entry OwnerRead // com.davils.katalog.files/PosixPermission.OwnerRead|null[0]
+    enum entry OwnerWrite // com.davils.katalog.files/PosixPermission.OwnerWrite|null[0]
+
+    final val bit // com.davils.katalog.files/PosixPermission.bit|{}bit[0]
+        final fun <get-bit>(): kotlin/Int // com.davils.katalog.files/PosixPermission.bit.<get-bit>|<get-bit>(){}[0]
+    final val entries // com.davils.katalog.files/PosixPermission.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.katalog.files/PosixPermission> // com.davils.katalog.files/PosixPermission.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.katalog.files/PosixPermission // com.davils.katalog.files/PosixPermission.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.katalog.files/PosixPermission> // com.davils.katalog.files/PosixPermission.values|values#static(){}[0]
+
+    final object Companion { // com.davils.katalog.files/PosixPermission.Companion|null[0]
+        final val OWNER_ONLY_DIRECTORY // com.davils.katalog.files/PosixPermission.Companion.OWNER_ONLY_DIRECTORY|{}OWNER_ONLY_DIRECTORY[0]
+            final fun <get-OWNER_ONLY_DIRECTORY>(): kotlin.collections/Set<com.davils.katalog.files/PosixPermission> // com.davils.katalog.files/PosixPermission.Companion.OWNER_ONLY_DIRECTORY.<get-OWNER_ONLY_DIRECTORY>|<get-OWNER_ONLY_DIRECTORY>(){}[0]
+        final val OWNER_ONLY_FILE // com.davils.katalog.files/PosixPermission.Companion.OWNER_ONLY_FILE|{}OWNER_ONLY_FILE[0]
+            final fun <get-OWNER_ONLY_FILE>(): kotlin.collections/Set<com.davils.katalog.files/PosixPermission> // com.davils.katalog.files/PosixPermission.Companion.OWNER_ONLY_FILE.<get-OWNER_ONLY_FILE>|<get-OWNER_ONLY_FILE>(){}[0]
+
+        final fun modeOf(kotlin.collections/Set<com.davils.katalog.files/PosixPermission>): kotlin/Int // com.davils.katalog.files/PosixPermission.Companion.modeOf|modeOf(kotlin.collections.Set<com.davils.katalog.files.PosixPermission>){}[0]
+        final fun of(kotlin/Int): kotlin.collections/Set<com.davils.katalog.files/PosixPermission> // com.davils.katalog.files/PosixPermission.Companion.of|of(kotlin.Int){}[0]
+    }
+}
+
+// Targets: [native]
+sealed interface <#A: out kotlin/Any?> com.davils.katalog.files/FilesResult { // com.davils.katalog.files/FilesResult|null[0]
+    final class <#A1: out kotlin/Any?> Success : com.davils.katalog.files/FilesResult<#A1> { // com.davils.katalog.files/FilesResult.Success|null[0]
+        final val value // com.davils.katalog.files/FilesResult.Success.value|{}value[0]
+            final fun <get-value>(): #A1 // com.davils.katalog.files/FilesResult.Success.value.<get-value>|<get-value>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FilesResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.files/FilesResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.files/FilesResult.Success.toString|toString(){}[0]
+    }
+
+    final class Failure : com.davils.katalog.files/FilesResult<kotlin/Nothing> { // com.davils.katalog.files/FilesResult.Failure|null[0]
+        final val error // com.davils.katalog.files/FilesResult.Failure.error|{}error[0]
+            final fun <get-error>(): com.davils.katalog.files/FileError // com.davils.katalog.files/FilesResult.Failure.error.<get-error>|<get-error>(){}[0]
+        final val path // com.davils.katalog.files/FilesResult.Failure.path|{}path[0]
+            final fun <get-path>(): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilesResult.Failure.path.<get-path>|<get-path>(){}[0]
+        final val systemCode // com.davils.katalog.files/FilesResult.Failure.systemCode|{}systemCode[0]
+            final fun <get-systemCode>(): kotlin/Int? // com.davils.katalog.files/FilesResult.Failure.systemCode.<get-systemCode>|<get-systemCode>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FilesResult.Failure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.files/FilesResult.Failure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.files/FilesResult.Failure.toString|toString(){}[0]
+    }
+}
+
+// Targets: [native]
+sealed interface com.davils.katalog.files/WatchEvent { // com.davils.katalog.files/WatchEvent|null[0]
+    abstract val path // com.davils.katalog.files/WatchEvent.path|{}path[0]
+        abstract fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/WatchEvent.path.<get-path>|<get-path>(){}[0]
+
+    final class Created : com.davils.katalog.files/WatchEvent { // com.davils.katalog.files/WatchEvent.Created|null[0]
+        final val path // com.davils.katalog.files/WatchEvent.Created.path|{}path[0]
+            final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/WatchEvent.Created.path.<get-path>|<get-path>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/WatchEvent.Created.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.files/WatchEvent.Created.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.files/WatchEvent.Created.toString|toString(){}[0]
+    }
+
+    final class Deleted : com.davils.katalog.files/WatchEvent { // com.davils.katalog.files/WatchEvent.Deleted|null[0]
+        final val path // com.davils.katalog.files/WatchEvent.Deleted.path|{}path[0]
+            final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/WatchEvent.Deleted.path.<get-path>|<get-path>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/WatchEvent.Deleted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.files/WatchEvent.Deleted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.files/WatchEvent.Deleted.toString|toString(){}[0]
+    }
+
+    final class Modified : com.davils.katalog.files/WatchEvent { // com.davils.katalog.files/WatchEvent.Modified|null[0]
+        final val path // com.davils.katalog.files/WatchEvent.Modified.path|{}path[0]
+            final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/WatchEvent.Modified.path.<get-path>|<get-path>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/WatchEvent.Modified.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.files/WatchEvent.Modified.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.files/WatchEvent.Modified.toString|toString(){}[0]
+    }
+
+    final class Overflow : com.davils.katalog.files/WatchEvent { // com.davils.katalog.files/WatchEvent.Overflow|null[0]
+        final val path // com.davils.katalog.files/WatchEvent.Overflow.path|{}path[0]
+            final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/WatchEvent.Overflow.path.<get-path>|<get-path>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/WatchEvent.Overflow.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.katalog.files/WatchEvent.Overflow.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.katalog.files/WatchEvent.Overflow.toString|toString(){}[0]
+    }
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FileAttributes { // com.davils.katalog.files/FileAttributes|null[0]
+    final val creation // com.davils.katalog.files/FileAttributes.creation|{}creation[0]
+        final fun <get-creation>(): kotlin.time/Instant? // com.davils.katalog.files/FileAttributes.creation.<get-creation>|<get-creation>(){}[0]
+    final val dosAttributes // com.davils.katalog.files/FileAttributes.dosAttributes|{}dosAttributes[0]
+        final fun <get-dosAttributes>(): kotlin.collections/Set<com.davils.katalog.files/DosAttribute>? // com.davils.katalog.files/FileAttributes.dosAttributes.<get-dosAttributes>|<get-dosAttributes>(){}[0]
+    final val group // com.davils.katalog.files/FileAttributes.group|{}group[0]
+        final fun <get-group>(): kotlin/String? // com.davils.katalog.files/FileAttributes.group.<get-group>|<get-group>(){}[0]
+    final val isDirectory // com.davils.katalog.files/FileAttributes.isDirectory|{}isDirectory[0]
+        final fun <get-isDirectory>(): kotlin/Boolean // com.davils.katalog.files/FileAttributes.isDirectory.<get-isDirectory>|<get-isDirectory>(){}[0]
+    final val isOther // com.davils.katalog.files/FileAttributes.isOther|{}isOther[0]
+        final fun <get-isOther>(): kotlin/Boolean // com.davils.katalog.files/FileAttributes.isOther.<get-isOther>|<get-isOther>(){}[0]
+    final val isRegularFile // com.davils.katalog.files/FileAttributes.isRegularFile|{}isRegularFile[0]
+        final fun <get-isRegularFile>(): kotlin/Boolean // com.davils.katalog.files/FileAttributes.isRegularFile.<get-isRegularFile>|<get-isRegularFile>(){}[0]
+    final val isSymbolicLink // com.davils.katalog.files/FileAttributes.isSymbolicLink|{}isSymbolicLink[0]
+        final fun <get-isSymbolicLink>(): kotlin/Boolean // com.davils.katalog.files/FileAttributes.isSymbolicLink.<get-isSymbolicLink>|<get-isSymbolicLink>(){}[0]
+    final val key // com.davils.katalog.files/FileAttributes.key|{}key[0]
+        final fun <get-key>(): com.davils.katalog.files/FileKey? // com.davils.katalog.files/FileAttributes.key.<get-key>|<get-key>(){}[0]
+    final val lastAccess // com.davils.katalog.files/FileAttributes.lastAccess|{}lastAccess[0]
+        final fun <get-lastAccess>(): kotlin.time/Instant // com.davils.katalog.files/FileAttributes.lastAccess.<get-lastAccess>|<get-lastAccess>(){}[0]
+    final val lastModified // com.davils.katalog.files/FileAttributes.lastModified|{}lastModified[0]
+        final fun <get-lastModified>(): kotlin.time/Instant // com.davils.katalog.files/FileAttributes.lastModified.<get-lastModified>|<get-lastModified>(){}[0]
+    final val linkCount // com.davils.katalog.files/FileAttributes.linkCount|{}linkCount[0]
+        final fun <get-linkCount>(): kotlin/Long? // com.davils.katalog.files/FileAttributes.linkCount.<get-linkCount>|<get-linkCount>(){}[0]
+    final val owner // com.davils.katalog.files/FileAttributes.owner|{}owner[0]
+        final fun <get-owner>(): kotlin/String? // com.davils.katalog.files/FileAttributes.owner.<get-owner>|<get-owner>(){}[0]
+    final val permissions // com.davils.katalog.files/FileAttributes.permissions|{}permissions[0]
+        final fun <get-permissions>(): kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? // com.davils.katalog.files/FileAttributes.permissions.<get-permissions>|<get-permissions>(){}[0]
+    final val size // com.davils.katalog.files/FileAttributes.size|{}size[0]
+        final fun <get-size>(): kotlin/Long // com.davils.katalog.files/FileAttributes.size.<get-size>|<get-size>(){}[0]
+    final val type // com.davils.katalog.files/FileAttributes.type|{}type[0]
+        final fun <get-type>(): com.davils.katalog.files/FileType // com.davils.katalog.files/FileAttributes.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FileAttributes.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/FileAttributes.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FileAttributes.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FileChannel : kotlin/AutoCloseable { // com.davils.katalog.files/FileChannel|null[0]
+    final val isOpen // com.davils.katalog.files/FileChannel.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // com.davils.katalog.files/FileChannel.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val path // com.davils.katalog.files/FileChannel.path|{}path[0]
+        final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/FileChannel.path.<get-path>|<get-path>(){}[0]
+
+    final fun close() // com.davils.katalog.files/FileChannel.close|close(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FileChannel.toString|toString(){}[0]
+    final suspend fun attributes(): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileAttributes> // com.davils.katalog.files/FileChannel.attributes|attributes(){}[0]
+    final suspend fun force(kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/FileChannel.force|force(kotlin.Boolean){}[0]
+    final suspend fun lock(kotlin/Long = ..., kotlin/Long = ..., kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileLock> // com.davils.katalog.files/FileChannel.lock|lock(kotlin.Long;kotlin.Long;kotlin.Boolean){}[0]
+    final suspend fun read(kotlin/Long, kotlin/ByteArray, kotlin/Int = ..., kotlin/Int = ...): com.davils.katalog.files/FilesResult<kotlin/Int> // com.davils.katalog.files/FileChannel.read|read(kotlin.Long;kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final suspend fun size(): com.davils.katalog.files/FilesResult<kotlin/Long> // com.davils.katalog.files/FileChannel.size|size(){}[0]
+    final suspend fun truncate(kotlin/Long): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/FileChannel.truncate|truncate(kotlin.Long){}[0]
+    final suspend fun tryLock(kotlin/Long = ..., kotlin/Long = ..., kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileLock?> // com.davils.katalog.files/FileChannel.tryLock|tryLock(kotlin.Long;kotlin.Long;kotlin.Boolean){}[0]
+    final suspend fun write(kotlin/Long, kotlin/ByteArray, kotlin/Int = ..., kotlin/Int = ...): com.davils.katalog.files/FilesResult<kotlin/Int> // com.davils.katalog.files/FileChannel.write|write(kotlin.Long;kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FileKey { // com.davils.katalog.files/FileKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FileKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/FileKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FileKey.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FileLock { // com.davils.katalog.files/FileLock|null[0]
+    final val isShared // com.davils.katalog.files/FileLock.isShared|{}isShared[0]
+        final fun <get-isShared>(): kotlin/Boolean // com.davils.katalog.files/FileLock.isShared.<get-isShared>|<get-isShared>(){}[0]
+    final val isValid // com.davils.katalog.files/FileLock.isValid|{}isValid[0]
+        final fun <get-isValid>(): kotlin/Boolean // com.davils.katalog.files/FileLock.isValid.<get-isValid>|<get-isValid>(){}[0]
+    final val position // com.davils.katalog.files/FileLock.position|{}position[0]
+        final fun <get-position>(): kotlin/Long // com.davils.katalog.files/FileLock.position.<get-position>|<get-position>(){}[0]
+    final val size // com.davils.katalog.files/FileLock.size|{}size[0]
+        final fun <get-size>(): kotlin/Long // com.davils.katalog.files/FileLock.size.<get-size>|<get-size>(){}[0]
+
+    final fun release(): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/FileLock.release|release(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FileLock.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FileStore { // com.davils.katalog.files/FileStore|null[0]
+    final val isReadOnly // com.davils.katalog.files/FileStore.isReadOnly|{}isReadOnly[0]
+        final fun <get-isReadOnly>(): kotlin/Boolean // com.davils.katalog.files/FileStore.isReadOnly.<get-isReadOnly>|<get-isReadOnly>(){}[0]
+    final val name // com.davils.katalog.files/FileStore.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.katalog.files/FileStore.name.<get-name>|<get-name>(){}[0]
+    final val totalSpace // com.davils.katalog.files/FileStore.totalSpace|{}totalSpace[0]
+        final fun <get-totalSpace>(): kotlin/Long // com.davils.katalog.files/FileStore.totalSpace.<get-totalSpace>|<get-totalSpace>(){}[0]
+    final val type // com.davils.katalog.files/FileStore.type|{}type[0]
+        final fun <get-type>(): kotlin/String // com.davils.katalog.files/FileStore.type.<get-type>|<get-type>(){}[0]
+    final val unallocatedSpace // com.davils.katalog.files/FileStore.unallocatedSpace|{}unallocatedSpace[0]
+        final fun <get-unallocatedSpace>(): kotlin/Long // com.davils.katalog.files/FileStore.unallocatedSpace.<get-unallocatedSpace>|<get-unallocatedSpace>(){}[0]
+    final val usableSpace // com.davils.katalog.files/FileStore.usableSpace|{}usableSpace[0]
+        final fun <get-usableSpace>(): kotlin/Long // com.davils.katalog.files/FileStore.usableSpace.<get-usableSpace>|<get-usableSpace>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FileStore.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/FileStore.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FileStore.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FileWatch : kotlin/AutoCloseable { // com.davils.katalog.files/FileWatch|null[0]
+    final val isOpen // com.davils.katalog.files/FileWatch.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // com.davils.katalog.files/FileWatch.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val isRecursive // com.davils.katalog.files/FileWatch.isRecursive|{}isRecursive[0]
+        final fun <get-isRecursive>(): kotlin/Boolean // com.davils.katalog.files/FileWatch.isRecursive.<get-isRecursive>|<get-isRecursive>(){}[0]
+    final val path // com.davils.katalog.files/FileWatch.path|{}path[0]
+        final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/FileWatch.path.<get-path>|<get-path>(){}[0]
+
+    final fun close() // com.davils.katalog.files/FileWatch.close|close(){}[0]
+    final fun events(): kotlinx.coroutines.flow/Flow<com.davils.katalog.files/WatchEvent> // com.davils.katalog.files/FileWatch.events|events(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FileWatch.toString|toString(){}[0]
+    final suspend fun next(): com.davils.katalog.files/FilesResult<kotlin.collections/List<com.davils.katalog.files/WatchEvent>> // com.davils.katalog.files/FileWatch.next|next(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FilesCapabilities { // com.davils.katalog.files/FilesCapabilities|null[0]
+    final val backend // com.davils.katalog.files/FilesCapabilities.backend|{}backend[0]
+        final fun <get-backend>(): com.davils.katalog.files/FilesBackend // com.davils.katalog.files/FilesCapabilities.backend.<get-backend>|<get-backend>(){}[0]
+    final val hasDosAttributes // com.davils.katalog.files/FilesCapabilities.hasDosAttributes|{}hasDosAttributes[0]
+        final fun <get-hasDosAttributes>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.hasDosAttributes.<get-hasDosAttributes>|<get-hasDosAttributes>(){}[0]
+    final val hasPosixAttributes // com.davils.katalog.files/FilesCapabilities.hasPosixAttributes|{}hasPosixAttributes[0]
+        final fun <get-hasPosixAttributes>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.hasPosixAttributes.<get-hasPosixAttributes>|<get-hasPosixAttributes>(){}[0]
+    final val isConfined // com.davils.katalog.files/FilesCapabilities.isConfined|{}isConfined[0]
+        final fun <get-isConfined>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.isConfined.<get-isConfined>|<get-isConfined>(){}[0]
+    final val isNativeWatch // com.davils.katalog.files/FilesCapabilities.isNativeWatch|{}isNativeWatch[0]
+        final fun <get-isNativeWatch>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.isNativeWatch.<get-isNativeWatch>|<get-isNativeWatch>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/FilesCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/FilesCapabilities.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/FilesException : kotlin/Exception { // com.davils.katalog.files/FilesException|null[0]
+    constructor <init>(com.davils.katalog.files/FileError, com.davils.katalog.files/FilePath?, kotlin/Int?) // com.davils.katalog.files/FilesException.<init>|<init>(com.davils.katalog.files.FileError;com.davils.katalog.files.FilePath?;kotlin.Int?){}[0]
+
+    final val error // com.davils.katalog.files/FilesException.error|{}error[0]
+        final fun <get-error>(): com.davils.katalog.files/FileError // com.davils.katalog.files/FilesException.error.<get-error>|<get-error>(){}[0]
+    final val path // com.davils.katalog.files/FilesException.path|{}path[0]
+        final fun <get-path>(): com.davils.katalog.files/FilePath? // com.davils.katalog.files/FilesException.path.<get-path>|<get-path>(){}[0]
+    final val systemCode // com.davils.katalog.files/FilesException.systemCode|{}systemCode[0]
+        final fun <get-systemCode>(): kotlin/Int? // com.davils.katalog.files/FilesException.systemCode.<get-systemCode>|<get-systemCode>(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/LocalFiles { // com.davils.katalog.files/LocalFiles|null[0]
+    final val capabilities // com.davils.katalog.files/LocalFiles.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): com.davils.katalog.files/FilesCapabilities // com.davils.katalog.files/LocalFiles.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val configuration // com.davils.katalog.files/LocalFiles.configuration|{}configuration[0]
+        final fun <get-configuration>(): com.davils.katalog.files/LocalFilesConfiguration // com.davils.katalog.files/LocalFiles.configuration.<get-configuration>|<get-configuration>(){}[0]
+    final val style // com.davils.katalog.files/LocalFiles.style|{}style[0]
+        final fun <get-style>(): com.davils.katalog.files/PathStyle // com.davils.katalog.files/LocalFiles.style.<get-style>|<get-style>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.katalog.files/LocalFiles.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/LocalFilesBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.katalog.files/LocalFilesConfiguration> { // com.davils.katalog.files/LocalFilesBuilder|null[0]
+    final var lockPollInterval // com.davils.katalog.files/LocalFilesBuilder.lockPollInterval|{}lockPollInterval[0]
+        final fun <get-lockPollInterval>(): kotlin.time/Duration // com.davils.katalog.files/LocalFilesBuilder.lockPollInterval.<get-lockPollInterval>|<get-lockPollInterval>(){}[0]
+        final fun <set-lockPollInterval>(kotlin.time/Duration) // com.davils.katalog.files/LocalFilesBuilder.lockPollInterval.<set-lockPollInterval>|<set-lockPollInterval>(kotlin.time.Duration){}[0]
+    final var lockTimeout // com.davils.katalog.files/LocalFilesBuilder.lockTimeout|{}lockTimeout[0]
+        final fun <get-lockTimeout>(): kotlin.time/Duration // com.davils.katalog.files/LocalFilesBuilder.lockTimeout.<get-lockTimeout>|<get-lockTimeout>(){}[0]
+        final fun <set-lockTimeout>(kotlin.time/Duration) // com.davils.katalog.files/LocalFilesBuilder.lockTimeout.<set-lockTimeout>|<set-lockTimeout>(kotlin.time.Duration){}[0]
+    final var maxListEntries // com.davils.katalog.files/LocalFilesBuilder.maxListEntries|{}maxListEntries[0]
+        final fun <get-maxListEntries>(): kotlin/Int // com.davils.katalog.files/LocalFilesBuilder.maxListEntries.<get-maxListEntries>|<get-maxListEntries>(){}[0]
+        final fun <set-maxListEntries>(kotlin/Int) // com.davils.katalog.files/LocalFilesBuilder.maxListEntries.<set-maxListEntries>|<set-maxListEntries>(kotlin.Int){}[0]
+    final var maxReadSize // com.davils.katalog.files/LocalFilesBuilder.maxReadSize|{}maxReadSize[0]
+        final fun <get-maxReadSize>(): kotlin/Int // com.davils.katalog.files/LocalFilesBuilder.maxReadSize.<get-maxReadSize>|<get-maxReadSize>(){}[0]
+        final fun <set-maxReadSize>(kotlin/Int) // com.davils.katalog.files/LocalFilesBuilder.maxReadSize.<set-maxReadSize>|<set-maxReadSize>(kotlin.Int){}[0]
+    final var maxWalkDepth // com.davils.katalog.files/LocalFilesBuilder.maxWalkDepth|{}maxWalkDepth[0]
+        final fun <get-maxWalkDepth>(): kotlin/Int // com.davils.katalog.files/LocalFilesBuilder.maxWalkDepth.<get-maxWalkDepth>|<get-maxWalkDepth>(){}[0]
+        final fun <set-maxWalkDepth>(kotlin/Int) // com.davils.katalog.files/LocalFilesBuilder.maxWalkDepth.<set-maxWalkDepth>|<set-maxWalkDepth>(kotlin.Int){}[0]
+    final var maxWalkEntries // com.davils.katalog.files/LocalFilesBuilder.maxWalkEntries|{}maxWalkEntries[0]
+        final fun <get-maxWalkEntries>(): kotlin/Int // com.davils.katalog.files/LocalFilesBuilder.maxWalkEntries.<get-maxWalkEntries>|<get-maxWalkEntries>(){}[0]
+        final fun <set-maxWalkEntries>(kotlin/Int) // com.davils.katalog.files/LocalFilesBuilder.maxWalkEntries.<set-maxWalkEntries>|<set-maxWalkEntries>(kotlin.Int){}[0]
+    final var timeSource // com.davils.katalog.files/LocalFilesBuilder.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource // com.davils.katalog.files/LocalFilesBuilder.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+        final fun <set-timeSource>(kotlin.time/TimeSource) // com.davils.katalog.files/LocalFilesBuilder.timeSource.<set-timeSource>|<set-timeSource>(kotlin.time.TimeSource){}[0]
+    final var watchCapacity // com.davils.katalog.files/LocalFilesBuilder.watchCapacity|{}watchCapacity[0]
+        final fun <get-watchCapacity>(): kotlin/Int // com.davils.katalog.files/LocalFilesBuilder.watchCapacity.<get-watchCapacity>|<get-watchCapacity>(){}[0]
+        final fun <set-watchCapacity>(kotlin/Int) // com.davils.katalog.files/LocalFilesBuilder.watchCapacity.<set-watchCapacity>|<set-watchCapacity>(kotlin.Int){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/LocalFilesConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.katalog.files/LocalFilesConfiguration|null[0]
+    final val context // com.davils.katalog.files/LocalFilesConfiguration.context|{}context[0]
+        final fun <get-context>(): kotlin.coroutines/CoroutineContext // com.davils.katalog.files/LocalFilesConfiguration.context.<get-context>|<get-context>(){}[0]
+    final val lockPollInterval // com.davils.katalog.files/LocalFilesConfiguration.lockPollInterval|{}lockPollInterval[0]
+        final fun <get-lockPollInterval>(): kotlin.time/Duration // com.davils.katalog.files/LocalFilesConfiguration.lockPollInterval.<get-lockPollInterval>|<get-lockPollInterval>(){}[0]
+    final val lockTimeout // com.davils.katalog.files/LocalFilesConfiguration.lockTimeout|{}lockTimeout[0]
+        final fun <get-lockTimeout>(): kotlin.time/Duration // com.davils.katalog.files/LocalFilesConfiguration.lockTimeout.<get-lockTimeout>|<get-lockTimeout>(){}[0]
+    final val maxListEntries // com.davils.katalog.files/LocalFilesConfiguration.maxListEntries|{}maxListEntries[0]
+        final fun <get-maxListEntries>(): kotlin/Int // com.davils.katalog.files/LocalFilesConfiguration.maxListEntries.<get-maxListEntries>|<get-maxListEntries>(){}[0]
+    final val maxReadSize // com.davils.katalog.files/LocalFilesConfiguration.maxReadSize|{}maxReadSize[0]
+        final fun <get-maxReadSize>(): kotlin/Int // com.davils.katalog.files/LocalFilesConfiguration.maxReadSize.<get-maxReadSize>|<get-maxReadSize>(){}[0]
+    final val maxWalkDepth // com.davils.katalog.files/LocalFilesConfiguration.maxWalkDepth|{}maxWalkDepth[0]
+        final fun <get-maxWalkDepth>(): kotlin/Int // com.davils.katalog.files/LocalFilesConfiguration.maxWalkDepth.<get-maxWalkDepth>|<get-maxWalkDepth>(){}[0]
+    final val maxWalkEntries // com.davils.katalog.files/LocalFilesConfiguration.maxWalkEntries|{}maxWalkEntries[0]
+        final fun <get-maxWalkEntries>(): kotlin/Int // com.davils.katalog.files/LocalFilesConfiguration.maxWalkEntries.<get-maxWalkEntries>|<get-maxWalkEntries>(){}[0]
+    final val timeSource // com.davils.katalog.files/LocalFilesConfiguration.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource // com.davils.katalog.files/LocalFilesConfiguration.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+    final val watchCapacity // com.davils.katalog.files/LocalFilesConfiguration.watchCapacity|{}watchCapacity[0]
+        final fun <get-watchCapacity>(): kotlin/Int // com.davils.katalog.files/LocalFilesConfiguration.watchCapacity.<get-watchCapacity>|<get-watchCapacity>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.katalog.files/LocalFilesConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/LocalFilesConfiguration.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/LocalFilesConfiguration.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/LocalFilesConfiguration.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/SecureDirectory : kotlin/AutoCloseable { // com.davils.katalog.files/SecureDirectory|null[0]
+    final val isOpen // com.davils.katalog.files/SecureDirectory.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // com.davils.katalog.files/SecureDirectory.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val path // com.davils.katalog.files/SecureDirectory.path|{}path[0]
+        final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/SecureDirectory.path.<get-path>|<get-path>(){}[0]
+
+    final fun close() // com.davils.katalog.files/SecureDirectory.close|close(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/SecureDirectory.toString|toString(){}[0]
+    final suspend fun attributes(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileAttributes> // com.davils.katalog.files/SecureDirectory.attributes|attributes(com.davils.katalog.files.FilePath){}[0]
+    final suspend fun createDirectory(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.createDirectory|createDirectory(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+    final suspend fun createSymbolicLink(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.createSymbolicLink|createSymbolicLink(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath){}[0]
+    final suspend fun delete(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.delete|delete(com.davils.katalog.files.FilePath){}[0]
+    final suspend fun exists(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/SecureDirectory.exists|exists(com.davils.katalog.files.FilePath){}[0]
+    final suspend fun list(com.davils.katalog.files/FilePath = ...): com.davils.katalog.files/FilesResult<kotlin.collections/List<kotlin/String>> // com.davils.katalog.files/SecureDirectory.list|list(com.davils.katalog.files.FilePath){}[0]
+    final suspend fun move(com.davils.katalog.files/FilePath, com.davils.katalog.files/SecureDirectory, com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.move|move(com.davils.katalog.files.FilePath;com.davils.katalog.files.SecureDirectory;com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+    final suspend fun open(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/OpenOption> = ..., kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileChannel> // com.davils.katalog.files/SecureDirectory.open|open(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.OpenOption>;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+    final suspend fun openDirectory(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/SecureDirectory> // com.davils.katalog.files/SecureDirectory.openDirectory|openDirectory(com.davils.katalog.files.FilePath){}[0]
+    final suspend fun readSymbolicLink(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/SecureDirectory.readSymbolicLink|readSymbolicLink(com.davils.katalog.files.FilePath){}[0]
+    final suspend fun setPermissions(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.setPermissions|setPermissions(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>){}[0]
+    final suspend fun setTimes(com.davils.katalog.files/FilePath, kotlin.time/Instant?, kotlin.time/Instant? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.setTimes|setTimes(com.davils.katalog.files.FilePath;kotlin.time.Instant?;kotlin.time.Instant?){}[0]
+    final suspend fun sync(): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/SecureDirectory.sync|sync(){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.files/WalkEntry { // com.davils.katalog.files/WalkEntry|null[0]
+    final val attributes // com.davils.katalog.files/WalkEntry.attributes|{}attributes[0]
+        final fun <get-attributes>(): com.davils.katalog.files/FileAttributes // com.davils.katalog.files/WalkEntry.attributes.<get-attributes>|<get-attributes>(){}[0]
+    final val depth // com.davils.katalog.files/WalkEntry.depth|{}depth[0]
+        final fun <get-depth>(): kotlin/Int // com.davils.katalog.files/WalkEntry.depth.<get-depth>|<get-depth>(){}[0]
+    final val path // com.davils.katalog.files/WalkEntry.path|{}path[0]
+        final fun <get-path>(): com.davils.katalog.files/FilePath // com.davils.katalog.files/WalkEntry.path.<get-path>|<get-path>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/WalkEntry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.katalog.files/WalkEntry.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.katalog.files/WalkEntry.toString|toString(){}[0]
+}
+
+// Targets: [native]
+final object com.davils.katalog.files/FilesLimits { // com.davils.katalog.files/FilesLimits|null[0]
+    final const val COPY_BUFFER_SIZE // com.davils.katalog.files/FilesLimits.COPY_BUFFER_SIZE|{}COPY_BUFFER_SIZE[0]
+        final fun <get-COPY_BUFFER_SIZE>(): kotlin/Int // com.davils.katalog.files/FilesLimits.COPY_BUFFER_SIZE.<get-COPY_BUFFER_SIZE>|<get-COPY_BUFFER_SIZE>(){}[0]
+    final const val DEFAULT_MAX_LIST_ENTRIES // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_LIST_ENTRIES|{}DEFAULT_MAX_LIST_ENTRIES[0]
+        final fun <get-DEFAULT_MAX_LIST_ENTRIES>(): kotlin/Int // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_LIST_ENTRIES.<get-DEFAULT_MAX_LIST_ENTRIES>|<get-DEFAULT_MAX_LIST_ENTRIES>(){}[0]
+    final const val DEFAULT_MAX_READ_SIZE // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_READ_SIZE|{}DEFAULT_MAX_READ_SIZE[0]
+        final fun <get-DEFAULT_MAX_READ_SIZE>(): kotlin/Int // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_READ_SIZE.<get-DEFAULT_MAX_READ_SIZE>|<get-DEFAULT_MAX_READ_SIZE>(){}[0]
+    final const val DEFAULT_MAX_WALK_DEPTH // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_WALK_DEPTH|{}DEFAULT_MAX_WALK_DEPTH[0]
+        final fun <get-DEFAULT_MAX_WALK_DEPTH>(): kotlin/Int // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_WALK_DEPTH.<get-DEFAULT_MAX_WALK_DEPTH>|<get-DEFAULT_MAX_WALK_DEPTH>(){}[0]
+    final const val DEFAULT_MAX_WALK_ENTRIES // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_WALK_ENTRIES|{}DEFAULT_MAX_WALK_ENTRIES[0]
+        final fun <get-DEFAULT_MAX_WALK_ENTRIES>(): kotlin/Int // com.davils.katalog.files/FilesLimits.DEFAULT_MAX_WALK_ENTRIES.<get-DEFAULT_MAX_WALK_ENTRIES>|<get-DEFAULT_MAX_WALK_ENTRIES>(){}[0]
+    final const val DEFAULT_WATCH_CAPACITY // com.davils.katalog.files/FilesLimits.DEFAULT_WATCH_CAPACITY|{}DEFAULT_WATCH_CAPACITY[0]
+        final fun <get-DEFAULT_WATCH_CAPACITY>(): kotlin/Int // com.davils.katalog.files/FilesLimits.DEFAULT_WATCH_CAPACITY.<get-DEFAULT_WATCH_CAPACITY>|<get-DEFAULT_WATCH_CAPACITY>(){}[0]
+    final const val MAX_LIST_ENTRIES // com.davils.katalog.files/FilesLimits.MAX_LIST_ENTRIES|{}MAX_LIST_ENTRIES[0]
+        final fun <get-MAX_LIST_ENTRIES>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_LIST_ENTRIES.<get-MAX_LIST_ENTRIES>|<get-MAX_LIST_ENTRIES>(){}[0]
+    final const val MAX_LOCKS // com.davils.katalog.files/FilesLimits.MAX_LOCKS|{}MAX_LOCKS[0]
+        final fun <get-MAX_LOCKS>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_LOCKS.<get-MAX_LOCKS>|<get-MAX_LOCKS>(){}[0]
+    final const val MAX_READ_SIZE // com.davils.katalog.files/FilesLimits.MAX_READ_SIZE|{}MAX_READ_SIZE[0]
+        final fun <get-MAX_READ_SIZE>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_READ_SIZE.<get-MAX_READ_SIZE>|<get-MAX_READ_SIZE>(){}[0]
+    final const val MAX_TEMPORARY_AFFIX_LENGTH // com.davils.katalog.files/FilesLimits.MAX_TEMPORARY_AFFIX_LENGTH|{}MAX_TEMPORARY_AFFIX_LENGTH[0]
+        final fun <get-MAX_TEMPORARY_AFFIX_LENGTH>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_TEMPORARY_AFFIX_LENGTH.<get-MAX_TEMPORARY_AFFIX_LENGTH>|<get-MAX_TEMPORARY_AFFIX_LENGTH>(){}[0]
+    final const val MAX_TEMPORARY_ATTEMPTS // com.davils.katalog.files/FilesLimits.MAX_TEMPORARY_ATTEMPTS|{}MAX_TEMPORARY_ATTEMPTS[0]
+        final fun <get-MAX_TEMPORARY_ATTEMPTS>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_TEMPORARY_ATTEMPTS.<get-MAX_TEMPORARY_ATTEMPTS>|<get-MAX_TEMPORARY_ATTEMPTS>(){}[0]
+    final const val MAX_WALK_DEPTH // com.davils.katalog.files/FilesLimits.MAX_WALK_DEPTH|{}MAX_WALK_DEPTH[0]
+        final fun <get-MAX_WALK_DEPTH>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_WALK_DEPTH.<get-MAX_WALK_DEPTH>|<get-MAX_WALK_DEPTH>(){}[0]
+    final const val MAX_WALK_ENTRIES // com.davils.katalog.files/FilesLimits.MAX_WALK_ENTRIES|{}MAX_WALK_ENTRIES[0]
+        final fun <get-MAX_WALK_ENTRIES>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_WALK_ENTRIES.<get-MAX_WALK_ENTRIES>|<get-MAX_WALK_ENTRIES>(){}[0]
+    final const val MAX_WATCH_CAPACITY // com.davils.katalog.files/FilesLimits.MAX_WATCH_CAPACITY|{}MAX_WATCH_CAPACITY[0]
+        final fun <get-MAX_WATCH_CAPACITY>(): kotlin/Int // com.davils.katalog.files/FilesLimits.MAX_WATCH_CAPACITY.<get-MAX_WATCH_CAPACITY>|<get-MAX_WATCH_CAPACITY>(){}[0]
+}
+
+// Targets: [native]
+final object com.davils.katalog.files/FilesViolationCodes { // com.davils.katalog.files/FilesViolationCodes|null[0]
+    final val INVALID_LOCK_TIMING // com.davils.katalog.files/FilesViolationCodes.INVALID_LOCK_TIMING|{}INVALID_LOCK_TIMING[0]
+        final fun <get-INVALID_LOCK_TIMING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.files/FilesViolationCodes.INVALID_LOCK_TIMING.<get-INVALID_LOCK_TIMING>|<get-INVALID_LOCK_TIMING>(){}[0]
+    final val LIMIT_OUT_OF_RANGE // com.davils.katalog.files/FilesViolationCodes.LIMIT_OUT_OF_RANGE|{}LIMIT_OUT_OF_RANGE[0]
+        final fun <get-LIMIT_OUT_OF_RANGE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.katalog.files/FilesViolationCodes.LIMIT_OUT_OF_RANGE.<get-LIMIT_OUT_OF_RANGE>|<get-LIMIT_OUT_OF_RANGE>(){}[0]
+}
+
+// Targets: [native]
+final fun (com.davils.katalog.files/FilesResult<*>).com.davils.katalog.files/errorOrNull(): com.davils.katalog.files/FileError? // com.davils.katalog.files/errorOrNull|errorOrNull@com.davils.katalog.files.FilesResult<*>(){}[0]
+
+// Targets: [native]
+final fun <#A: kotlin/Any?> (com.davils.katalog.files/FilesResult<#A>).com.davils.katalog.files/getOrNull(): #A? // com.davils.katalog.files/getOrNull|getOrNull@com.davils.katalog.files.FilesResult<0:0>(){0§<kotlin.Any?>}[0]
+
+// Targets: [native]
+final fun <#A: kotlin/Any?> (com.davils.katalog.files/FilesResult<#A>).com.davils.katalog.files/getOrThrow(): #A // com.davils.katalog.files/getOrThrow|getOrThrow@com.davils.katalog.files.FilesResult<0:0>(){0§<kotlin.Any?>}[0]
+
+// Targets: [native]
+final fun <#A: kotlin/Any?> com.davils.katalog.files/succeeded(#A): com.davils.katalog.files/FilesResult<#A> // com.davils.katalog.files/succeeded|succeeded(0:0){0§<kotlin.Any?>}[0]
+
+// Targets: [native]
+final fun com.davils.katalog.files/localFiles(kotlin.coroutines/CoroutineContext, kotlin/Function1<com.davils.katalog.files/LocalFilesBuilder, kotlin/Unit> = ...): com.davils.katalog.files/LocalFiles // com.davils.katalog.files/localFiles|localFiles(kotlin.coroutines.CoroutineContext;kotlin.Function1<com.davils.katalog.files.LocalFilesBuilder,kotlin.Unit>){}[0]
+
+// Targets: [native]
+final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (com.davils.katalog.files/FilesResult<#A>).com.davils.katalog.files/map(kotlin/Function1<#A, #B>): com.davils.katalog.files/FilesResult<#B> // com.davils.katalog.files/map|map@com.davils.katalog.files.FilesResult<0:0>(kotlin.Function1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/absolutePath(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/absolutePath|absolutePath@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/appendBytes(com.davils.katalog.files/FilePath, kotlin/ByteArray): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/appendBytes|appendBytes@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.ByteArray){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/appendText(com.davils.katalog.files/FilePath, kotlin/String): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/appendText|appendText@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.String){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/attributes(com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileAttributes> // com.davils.katalog.files/attributes|attributes@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/copy(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/CopyOption> = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/copy|copy@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.CopyOption>){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createDirectories(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/createDirectories|createDirectories@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createDirectory(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/createDirectory|createDirectory@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createFile(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/createFile|createFile@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createLink(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/createLink|createLink@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createSymbolicLink(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/createSymbolicLink|createSymbolicLink@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createTempDirectory(com.davils.katalog.files/FilePath? = ..., kotlin/String = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/createTempDirectory|createTempDirectory@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath?;kotlin.String){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/createTempFile(com.davils.katalog.files/FilePath? = ..., kotlin/String = ..., kotlin/String = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/createTempFile|createTempFile@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath?;kotlin.String;kotlin.String){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/currentDirectory(): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/currentDirectory|currentDirectory@com.davils.katalog.files.LocalFiles(){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/delete(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/delete|delete@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/deleteIfExists(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/deleteIfExists|deleteIfExists@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/deleteRecursively(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Int> // com.davils.katalog.files/deleteRecursively|deleteRecursively@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/exists(com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/exists|exists@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/find(com.davils.katalog.files/FilePath, kotlin/Boolean = ..., kotlin/Int = ..., kotlin/Function1<com.davils.katalog.files/WalkEntry, kotlin/Boolean>): com.davils.katalog.files/FilesResult<kotlin.collections/List<com.davils.katalog.files/WalkEntry>> // com.davils.katalog.files/find|find@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean;kotlin.Int;kotlin.Function1<com.davils.katalog.files.WalkEntry,kotlin.Boolean>){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isDirectory(com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isDirectory|isDirectory@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isExecutable(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isExecutable|isExecutable@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isHidden(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isHidden|isHidden@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isOther(com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isOther|isOther@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isReadable(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isReadable|isReadable@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isRegularFile(com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isRegularFile|isRegularFile@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isSameFile(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isSameFile|isSameFile@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isSymbolicLink(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isSymbolicLink|isSymbolicLink@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/isWritable(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Boolean> // com.davils.katalog.files/isWritable|isWritable@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/list(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin.collections/List<com.davils.katalog.files/FilePath>> // com.davils.katalog.files/list|list@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/mismatch(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Long> // com.davils.katalog.files/mismatch|mismatch@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/move(com.davils.katalog.files/FilePath, com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/MoveOption> = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/move|move@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.MoveOption>){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/open(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/OpenOption> = ..., kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileChannel> // com.davils.katalog.files/open|open@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.OpenOption>;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/openSecureDirectory(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/SecureDirectory> // com.davils.katalog.files/openSecureDirectory|openSecureDirectory@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/readBytes(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/ByteArray> // com.davils.katalog.files/readBytes|readBytes@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/readLines(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin.collections/List<kotlin/String>> // com.davils.katalog.files/readLines|readLines@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/readSymbolicLink(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/readSymbolicLink|readSymbolicLink@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/readText(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/String> // com.davils.katalog.files/readText|readText@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/realPath(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/realPath|realPath@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/roots(): com.davils.katalog.files/FilesResult<kotlin.collections/List<com.davils.katalog.files/FilePath>> // com.davils.katalog.files/roots|roots@com.davils.katalog.files.LocalFiles(){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setDosAttribute(com.davils.katalog.files/FilePath, com.davils.katalog.files/DosAttribute, kotlin/Boolean): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setDosAttribute|setDosAttribute@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;com.davils.katalog.files.DosAttribute;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setExecutable(com.davils.katalog.files/FilePath, kotlin/Boolean, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setExecutable|setExecutable@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setLastModified(com.davils.katalog.files/FilePath, kotlin.time/Instant): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setLastModified|setLastModified@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.time.Instant){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setOwner(com.davils.katalog.files/FilePath, kotlin/String?, kotlin/String? = ..., kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setOwner|setOwner@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setPermissions(com.davils.katalog.files/FilePath, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setPermissions|setPermissions@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setReadOnly(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setReadOnly|setReadOnly@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setReadable(com.davils.katalog.files/FilePath, kotlin/Boolean, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setReadable|setReadable@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setTimes(com.davils.katalog.files/FilePath, kotlin.time/Instant?, kotlin.time/Instant? = ..., kotlin.time/Instant? = ..., kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setTimes|setTimes@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.time.Instant?;kotlin.time.Instant?;kotlin.time.Instant?;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/setWritable(com.davils.katalog.files/FilePath, kotlin/Boolean, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/setWritable|setWritable@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/size(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<kotlin/Long> // com.davils.katalog.files/size|size@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/store(com.davils.katalog.files/FilePath): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileStore> // com.davils.katalog.files/store|store@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/temporaryDirectory(): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FilePath> // com.davils.katalog.files/temporaryDirectory|temporaryDirectory@com.davils.katalog.files.LocalFiles(){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/walk(com.davils.katalog.files/FilePath, kotlin/Boolean = ..., kotlin/Int = ...): com.davils.katalog.files/FilesResult<kotlin.collections/List<com.davils.katalog.files/WalkEntry>> // com.davils.katalog.files/walk|walk@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean;kotlin.Int){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/watch(com.davils.katalog.files/FilePath, kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<com.davils.katalog.files/FileWatch> // com.davils.katalog.files/watch|watch@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/writeAtomically(com.davils.katalog.files/FilePath, kotlin/ByteArray, kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ..., kotlin/Boolean = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/writeAtomically|writeAtomically@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.ByteArray;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?;kotlin.Boolean){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/writeBytes(com.davils.katalog.files/FilePath, kotlin/ByteArray, kotlin.collections/Set<com.davils.katalog.files/OpenOption> = ..., kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/writeBytes|writeBytes@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.ByteArray;kotlin.collections.Set<com.davils.katalog.files.OpenOption>;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/writeLines(com.davils.katalog.files/FilePath, kotlin.collections/List<kotlin/String>, kotlin.collections/Set<com.davils.katalog.files/OpenOption> = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/writeLines|writeLines@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.collections.List<kotlin.String>;kotlin.collections.Set<com.davils.katalog.files.OpenOption>){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/writeText(com.davils.katalog.files/FilePath, kotlin/String, kotlin.collections/Set<com.davils.katalog.files/OpenOption> = ..., kotlin.collections/Set<com.davils.katalog.files/PosixPermission>? = ...): com.davils.katalog.files/FilesResult<kotlin/Unit> // com.davils.katalog.files/writeText|writeText@com.davils.katalog.files.LocalFiles(com.davils.katalog.files.FilePath;kotlin.String;kotlin.collections.Set<com.davils.katalog.files.OpenOption>;kotlin.collections.Set<com.davils.katalog.files.PosixPermission>?){}[0]
+
+// Targets: [native]
+final suspend fun <#A: kotlin/Any?> (com.davils.katalog.files/LocalFiles).com.davils.katalog.files/withTemporaryDirectory(kotlin/String = ..., kotlin.coroutines/SuspendFunction1<com.davils.katalog.files/FilePath, #A>): com.davils.katalog.files/FilesResult<#A> // com.davils.katalog.files/withTemporaryDirectory|withTemporaryDirectory@com.davils.katalog.files.LocalFiles(kotlin.String;kotlin.coroutines.SuspendFunction1<com.davils.katalog.files.FilePath,0:0>){0§<kotlin.Any?>}[0]

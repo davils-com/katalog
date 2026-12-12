@@ -1,0 +1,49 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.katalog.files.internal.disk
+
+import com.davils.katalog.files.DosAttribute
+import com.davils.katalog.files.FileAttributes
+import com.davils.katalog.files.PosixPermission
+
+internal interface DirectoryHandle : DirectoryChanges {
+    fun attributes(): Raw<FileAttributes>
+
+    fun attributes(name: String, isFollowingLinks: Boolean): Raw<FileAttributes>
+
+    fun openDirectory(name: String, isFollowingLinks: Boolean): Raw<DirectoryHandle>
+
+    fun openFile(name: String, request: OpenRequest): Raw<FileHandle>
+
+    fun readSymbolicLink(name: String): Raw<String>
+
+    fun names(limit: Int): Raw<List<String>>
+
+    fun access(name: String, mode: AccessMode): Raw<Boolean>
+
+    fun setPermissions(name: String, permissions: Set<PosixPermission>, isFollowingLinks: Boolean): Raw<Unit>
+
+    fun setTimes(name: String, change: TimesChange, isFollowingLinks: Boolean): Raw<Unit>
+
+    fun setOwner(name: String, owner: String?, group: String?, isFollowingLinks: Boolean): Raw<Unit>
+
+    fun setDosAttribute(name: String, attribute: DosAttribute, isEnabled: Boolean, isFollowingLinks: Boolean): Raw<Unit>
+
+    fun sync(): Raw<Unit>
+
+    fun close()
+}
