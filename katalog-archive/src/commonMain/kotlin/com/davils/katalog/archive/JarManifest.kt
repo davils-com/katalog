@@ -48,7 +48,7 @@ public class JarManifest internal constructor(
      * @since 1.0.0
      */
     public val sections: Map<String, Map<String, String>> =
-        sections.mapValues { (_, attributes) -> attributes.immutableMap() }.immutableMap()
+        sections.mapValues { [_, attributes] -> attributes.immutableMap() }.immutableMap()
 
     /**
      * The `Main-Class` attribute, or `null`.
@@ -138,7 +138,7 @@ public class JarManifest internal constructor(
     override fun toString(): String = "JarManifest(attributes=${mainAttributes.size}, sections=${sections.size})"
 
     private fun valueOf(attributes: Map<String, String>, name: String): String? =
-        attributes.entries.firstOrNull { (key, _) -> key.equals(name, ignoreCase = true) }?.value
+        attributes.entries.firstOrNull { [key, _] -> key.equals(name, ignoreCase = true) }?.value
 
     /**
      * The names of the common attributes, the path of the manifest and its parser.

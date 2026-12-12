@@ -50,7 +50,7 @@ public class ZipProviderFixture(
     override suspend fun provider(seed: ProviderSeed): FileProvider {
         val archive = zipArchive {
             seed.directories.sorted().forEach { directory -> entry("$directory/") }
-            seed.files.entries.sortedBy { (name, _) -> name }.forEach { (name, content) ->
+            seed.files.entries.sortedBy { [name, _] -> name }.forEach { [name, content] ->
                 entry(name) {
                     data = content
                     if (isDeflated) deflated()

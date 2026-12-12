@@ -86,7 +86,7 @@ internal class Appends(
     }
 
     fun logged(failures: List<Pair<AppendSession, FileFailure>>) {
-        failures.forEach { (session, failure) ->
+        failures.forEach { [session, failure] ->
             telemetry.log.appends.closeFailed(session.path.scheme, session.mount.notes, failure)
         }
     }
@@ -142,7 +142,7 @@ internal class Appends(
         if (path.name == null) return FileResult.Failure(path, FileFailure.Unsupported(FileOperation.Write))
         val names = LineText.rotated(path, rotation.keep)
         val checks = names.map { name -> name to FileOperation.Move } + (names.last() to FileOperation.Delete)
-        return checks.firstNotNullOfOrNull { (name, operation) -> refusalOf(name, operation) }
+        return checks.firstNotNullOfOrNull { [name, operation] -> refusalOf(name, operation) }
     }
 
     private suspend fun refusalOf(path: Path, operation: FileOperation): FileResult.Failure? {

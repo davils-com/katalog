@@ -368,7 +368,7 @@ public class Path private constructor(
          * @since 1.0.0
          */
         public fun parseOrNull(text: String): Path? {
-            val (scheme, layers) = PathGrammar.parse(text).valueOrNull() ?: return null
+            val [scheme, layers] = PathGrammar.parse(text).valueOrNull() ?: return null
             return Path(scheme, layers.map(RelativePath::trusted))
         }
 

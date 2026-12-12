@@ -27,7 +27,7 @@ private const val NOTIFY_NAME_LENGTH: Int = 8
 
 internal object WatchBuffers {
     fun fsEvents(target: ByteBuffer, records: List<Triple<Int, Long, String>>): Int =
-        records.fold(0) { position, (flags, eventId, path) ->
+        records.fold(0) { position, [flags, eventId, path] ->
             val bytes = path.encodeToByteArray()
             val view = view(target)
             view.putInt(position, flags)
@@ -38,7 +38,7 @@ internal object WatchBuffers {
         }
 
     fun notifications(target: ByteBuffer, records: List<Pair<Int, String>>): Int =
-        records.foldIndexed(0) { index, position, (action, name) ->
+        records.foldIndexed(0) { index, position, [action, name] ->
             val size = aligned(size = NOTIFY_HEADER + name.length * Char.SIZE_BYTES, alignment = NOTIFY_ALIGNMENT)
             val view = view(target)
             view.putInt(position, size.takeIf { index < records.lastIndex } ?: 0)

@@ -84,7 +84,7 @@ public class DirectoriesConfiguration internal constructor(
     }
 
     private fun ValidationScope.validateOverrides() {
-        val declared = overrides.mapKeys { (area, _) -> area.identifier }
+        val declared = overrides.mapKeys { [area, _] -> area.identifier }
         each(::overrides, declared) { path ->
             if (path.style != style) {
                 fail(

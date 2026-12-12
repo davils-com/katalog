@@ -218,7 +218,7 @@ internal class WindowsDiskApi(
         val path = directory.then { calls.finalPath(handle) }
         val confined = path.then { final -> confined(path = final, root = rootFinalPath ?: final) }
         if (confined is HostResult.Failed) handle.close()
-        return confined.map { (final, root) ->
+        return confined.map { [final, root] ->
             WindowsDirectory(
                 calls = calls,
                 handle = handle,

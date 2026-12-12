@@ -34,7 +34,7 @@ internal class IndexBuilder(private val limits: ReadLimits) {
     private var declared: Long = 0L
 
     fun offer(record: CentralRecord, dataOffset: Long) {
-        val (text, isValid) = record.decodedName()
+        val [text, isValid] = record.decodedName()
         val entry = entryOf(record = record, name = text, dataOffset = dataOffset)
         val reason = UnsafeEntryReason.InvalidEncoding.takeUnless { isValid }
             ?: rules.reasonFor(text)

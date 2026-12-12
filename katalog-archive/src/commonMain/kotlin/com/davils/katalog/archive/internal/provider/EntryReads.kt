@@ -76,7 +76,7 @@ internal class EntryReads(private val archive: ZipArchive, private val limits: R
     }
 
     private suspend fun inflated(entry: ZipEntry): ByteString = lock.withLock {
-        val hit = cached?.takeIf { (position, _) -> position == entry.position }?.second
+        val hit = cached?.takeIf { [position, _] -> position == entry.position }?.second
         hit ?: archive.readAll(entry, ArchiveLimit.InMemorySize, limits.maxInMemorySize).also { bytes ->
             cached = entry.position to bytes
         }

@@ -42,7 +42,7 @@ private fun storageWith(notices: List<StorageNotice>): Pair<WebStorage, FakeStor
 class WebStorageChangesTest : FunSpec({
     context("the changes of other tabs") {
         test("report writes, removals and clears of the prefix only") {
-            val (storage, backend) = storageWith(
+            val [storage, backend] = storageWith(
                 listOf(
                     StorageNotice(key = "billing.theme", isRemoval = false),
                     StorageNotice(key = "${PREFIX}not valid", isRemoval = false),
@@ -65,7 +65,7 @@ class WebStorageChangesTest : FunSpec({
             val notices = (0..<WebLimits.MAX_PENDING_CHANGES + BEYOND).map { index ->
                 StorageNotice(key = "${PREFIX}key$index", isRemoval = false)
             }
-            val (storage, _) = storageWith(notices)
+            val [storage, _] = storageWith(notices)
 
             val events = storage.changes.take(BEYOND).toList()
 

@@ -210,7 +210,7 @@ public class ZipArchiveBuilder internal constructor() {
         val out = ByteStringBuilder()
         val offsets = entries.map { entry -> out.size.toLong().also { local(out, entry) } }
         val centralStart = out.size.toLong()
-        entries.zip(offsets).forEach { (entry, offset) -> central(out, entry, offset) }
+        entries.zip(offsets).forEach { [entry, offset] -> central(out, entry, offset) }
         out.append(centralPadding.toByteArray())
         val centralSize = out.size - centralStart
         if (isZip64End) zip64End(out, centralStart = centralStart, centralSize = centralSize)

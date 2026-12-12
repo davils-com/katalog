@@ -218,7 +218,7 @@ internal class FakeWindowsFileApi(rootText: String = """\\?\C:\srv\katalog""") :
             IS_DIRECTORY to (existing is WindowsNode.Directory && isFileWanted),
             CANT_ACCESS to (existing is WindowsNode.Link && !isLinkOpened),
         )
-        val refusal = refusals.firstOrNull { (_, isRefused) -> isRefused }?.first
+        val refusal = refusals.firstOrNull { [_, isRefused] -> isRefused }?.first
         return refusal?.let { code -> NativeResult.failure(code) }
             ?: handleOf(existing ?: created(directory, name, isDirectoryWanted))
     }

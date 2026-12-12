@@ -36,7 +36,7 @@ public suspend fun WritableProvider.seed(seed: ProviderSeed) {
         val created = createDirectory(RelativePath.parse(directory))
         if (created is ProviderResult.Failure) throw ContractViolation("The seed directory was refused: $created")
     }
-    seed.files.forEach { (path, content) ->
+    seed.files.forEach { [path, content] ->
         val written = write(
             path = RelativePath.parse(path),
             chunks = flowOf(content),

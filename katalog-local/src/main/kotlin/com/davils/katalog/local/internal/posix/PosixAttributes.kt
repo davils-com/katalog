@@ -70,7 +70,7 @@ internal object PosixAttributes {
             NodeKind.Directory to attributes.isDirectory,
             NodeKind.File to attributes.isRegularFile,
         )
-        val found = kinds.firstOrNull { (_, isKind) -> isKind } ?: return NodeKind.Other
+        val found = kinds.firstOrNull { [_, isKind] -> isKind } ?: return NodeKind.Other
         return found.first
     }
 }

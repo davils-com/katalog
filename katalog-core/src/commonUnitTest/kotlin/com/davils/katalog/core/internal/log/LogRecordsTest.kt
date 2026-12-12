@@ -101,7 +101,7 @@ class LogRecordsTest : FunSpec({
                 mounts.refused(MEMORY, UNAVAILABLE_FAILURE)
                 mounts.detached(MEMORY)
             }
-            val (attached, refused, detached) = records
+            val [attached, refused, detached] = records
             attached.shouldBeAbout(LogLevel.Info, MOUNTS)
             attached.flag(ARCHIVE_KEY) shouldBe true
             attached.flag(WATCHED_KEY) shouldBe false
@@ -193,7 +193,7 @@ class LogRecordsTest : FunSpec({
         }
 
         test("tells a broken limit and refused names") {
-            val (exceeded, names) = recorded {
+            val [exceeded, names] = recorded {
                 access.exceeded(scheme = MEMORY, limit = FileLimit.FileSize, actual = ACTUAL, allowed = ALLOWED)
                 access.namesRefused(MEMORY, NAMES.toInt())
             }
@@ -218,7 +218,7 @@ class LogRecordsTest : FunSpec({
 
     context("the appenders") {
         test("tell a rotation and a failed rotation") {
-            val (rotated, failed) = recorded {
+            val [rotated, failed] = recorded {
                 appends.rotated(MEMORY, keep = KEEP.toInt())
                 appends.rotationFailed(MEMORY, UNAVAILABLE_FAILURE)
             }

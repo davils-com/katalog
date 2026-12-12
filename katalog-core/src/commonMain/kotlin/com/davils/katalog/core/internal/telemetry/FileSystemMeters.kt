@@ -82,7 +82,7 @@ internal class FileSystemMeters(registry: MeterRegistry) {
     }
 
     fun watchers(counts: Map<String, Int>) {
-        counts.forEach { (state, count) ->
+        counts.forEach { [state, count] ->
             val gauge = watchers.with(state)
             gauge.set(count.toDouble())
         }

@@ -30,7 +30,7 @@ private val capabilities: Set<ProviderCapability> = setOf(
 )
 
 class OpfsProviderContractTest : FunSpec({
-    mapOf("with the move of the browser" to true, "with a copy and a deletion" to false).forEach { (label, isNative) ->
+    mapOf("with the move of the browser" to true, "with a copy and a deletion" to false).forEach { [label, isNative] ->
         context("the provider contract $label") {
             val contract = ProviderContract(OpfsFixture(isMoveSupported = isNative), capabilities)
             contract.checks().forEach { check ->

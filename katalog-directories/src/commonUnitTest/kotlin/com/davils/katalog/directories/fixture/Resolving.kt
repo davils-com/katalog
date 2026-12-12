@@ -36,5 +36,5 @@ internal fun resolved(
 }
 
 internal fun environmentOf(variables: Map<String, String>): Environment = environment {
-    variables.forEach { (name, value) -> variable(name = name, value = value) }
+    variables.forEach { [name, value] -> variable(name = name, value = value) }
 }

@@ -56,7 +56,7 @@ internal class MemoryDisk(
         hooks.add(call to hook)
     }
 
-    fun count(call: DiskCall): Int = calls.count { (made, _) -> made == call }
+    fun count(call: DiskCall): Int = calls.count { [made, _] -> made == call }
 
     override fun createRoot(path: HostPath, isOwnerOnly: Boolean): HostResult<Unit> = checked(
         DiskCall.CreateRoot,
@@ -206,7 +206,7 @@ internal class MemoryDisk(
 
     private fun <T> checked(call: DiskCall, name: String, action: () -> HostResult<T>): HostResult<T> {
         calls.add(call to name)
-        hooks.filter { (hooked, _) -> hooked == call }.forEach { (_, hook) -> hook(name) }
+        hooks.filter { [hooked, _] -> hooked == call }.forEach { [_, hook] -> hook(name) }
         val planned = failures.firstOrNull { plan -> plan.call == call && (plan.name == null || plan.name == name) }
         if (planned == null) return action()
         if (planned.used()) failures.remove(planned)

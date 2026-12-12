@@ -49,7 +49,7 @@ internal object OpfsPaths {
         }
 
     private fun checked(listing: OpfsListing): OpfsListing {
-        val (valid, invalid) = listing.entries.partition { entry -> OpfsNames.isValid(entry.name) }
+        val [valid, invalid] = listing.entries.partition { entry -> OpfsNames.isValid(entry.name) }
         return OpfsListing(entries = valid, hasMore = false, refused = listing.refused + invalid.size)
     }
 

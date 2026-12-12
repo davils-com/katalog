@@ -49,7 +49,7 @@ internal class MemoryOpfsDirectory(private val opfs: MemoryOpfs, val node: Memor
     }
 
     override suspend fun entries(limit: Int): BrowserResult<OpfsListing> = opfs.locked {
-        val all = node.children.map { (child, entry) -> OpfsEntry(child, kindOf(entry)) }
+        val all = node.children.map { [child, entry] -> OpfsEntry(child, kindOf(entry)) }
         val listing = OpfsListing(entries = all.take(limit), hasMore = all.size > limit, refused = 0)
         BrowserResult.Ok(listing).takeIf { node.isAttached } ?: MemoryOpfs.NOT_FOUND
     }

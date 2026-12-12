@@ -75,7 +75,7 @@ internal class RefreshRun(
         while (level.isNotEmpty()) {
             val listed = listedLevel(level)
             val isDescending = request.isRecursive && depth < request.maxDepth
-            val next = listed.flatMap { (path, listing) ->
+            val next = listed.flatMap { [path, listing] ->
                 applied(path = path, listing = listing, isIgnored = isIgnored, events = events)
             }
             level = next.takeIf { isDescending }.orEmpty()

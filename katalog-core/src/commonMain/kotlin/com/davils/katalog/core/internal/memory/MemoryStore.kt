@@ -77,8 +77,8 @@ internal class MemoryStore(private val configuration: MemoryProviderConfiguratio
     fun listing(node: MemoryNode): ProviderResult<List<DirectoryEntry>> {
         val directory = node as? MemoryNode.Directory
             ?: return ProviderResult.Failure(FileFailure.WrongKind(expected = FileKind.Directory, actual = node.kind))
-        val visible = directory.entries.filterNot { (name, _) -> ReservedNames.isStaging(name) }
-        return ProviderResult.Success(visible.map { (name, child) -> DirectoryEntry(name, child.attributes()) })
+        val visible = directory.entries.filterNot { [name, _] -> ReservedNames.isStaging(name) }
+        return ProviderResult.Success(visible.map { [name, child] -> DirectoryEntry(name, child.attributes()) })
     }
 
     fun content(node: MemoryNode): ProviderResult<ByteString> {
@@ -192,7 +192,7 @@ internal class MemoryStore(private val configuration: MemoryProviderConfiguratio
 
     private fun relocated(found: Located, source: RelativePath, target: RelativePath): ProviderResult<FileAttributes> {
         val node = found.node
-        return slot(target, FileFailure.TargetInsideSource).map { (directory, name) ->
+        return slot(target, FileFailure.TargetInsideSource).map { [directory, name] ->
             tree.remove(directory = found.directory, name = found.name, node = node)
             tree.put(directory, name, node)
             hints.moved(from = source, to = target)

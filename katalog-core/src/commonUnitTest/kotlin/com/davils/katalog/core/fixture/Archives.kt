@@ -23,6 +23,6 @@ const val ARCHIVE_MAGIC: String = "ARCHIVE\n"
 const val ARCHIVE_SEPARATOR: Char = '='
 
 fun archiveOf(vararg entries: Pair<String, String>): ByteString {
-    val lines = entries.joinToString("\n") { (name, content) -> "$name$ARCHIVE_SEPARATOR$content" }
+    val lines = entries.joinToString("\n") { [name, content] -> "$name$ARCHIVE_SEPARATOR$content" }
     return (ARCHIVE_MAGIC + lines).encodeToByteString()
 }

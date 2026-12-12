@@ -29,7 +29,7 @@ internal class OpfsTree(private val backend: OpfsBackend, private val root: Rela
     }
 
     suspend fun remainingBytes(): Long {
-        val (usage, quota) = backend.estimate().valueOrNull() ?: return 0
+        val [usage, quota] = backend.estimate().valueOrNull() ?: return 0
         return (quota - usage).coerceAtLeast(0)
     }
 

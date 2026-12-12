@@ -63,7 +63,7 @@ class JdkFailuresTest : FunSpec({
                 IllegalStateException(NAME) to HostFailure.Io,
             )
 
-            expected.forEach { (exception, failure) -> JdkFailures.of(exception) shouldBe failure }
+            expected.forEach { [exception, failure] -> JdkFailures.of(exception) shouldBe failure }
         }
     }
 

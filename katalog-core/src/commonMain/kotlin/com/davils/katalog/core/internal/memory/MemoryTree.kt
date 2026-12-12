@@ -87,13 +87,13 @@ internal class MemoryTree(private val clock: Clock, private val maxNodes: Int, p
     private fun count(node: MemoryNode) {
         nodes += 1
         bytes += node.size
-        (node as? MemoryNode.Directory)?.run { entries.forEach { (_, child) -> count(child) } }
+        (node as? MemoryNode.Directory)?.run { entries.forEach { [_, child] -> count(child) } }
     }
 
     private fun forget(node: MemoryNode) {
         nodes -= 1
         bytes -= node.size
-        (node as? MemoryNode.Directory)?.run { entries.forEach { (_, child) -> forget(child) } }
+        (node as? MemoryNode.Directory)?.run { entries.forEach { [_, child] -> forget(child) } }
     }
 
     companion object {

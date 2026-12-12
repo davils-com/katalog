@@ -48,13 +48,13 @@ internal class PendingHints(private val root: Path, private val maxDepth: Int, p
     }
 
     fun drain(): List<RefreshRequest> {
-        val requests = pending.mapNotNull { (path, isRecursive) -> requestOf(path, isRecursive) }
+        val requests = pending.mapNotNull { [path, isRecursive] -> requestOf(path, isRecursive) }
         pending.clear()
         return requests
     }
 
     private fun touch(path: RelativePath, isRecursive: Boolean) {
-        val isCovered = pending.any { (known, isKnownRecursive) -> isKnownRecursive && path.startsWith(known) }
+        val isCovered = pending.any { [known, isKnownRecursive] -> isKnownRecursive && path.startsWith(known) }
         if (isCovered) return
         if (isRecursive) pending.keys.removeAll { known -> known.startsWith(path) }
         pending[path] = isRecursive || pending[path] == true

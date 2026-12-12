@@ -87,7 +87,7 @@ internal class DirectoryChangesWatcher private constructor(
 
         private fun hintsOf(records: List<Pair<Int, String>>?): List<WatchHint> {
             if (records == null) return overflow
-            return records.mapNotNull { (action, name) -> hintOf(action, name) }
+            return records.mapNotNull { [action, name] -> hintOf(action, name) }
         }
 
         private fun hintOf(action: Int, name: String): WatchHint? {

@@ -240,7 +240,7 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
             Closing(appenders, providers, archive)
         }
         appends.logged(closing.appenders)
-        closing.providers.forEach { (mount, failure) -> detached(mount, failure) }
+        closing.providers.forEach { [mount, failure] -> detached(mount, failure) }
         closing.archive?.let { cause -> log.mounts.archiveCloseFailed(cause) }
         log.mounts.closed()
     }

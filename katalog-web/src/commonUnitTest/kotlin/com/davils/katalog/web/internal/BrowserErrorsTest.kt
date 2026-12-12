@@ -43,7 +43,7 @@ class BrowserErrorsTest : FunSpec({
                 "NotSupportedError" to BrowserFailure.Unavailable,
                 UNAVAILABLE_NAME to BrowserFailure.Unavailable,
                 BUSY_NAME to BrowserFailure.Busy,
-            ).forEach { (name, failure) -> browserFailureOf(name) shouldBe failure }
+            ).forEach { [name, failure] -> browserFailureOf(name) shouldBe failure }
         }
 
         test("map an unknown or missing name to a plain failure") {

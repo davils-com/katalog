@@ -31,8 +31,8 @@ internal object ZipReader {
             builder.offer(record = record, dataOffset = dataOffset)
             record.headerOffset + location.prepended to dataOffset + record.compressedSize
         }
-        val ordered = spans.sortedBy { (start, _) -> start }
-        ordered.zipWithNext().forEach { (before, after) ->
+        val ordered = spans.sortedBy { [start, _] -> start }
+        ordered.zipWithNext().forEach { [before, after] ->
             if (after.first < before.second) corrupt(Defect.OverlappingEntries)
         }
         return builder.build(sourceSize = source.size, prepended = location.prepended)

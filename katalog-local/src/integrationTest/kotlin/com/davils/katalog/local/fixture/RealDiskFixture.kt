@@ -38,7 +38,7 @@ internal class RealDiskFixture(private val dispatcher: CoroutineContext = Dispat
     private fun seeded(seed: ProviderSeed): Path {
         val directory = Files.createTempDirectory("katalog-contract").toRealPath()
         seed.directories.forEach { relative -> Files.createDirectories(directory.resolve(relative)) }
-        seed.files.forEach { (relative, content) ->
+        seed.files.forEach { [relative, content] ->
             val file = directory.resolve(relative)
             Files.createDirectories(file.parent)
             Files.write(file, content.toByteArray())

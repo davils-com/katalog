@@ -60,7 +60,7 @@ internal object JdkFailures {
 
     fun of(exception: Exception): HostFailure {
         if (isNoSpace(exception)) return HostFailure.NoSpace
-        return mappings.firstOrNull { (type, _) -> type.isInstance(exception) }.failureOrIo()
+        return mappings.firstOrNull { [type, _] -> type.isInstance(exception) }.failureOrIo()
     }
 
     private fun isNoSpace(exception: Exception): Boolean {

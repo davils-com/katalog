@@ -215,7 +215,7 @@ public class OpfsProvider internal constructor(
      * @since 1.0.0
      */
     public suspend fun usage(): ProviderResult<OpfsUsage> = open(RelativePath.EMPTY, NOT_FOUND) {
-        OpfsFailures.provided(seams.backend.estimate(), FileOperation.Read).map { (usage, quota) ->
+        OpfsFailures.provided(seams.backend.estimate(), FileOperation.Read).map { [usage, quota] ->
             OpfsUsage(usedBytes = usage, quotaBytes = quota)
         }
     }

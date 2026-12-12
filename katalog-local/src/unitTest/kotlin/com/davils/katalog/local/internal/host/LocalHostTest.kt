@@ -116,7 +116,7 @@ class LocalHostTest : FunSpec({
             disk.file(root, ReservedNames.staging("pending"))
             val host = hostOf(disk)
 
-            val (entries, refused) = host.list(emptyList()).value()
+            val [entries, refused] = host.list(emptyList()).value()
 
             entries.map { entry -> entry.name } shouldBe listOf("a", "b")
             refused shouldBe 1
@@ -130,7 +130,7 @@ class LocalHostTest : FunSpec({
             disk.file(root, "other")
             val host = hostOf(disk, root = windowsRoot)
 
-            val (entries, refused) = host.list(emptyList()).value()
+            val [entries, refused] = host.list(emptyList()).value()
 
             entries.map { entry -> entry.name } shouldBe listOf("other")
             refused shouldBe 2

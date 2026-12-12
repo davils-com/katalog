@@ -81,7 +81,7 @@ class NamesTest : FunSpec({
             "trailing." to UnsafeEntryReason.TrailingDotOrSpace,
             "trailing " to UnsafeEntryReason.TrailingDotOrSpace,
             "a".repeat(HOST_LIMIT + 1) to UnsafeEntryReason.SegmentTooLong,
-        ).forEachIndexed { index, (name, reason) ->
+        ).forEachIndexed { index, [name, reason] ->
             test("as $reason, case $index") {
                 reasonOf(name) shouldBe reason
             }

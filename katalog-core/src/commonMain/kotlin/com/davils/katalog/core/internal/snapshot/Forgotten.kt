@@ -32,7 +32,7 @@ internal class Forgotten(entries: List<Remembered>) {
         val prefix = folded + KEY_SEPARATOR
         val moved = entries
             .filter { entry -> entry.key.startsWith(prefix) }
-            .map { (key, stamp, attributes) -> Remembered(key.substring(prefix.length), stamp, attributes) }
+            .map { [key, stamp, attributes] -> Remembered(key.substring(prefix.length), stamp, attributes) }
         return Forgotten(moved).takeIf { moved.isNotEmpty() }
     }
 

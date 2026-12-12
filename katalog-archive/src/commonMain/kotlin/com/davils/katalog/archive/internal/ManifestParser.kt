@@ -48,7 +48,7 @@ internal object ManifestParser {
         val main = parsed.first()
         return JarManifest(
             mainAttributes = plain(main),
-            sections = named.entries.associate { (key, attributes) ->
+            sections = named.entries.associate { [key, attributes] ->
                 key to plain(attributes)
             },
         )
@@ -95,7 +95,7 @@ internal object ManifestParser {
 
     private fun attributesOf(lines: List<String>, maxAttributes: Int): OrderedMap<String, Pair<String, String>> {
         val attributes = OrderedMap<String, Pair<String, String>>()
-        lines.mapNotNull(::attributeOf).forEach { (name, value) ->
+        lines.mapNotNull(::attributeOf).forEach { [name, value] ->
             val key = name.lowercase()
             val spelling = attributes.getOrPut(key) { name to value }.first
             attributes[key] = spelling to value
@@ -112,7 +112,7 @@ internal object ManifestParser {
     ) {
         val declared = section[NAME] ?: return
         val target = named.getOrPut(declared.second) { OrderedMap() }
-        section.entries.filter { (key, _) -> key != NAME }.forEach { (key, attribute) ->
+        section.entries.filter { [key, _] -> key != NAME }.forEach { [key, attribute] ->
             val spelling = target.getOrPut(key) { attribute }.first
             target[key] = spelling to attribute.second
         }
@@ -129,5 +129,5 @@ internal object ManifestParser {
         character.code < ASCII_LIMIT && (character.isLetterOrDigit() || character in NAME_PUNCTUATION)
 
     private fun plain(attributes: OrderedMap<String, Pair<String, String>>): Map<String, String> =
-        attributes.entries.associate { (_, attribute) -> attribute }
+        attributes.entries.associate { [_, attribute] -> attribute }
 }

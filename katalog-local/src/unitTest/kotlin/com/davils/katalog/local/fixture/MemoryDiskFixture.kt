@@ -28,7 +28,7 @@ internal object MemoryDiskFixture : ProviderFixture {
         val disk = MemoryDisk()
         val root = disk.root(posixRoot)
         seed.directories.forEach { directory -> directoryOf(disk, root, directory.split('/')) }
-        seed.files.forEach { (path, content) ->
+        seed.files.forEach { [path, content] ->
             val names = path.split('/')
             val parent = directoryOf(disk, root, names.dropLast(1))
             disk.bytes(parent, names.last(), content.toByteArray())

@@ -34,7 +34,7 @@ internal class FakeWatchServiceApi : WatchServiceApi {
     var isClosed: Boolean = false
 
     fun tokenOf(names: List<String>): Long = registered.entries
-        .first { (_, registeredNames) -> registeredNames == names }
+        .first { [_, registeredNames] -> registeredNames == names }
         .key
 
     override fun register(names: List<String>): HostResult<Long> {

@@ -73,7 +73,7 @@ internal object HintCodec {
         val parts = body.split(SEPARATOR)
         val parsed = parts.mapNotNull(::pathOf)
         val paths = parsed.takeIf { parsed.size == MOVED_PARTS && parts.size == MOVED_PARTS }
-        return paths?.let { (source, target) -> ProviderHint.Moved(from = source, to = target) }
+        return paths?.let { [source, target] -> ProviderHint.Moved(from = source, to = target) }
     }
 
     private fun pathOf(text: String): RelativePath? = RelativePath.parseOrNull(text)?.takeIf { path ->

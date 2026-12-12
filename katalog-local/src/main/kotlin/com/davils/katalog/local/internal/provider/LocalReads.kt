@@ -38,7 +38,7 @@ internal object LocalReads {
     fun listed(host: LocalHost, names: List<String>): ProviderResult<List<DirectoryEntry>> =
         when (val listing = host.list(names)) {
             is HostResult.Ok -> ProviderResult.Success(
-                listing.value.entries.map { (name, attributes) ->
+                listing.value.entries.map { [name, attributes] ->
                     val converted = LocalWrites.attributesOf(
                         host = host,
                         names = names + name,

@@ -186,8 +186,8 @@ public value class FilePermissions(public val bits: Int) {
         public fun parse(symbolic: String): FilePermissions? {
             if (symbolic.length != FilePermission.POSIX.size) return null
             val pairs = FilePermission.POSIX.zip(symbolic.toList())
-            val isValid = pairs.all { (permission, symbol) -> symbol == permission.symbol || symbol == NO_SYMBOL }
-            val set = pairs.mapNotNull { (permission, symbol) -> permission.takeIf { symbol == permission.symbol } }
+            val isValid = pairs.all { [permission, symbol] -> symbol == permission.symbol || symbol == NO_SYMBOL }
+            val set = pairs.mapNotNull { [permission, symbol] -> permission.takeIf { symbol == permission.symbol } }
             return of(set).takeIf { isValid }
         }
     }
