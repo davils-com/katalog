@@ -1,0 +1,16 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:katalog-files>
+final object com.davils.katalog.files.unicode/UnicodeNormalization { // com.davils.katalog.files.unicode/UnicodeNormalization|null[0]
+    final const val MAX_TEXT_LENGTH // com.davils.katalog.files.unicode/UnicodeNormalization.MAX_TEXT_LENGTH|{}MAX_TEXT_LENGTH[0]
+        final fun <get-MAX_TEXT_LENGTH>(): kotlin/Int // com.davils.katalog.files.unicode/UnicodeNormalization.MAX_TEXT_LENGTH.<get-MAX_TEXT_LENGTH>|<get-MAX_TEXT_LENGTH>(){}[0]
+
+    final fun composed(kotlin/String): kotlin/String // com.davils.katalog.files.unicode/UnicodeNormalization.composed|composed(kotlin.String){}[0]
+    final fun decomposed(kotlin/String): kotlin/String // com.davils.katalog.files.unicode/UnicodeNormalization.decomposed|decomposed(kotlin.String){}[0]
+    final fun isComposed(kotlin/String): kotlin/Boolean // com.davils.katalog.files.unicode/UnicodeNormalization.isComposed|isComposed(kotlin.String){}[0]
+}

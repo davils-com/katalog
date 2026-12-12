@@ -86,6 +86,7 @@ kreate {
             enabled = isRoot
             members = setOf(
                 ":",
+                ":katalog-files",
                 ":katalog-directories",
                 ":katalog-core",
                 ":katalog-local",

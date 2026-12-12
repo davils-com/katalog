@@ -1,0 +1,8 @@
+public final class com/davils/katalog/files/unicode/UnicodeNormalization {
+	public static final field INSTANCE Lcom/davils/katalog/files/unicode/UnicodeNormalization;
+	public static final field MAX_TEXT_LENGTH I
+	public final fun composed (Ljava/lang/String;)Ljava/lang/String;
+	public final fun decomposed (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isComposed (Ljava/lang/String;)Z
+}
+

@@ -137,6 +137,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "katalog"
 
+include(":katalog-files")
 include(":katalog-directories")
 include(":katalog-core")
 include(":katalog-local")

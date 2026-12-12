@@ -26,6 +26,7 @@ kreate {
 
 dependencies {
     constraints {
+        api(project(":katalog-files"))
         api(project(":katalog-directories"))
         api(project(":katalog-core"))
         api(project(":katalog-local"))
