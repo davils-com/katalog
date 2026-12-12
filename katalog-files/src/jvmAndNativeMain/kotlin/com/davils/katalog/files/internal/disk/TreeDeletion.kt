@@ -16,12 +16,28 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.DiskLimits
 import com.davils.katalog.files.FileError
-import com.davils.katalog.files.LocalFilesConfiguration
 
-internal class TreeDeletion(private val configuration: LocalFilesConfiguration) {
+internal class TreeDeletion(private val configuration: DiskLimits) {
     private val frames = ArrayList<Frame>()
     private var count: Int = 0
+
+    fun entryDeleted(parent: DirectoryHandle, name: String): Raw<Int> {
+        val found = parent.attributes(name, isFollowingLinks = false)
+        if (found.errorOrNull() == FileError.NotFound) return Raw.Ok(0)
+        return found.then { attributes ->
+            when (attributes.isDirectory) {
+                true -> deleted(parent, name)
+                false -> counted(parent.delete(name, isDirectory = false)).map { count }
+            }
+        }
+    }
+
+    fun cleared(directory: DirectoryHandle): Raw<Int> = directory.names(configuration.maxListEntries).then { names ->
+        val start: Raw<Int> = Raw.Ok(count)
+        names.fold(start) { outcome, name -> outcome.then { entryDeleted(directory, name) } }
+    }
 
     fun deleted(parent: DirectoryHandle, name: String): Raw<Int> {
         var outcome = pushed(parent, name)

@@ -28,6 +28,8 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.text.SafeText
 
+private const val EXTENSION_DOT: String = "."
+
 /**
  * A path of the operating system, absolute or relative, written in the [style] of that system: the multiplatform
  * counterpart of `java.nio.file.Path`.
@@ -39,7 +41,7 @@ import com.davils.kore.core.text.SafeText
  * without the prefix; the device namespace, `\\.\` and `\??\`, is refused.
  *
  * Parsing collapses repeated separators, drops a trailing separator, reads `/` as `\` on Windows and writes a drive
- * letter in upper case, but it keeps `.` and `..`; [normalize] removes them. A name never holds NUL or an unpaired
+ * letter in upper case, but it keeps `.` and `..`; [normalized] removes them. A name never holds NUL or an unpaired
  * surrogate and is at most [FileLimits.MAX_NAME_LENGTH] long; on Windows it also never holds a control character or
  * one of `< > : " | ? *`, never ends with a dot or a space and is never the name of a device, such as `CON`, `NUL.txt`
  * or `COM1`, because Windows would read such a name as another file or a device. A POSIX name may hold any other
@@ -127,6 +129,27 @@ public class FilePath internal constructor(
             names = listOf(last),
         )
     }
+
+    /**
+     * The last name without its extension, such as `config` for `config.yaml` and `archive.tar` for
+     * `archive.tar.gz`; a name that starts with its only dot, such as `.bashrc`, has no extension. Empty for a root
+     * and for the empty path.
+     *
+     * @since 2.0.0
+     */
+    public val stem: String get() = PathNames.stemOf(name.orEmpty())
+
+    /**
+     * The extension of the last name without its dot, such as `yaml` for `config.yaml`, or the empty text when the
+     * name has none.
+     *
+     * @since 2.0.0
+     */
+    public val extension: String
+        get() {
+            val withDot = name.orEmpty().removePrefix(stem)
+            return withDot.removePrefix(EXTENSION_DOT)
+        }
 
     /**
      * The path one name up: `null` for a root, for the empty path and for a single relative name, whose parent is
@@ -227,7 +250,7 @@ public class FilePath internal constructor(
      * @return the normalised path.
      * @since 2.0.0
      */
-    public fun normalize(): FilePath {
+    public fun normalized(): FilePath {
         val normalized = PathAlgebra.normalized(names, canClimb = PathAlgebra.canClimb(root))
         return FilePath(style = style, root = root, names = normalized)
     }
@@ -283,28 +306,76 @@ public class FilePath internal constructor(
     }
 
     /**
-     * Returns the relative path that leads from this path to [other], so that `resolve(relativize(other))` names the
-     * same location as [other].
+     * Returns the relative path that leads from [base] to this path, so that `base.resolve(relativeTo(base))` names
+     * the same location as this path, such as `app/config.yaml` for `/etc/app/config.yaml` relative to `/etc`.
      *
-     * Both paths are normalised first. They must have the same root, or none; this path must not climb out with `..`
-     * where [other] does not, since the name to climb back into is unknown without the disk.
+     * Both paths are normalised first. They must have the same root, or none; [base] must not climb out with `..`
+     * where this path does not, since the name to climb back into is unknown without the disk.
      *
-     * @param other the path to reach.
-     * @return the relative path from this path to [other], empty when both are the same.
+     * @param base the path to start from.
+     * @return the relative path from [base] to this path, empty when both are the same.
      * @throws IllegalArgumentException if the styles or the roots differ or the way cannot be written without the
      * disk.
      * @since 2.0.0
      */
-    public fun relativize(other: FilePath): FilePath {
-        require(other.style == style && other.root == root) { "Only paths of the same style and root relativize" }
-        val relative = PathAlgebra.relativeNames(from = normalize().names, to = other.normalize().names)
-        requireNotNull(relative) { "The way from this path to the other climbs above a name that is unknown" }
+    public fun relativeTo(base: FilePath): FilePath {
+        require(base.style == style && base.root == root) { "Only paths of the same style and root relativize" }
+        val relative = PathAlgebra.relativeNames(from = base.normalized().names, to = normalized().names)
+        requireNotNull(relative) { "The way from the base to this path climbs above a name that is unknown" }
         val result = FilePath(style = style, root = null, names = relative)
         require(result.text.length <= FileLimits.MAX_PATH_LENGTH) {
             "The relative path would be longer than ${FileLimits.MAX_PATH_LENGTH} characters"
         }
         return result
     }
+
+    /**
+     * Returns this path with the extension of its last name replaced by [extension], such as `config.bak` for
+     * `config.yaml` and `withExtension("bak")`; the empty extension removes it, and a name without one gains it.
+     *
+     * @param extension the new extension, without its dot.
+     * @return the path with the new extension.
+     * @throws IllegalArgumentException if the path has no name, or the new name is no name of [style], such as one
+     * with a separator.
+     * @since 2.0.0
+     */
+    public fun withExtension(extension: String): FilePath {
+        val current = requireNotNull(name) { "Only a path with a name has an extension" }
+        val suffix = (EXTENSION_DOT + extension).takeIf { extension.isNotEmpty() }.orEmpty()
+        val renamed = PathNames.stemOf(current) + suffix
+        require(PathNames.problemOf(renamed, style) == null) { "The extension makes the name invalid" }
+        return FilePath(style = style, root = root, names = names.dropLast(1) + renamed)
+    }
+
+    /**
+     * Returns [other] resolved against this path, as [resolve] does: `disk.home / ".config" / "app"`.
+     *
+     * @param other the text of the path to resolve.
+     * @return the resolved path.
+     * @throws IllegalArgumentException if [other] is no path of [style] or the result would be too long.
+     * @since 2.0.0
+     */
+    public operator fun div(other: String): FilePath = resolve(other)
+
+    /**
+     * Returns [other] resolved against this path, as [resolve] does.
+     *
+     * @param other the path to resolve.
+     * @return the resolved path.
+     * @throws IllegalArgumentException if [other] has another style or the result would be too long.
+     * @since 2.0.0
+     */
+    public operator fun div(other: FilePath): FilePath = resolve(other)
+
+    /**
+     * Returns whether the names of this path match [glob], such as `config matches glob("*.yaml")` for a relative
+     * `config.yaml`; the root is ignored.
+     *
+     * @param glob the pattern.
+     * @return `true` if the pattern matches.
+     * @since 2.0.0
+     */
+    public infix fun matches(glob: Glob): Boolean = glob.matches(this)
 
     /**
      * Returns the `file:` URI of this absolute path, as RFC 8089 writes it: `file:///home/ada/a.txt`,
@@ -408,22 +479,6 @@ public class FilePath internal constructor(
          */
         public fun problemOfName(name: String, style: PathStyle = PathStyle.current): FilePathProblem? =
             PathNames.problemOf(name, style)
-
-        /**
-         * Joins [first] and [more] with the separator of the running program and parses the result, as
-         * `java.nio.file.Path.of` does.
-         *
-         * @param first the first part of the path.
-         * @param more the further parts, each one or more names.
-         * @return the parsed path.
-         * @throws IllegalArgumentException if the joined text is no path of the running program.
-         * @since 2.0.0
-         */
-        public fun of(first: String, vararg more: String): FilePath {
-            val style = PathStyle.current
-            val parts = listOf(first) + more
-            return parse(parts.joinToString(separator = style.separator.toString()), style)
-        }
 
         /**
          * Reads the `file:` URI [uri] as an absolute path of [style].

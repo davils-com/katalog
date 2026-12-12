@@ -19,6 +19,7 @@ module com.davils.katalog.files {
     requires transitive com.davils.kore.core;
     requires transitive com.davils.knot.platform;
     requires transitive kotlinx.coroutines.core;
+    requires transitive kotlinx.io.core;
 
     exports com.davils.katalog.files;
     exports com.davils.katalog.files.unicode;

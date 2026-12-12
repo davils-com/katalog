@@ -21,26 +21,13 @@ package com.davils.katalog.files
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
-/**
- * A file store, a mounted file system or a volume, the counterpart of `java.nio.file.FileStore`.
- *
- * The space is a snapshot taken when the store was read.
- *
- * @property name the name of the store, such as the device of a mount or the label of a volume.
- * @property type the type of the store, such as `ext4`, `apfs` or `NTFS`, or an empty text where none is known.
- * @property isReadOnly whether the store is mounted read-only.
- * @property totalSpace the size of the store in bytes.
- * @property usableSpace the bytes the running program may still write.
- * @property unallocatedSpace the bytes no file uses.
- * @since 2.0.0
- */
-public class FileStore internal constructor(
-    public val name: String,
-    public val type: String,
-    public val isReadOnly: Boolean,
-    public val totalSpace: Long,
-    public val usableSpace: Long,
-    public val unallocatedSpace: Long,
+internal class FileStore(
+    val name: String,
+    val type: String,
+    val isReadOnly: Boolean,
+    val totalSpace: Long,
+    val usableSpace: Long,
+    val unallocatedSpace: Long,
 ) {
     private val facts: List<Any> get() = listOf(name, type, isReadOnly, totalSpace, usableSpace, unallocatedSpace)
 

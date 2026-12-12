@@ -17,7 +17,8 @@
 package com.davils.katalog.files
 
 /**
- * Why an operation of [LocalFiles] failed.
+ * Why an operation of a [Disk] failed, as [FileException.error] tells; [FileException.remedy] says what to do
+ * about it.
  *
  * @since 2.0.0
  */
@@ -130,7 +131,8 @@ public enum class FileError {
     InvalidPath,
 
     /**
-     * An operation of a [SecureDirectory] would leave its directory, through `..`, an absolute path or a link.
+     * An operation inside [DiskDirectory.confined] would leave its directory, through `..`, an absolute path or a
+     * link.
      *
      * @since 2.0.0
      */
@@ -144,7 +146,7 @@ public enum class FileError {
     MalformedText,
 
     /**
-     * The operation would grow past a limit of [FilesLimits] or of the configuration.
+     * The operation would grow past a limit of [DiskLimits] or of a [FileLimits].
      *
      * @since 2.0.0
      */
@@ -172,7 +174,7 @@ public enum class FileError {
     Unsupported,
 
     /**
-     * Any other failure of the operating system; [FilesResult.Failure.systemCode] holds its code where one is known.
+     * Any other failure of the operating system; [FileException.systemCode] holds its code where one is known.
      *
      * @since 2.0.0
      */

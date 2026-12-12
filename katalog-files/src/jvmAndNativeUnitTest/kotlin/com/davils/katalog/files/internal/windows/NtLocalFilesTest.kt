@@ -16,38 +16,33 @@
 
 package com.davils.katalog.files.internal.windows
 
+import com.davils.katalog.files.Disk
 import com.davils.katalog.files.DosAttribute
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FilePath
-import com.davils.katalog.files.LocalFiles
-import com.davils.katalog.files.OpenOption
 import com.davils.katalog.files.PathStyle
-import com.davils.katalog.files.appendText
-import com.davils.katalog.files.createDirectory
-import com.davils.katalog.files.createLink
-import com.davils.katalog.files.createSymbolicLink
+import com.davils.katalog.files.append
+import com.davils.katalog.files.create
 import com.davils.katalog.files.delete
 import com.davils.katalog.files.deleteRecursively
-import com.davils.katalog.files.files
-import com.davils.katalog.files.getOrThrow
+import com.davils.katalog.files.disk
+import com.davils.katalog.files.failing
 import com.davils.katalog.files.internal.windows.fixture.FakeNtApi
 import com.davils.katalog.files.internal.windows.fixture.NtBackend
 import com.davils.katalog.files.internal.windows.fixture.NtFixture
 import com.davils.katalog.files.isHidden
-import com.davils.katalog.files.isSameFile
+import com.davils.katalog.files.isSameAs
 import com.davils.katalog.files.list
-import com.davils.katalog.files.move
-import com.davils.katalog.files.open
-import com.davils.katalog.files.readSymbolicLink
 import com.davils.katalog.files.readText
 import com.davils.katalog.files.realPath
 import com.davils.katalog.files.setDosAttribute
-import com.davils.katalog.files.shouldFailWith
-import com.davils.katalog.files.writeText
+import com.davils.katalog.files.write
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 
 private const val SECOND: String = "b.txt"
 private const val FILE_NAME: String = "a.txt"
@@ -61,41 +56,43 @@ private val DATA: FilePath = windows("C:\\data")
 private val FILE: FilePath = windows("C:\\data\\a.txt")
 
 class NtLocalFilesTest : FunSpec({
-    val configuration = files().configuration
+    val configuration = disk().configuration
 
-    fun windowsFiles(api: FakeNtApi): LocalFiles = LocalFiles(configuration = configuration, backend = NtBackend(api))
+    fun windowsDisk(api: FakeNtApi): Disk = Disk(configuration = configuration, backend = NtBackend(api))
 
     context("content") {
         test("writes, appends and reads a file through the confined handles") {
             val fixture = NtFixture()
-            val files = windowsFiles(fixture.api)
+            val disk = windowsDisk(fixture.api)
+            val file = disk.file(FILE)
 
-            files.writeText(FILE, TEXT).getOrThrow()
-            files.appendText(FILE, MORE).getOrThrow()
+            file.write(TEXT)
+            file.append(MORE)
 
-            files.readText(FILE).getOrThrow() shouldBe TEXT + MORE
+            file.readText() shouldBe TEXT + MORE
             fixture.api.openHandles shouldBe 0
         }
 
         test("reports a missing file") {
-            windowsFiles(NtFixture().api).readText(FILE) shouldFailWith FileError.NotFound
+            val missing = windowsDisk(NtFixture().api).file(FILE)
+            failing(FileError.NotFound) { missing.readText() }
         }
     }
 
     context("entries") {
         test("creates, lists, moves and deletes entries") {
             val fixture = NtFixture()
-            val files = windowsFiles(fixture.api)
-            val child = DATA.resolve("child")
-            val moved = DATA.resolve(SECOND)
+            val disk = windowsDisk(fixture.api)
+            val data = disk.directory(DATA)
+            val child = data.directory("child")
 
-            files.createDirectory(child).getOrThrow()
-            files.writeText(FILE, TEXT).getOrThrow()
-            files.list(DATA).getOrThrow() shouldContainExactly listOf(FILE, child)
-            files.move(source = FILE, target = moved).getOrThrow()
-            files.delete(moved).getOrThrow()
+            child.create()
+            data.file(FILE_NAME).write(TEXT)
+            data.list().map { entry -> entry.path } shouldContainExactly listOf(FILE, child.path)
+            val moved = data.file(FILE_NAME).moveTo(data.file(SECOND))
+            moved.delete()
 
-            files.list(DATA).getOrThrow() shouldContainExactly listOf(child)
+            data.list().map { entry -> entry.path } shouldContainExactly listOf(child.path)
             fixture.api.openHandles shouldBe 0
         }
 
@@ -106,9 +103,9 @@ class NtLocalFilesTest : FunSpec({
             val tree = fixture.api.directory(fixture.data, "tree")
             fixture.api.file(tree, FILE_NAME)
             fixture.api.link(parent = tree, name = "escape", target = "C:\\outside", isDirectory = true)
-            val files = windowsFiles(fixture.api)
+            val disk = windowsDisk(fixture.api)
 
-            files.deleteRecursively(DATA.resolve("tree")).getOrThrow() shouldBe ENTRIES
+            disk.directory(DATA.resolve("tree")).deleteRecursively() shouldBe ENTRIES
 
             fixture.data.children shouldBe emptyMap()
             outside.children.keys shouldContainExactly setOf("kept.txt")
@@ -118,55 +115,58 @@ class NtLocalFilesTest : FunSpec({
     context("links") {
         test("creates and reads a symbolic link and resolves the real path through it") {
             val fixture = NtFixture()
-            val files = windowsFiles(fixture.api)
-            val link = DATA.resolve("link")
-            files.writeText(FILE, TEXT).getOrThrow()
+            val disk = windowsDisk(fixture.api)
+            disk.file(FILE).write(TEXT)
 
-            files.createSymbolicLink(link, windows(FILE_NAME)).getOrThrow()
+            val link = disk.link(DATA.resolve("link")).create(windows(FILE_NAME))
 
-            val target = files.readSymbolicLink(link).getOrThrow()
-            target.toString() shouldBe FILE_NAME
-            files.realPath(link).getOrThrow() shouldBe FILE
+            link.target().toString() shouldBe FILE_NAME
+            disk.file(link.path).realPath() shouldBe FILE
         }
 
         test("creates a hard link to the same file") {
             val fixture = NtFixture()
-            val files = windowsFiles(fixture.api)
-            val second = DATA.resolve(SECOND)
-            files.writeText(FILE, TEXT).getOrThrow()
+            val disk = windowsDisk(fixture.api)
+            val file = disk.file(FILE)
+            file.write(TEXT)
 
-            files.createLink(link = second, existing = FILE).getOrThrow()
+            val second = file.hardLinkTo(disk.file(DATA.resolve(SECOND)))
 
-            files.isSameFile(FILE, second).getOrThrow() shouldBe true
+            file.isSameAs(second).shouldBeTrue()
         }
     }
 
     context("attributes of DOS") {
         test("hides a file") {
             val fixture = NtFixture()
-            val files = windowsFiles(fixture.api)
-            files.writeText(FILE, TEXT).getOrThrow()
+            val file = windowsDisk(fixture.api).file(FILE)
+            file.write(TEXT)
 
-            files.setDosAttribute(FILE, DosAttribute.Hidden, isEnabled = true).getOrThrow()
+            file.setDosAttribute(DosAttribute.Hidden, enabled = true)
 
-            files.isHidden(FILE).getOrThrow() shouldBe true
+            file.isHidden().shouldBeTrue()
         }
     }
 
     context("locks") {
         test("refuses a conflicting lock of a second channel") {
             val fixture = NtFixture()
-            val files = windowsFiles(fixture.api)
-            files.writeText(FILE, TEXT).getOrThrow()
-            val options = setOf(OpenOption.Read, OpenOption.Write)
-            val first = files.open(FILE, options).getOrThrow()
-            val second = files.open(FILE, options).getOrThrow()
+            val file = windowsDisk(fixture.api).file(FILE)
+            file.write(TEXT)
+            val first = file.open {
+                read()
+                write()
+            }
+            val second = file.open {
+                read()
+                write()
+            }
 
-            val lock = checkNotNull(first.tryLock().getOrThrow())
-            second.tryLock(isShared = true).getOrThrow() shouldBe null
-            lock.release().getOrThrow()
+            val lock = first.tryLock().shouldNotBeNull()
+            second.tryLock(shared = true).shouldBeNull()
+            lock.release()
 
-            second.tryLock(isShared = true).getOrThrow() shouldNotBe null
+            second.tryLock(shared = true).shouldNotBeNull()
             first.close()
             second.close()
             fixture.api.openHandles shouldBe 0

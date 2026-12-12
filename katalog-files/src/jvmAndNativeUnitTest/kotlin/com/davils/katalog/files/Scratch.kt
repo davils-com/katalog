@@ -17,6 +17,7 @@
 package com.davils.katalog.files
 
 import com.davils.katalog.files.internal.disk.platformBackend
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.spec.style.scopes.FunSpecContainerScope
 import io.kotest.matchers.shouldBe
@@ -26,36 +27,52 @@ internal const val SCRATCH_PREFIX: String = "files-test-"
 internal const val CONTENT: String = "content"
 internal const val OTHER_CONTENT: String = "other"
 
-internal fun files(block: LocalFilesBuilder.() -> Unit = {}): LocalFiles = localFiles(EmptyCoroutineContext, block)
+internal fun disk(block: DiskBuilder.() -> Unit = {}): Disk = Disk(EmptyCoroutineContext, block)
 
 internal fun FunSpec.onEveryBackend(
-    configure: LocalFilesBuilder.() -> Unit = {},
-    suite: suspend FunSpecContainerScope.(LocalFiles) -> Unit,
+    configure: DiskBuilder.() -> Unit = {},
+    suite: suspend FunSpecContainerScope.(Disk) -> Unit,
 ) {
     val backends = generateSequence(platformBackend()) { backend -> backend.fallback }
     backends.forEach { backend ->
-        val builder = LocalFilesBuilder(EmptyCoroutineContext)
+        val builder = DiskBuilder(EmptyCoroutineContext)
         builder.configure()
-        val files = LocalFiles(configuration = builder.build(), backend = backend)
-        context(backend.capabilities.backend.name) { suite(files) }
+        val disk = Disk(configuration = builder.build(), backend = backend)
+        context(backend.capabilities.backend.name) { suite(disk) }
     }
 }
 
-internal suspend fun LocalFiles.scratch(block: suspend LocalFiles.(FilePath) -> Unit) {
-    val outcome = withTemporaryDirectory(prefix = SCRATCH_PREFIX) { directory -> block(directory) }
-    outcome.getOrThrow()
+internal fun Disk.limited(block: DiskLimitsBuilder.() -> Unit): Disk {
+    val builder = DiskBuilder(EmptyCoroutineContext)
+    builder.limits(block)
+    return Disk(configuration = builder.build(), backend = backend)
 }
 
-internal infix fun FilesResult<*>.shouldFailWith(error: FileError) {
-    errorOrNull() shouldBe error
+internal suspend fun Disk.scratch(block: suspend Disk.(DiskDirectory) -> Unit) {
+    val roomy = Disk(configuration = DiskBuilder(EmptyCoroutineContext).build(), backend = backend)
+    roomy.withTempDirectory(prefix = SCRATCH_PREFIX) { directory -> block(directory(directory.path)) }
 }
 
-internal suspend fun LocalFiles.file(path: FilePath, text: String = CONTENT): FilePath {
-    writeText(path, text).getOrThrow()
-    return path
+internal inline fun failing(error: FileError, block: () -> Unit): FileException {
+    val failure = shouldThrow<FileException> { block() }
+    failure.error shouldBe error
+    return failure
 }
 
-internal suspend fun LocalFiles.directory(path: FilePath): FilePath {
-    createDirectory(path).getOrThrow()
-    return path
+internal suspend fun DiskDirectory.written(name: String, text: String = CONTENT): DiskFile {
+    val created = file(name)
+    created.write(text)
+    return created
 }
+
+internal suspend fun DiskDirectory.created(name: String): DiskDirectory {
+    val made = directory(name)
+    made.create()
+    return made
+}
+
+internal val Disk.foreignPath: FilePath
+    get() = when (style) {
+        PathStyle.Posix -> FilePath.parse("C:\\a", PathStyle.Windows)
+        PathStyle.Windows -> FilePath.parse("/a", PathStyle.Posix)
+    }

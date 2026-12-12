@@ -17,7 +17,7 @@
 package com.davils.katalog.files
 
 /**
- * The upper bounds that a [FilePath] and the parsing of its texts are held to.
+ * The upper bounds that a [FilePath], the parsing of its texts and a [Glob] are held to.
  *
  * Every limit is checked before work that grows with the input; a text beyond a limit is refused, never truncated.
  * Raising a limit is a compatible change, lowering one a breaking change.
@@ -47,4 +47,18 @@ public object FileLimits {
      * @since 2.0.0
      */
     public const val MAX_URI_LENGTH: Int = 131_072
+
+    /**
+     * The longest pattern [glob] reads, in UTF-16 code units.
+     *
+     * @since 2.0.0
+     */
+    public const val MAX_GLOB_LENGTH: Int = 1_024
+
+    /**
+     * The most alternatives the braces of one pattern of [glob] expand to, such as the two of `{src,test}`.
+     *
+     * @since 2.0.0
+     */
+    public const val MAX_GLOB_ALTERNATIVES: Int = 64
 }

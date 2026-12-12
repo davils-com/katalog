@@ -16,9 +16,9 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.DiskLimits
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FileKey
-import com.davils.katalog.files.FilesLimits
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -53,7 +53,7 @@ class LockTableTest : FunSpec({
         }
 
         test("refuses a range beyond the most locks of the process") {
-            val keys = (0..FilesLimits.MAX_LOCKS).map { index -> FileKey("lock-table-full-$index") }
+            val keys = (0..DiskLimits.MAX_LOCKS).map { index -> FileKey("lock-table-full-$index") }
             val outcomes = keys.map { key -> LockTable.reserve(key, RANGE) }
             keys.forEach { key -> LockTable.free(key, RANGE) }
 

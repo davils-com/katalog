@@ -21,26 +21,10 @@ package com.davils.katalog.files
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
-/**
- * A change [LocalFiles.watch] observed.
- *
- * @since 2.0.0
- */
-public sealed interface WatchEvent {
-    /**
-     * The path the change belongs to.
-     *
-     * @since 2.0.0
-     */
-    public val path: FilePath
+internal sealed interface WatchEvent {
+    val path: FilePath
 
-    /**
-     * An entry appeared, created or moved in.
-     *
-     * @property path the path of the entry.
-     * @since 2.0.0
-     */
-    public class Created internal constructor(override val path: FilePath) : WatchEvent {
+    class Created(override val path: FilePath) : WatchEvent {
         override fun equals(other: Any?): Boolean = other is Created && path == other.path
 
         override fun hashCode(): Int = path.hashCode()
@@ -48,13 +32,7 @@ public sealed interface WatchEvent {
         override fun toString(): String = "Created(${SafeText.quoted(path.toString())})"
     }
 
-    /**
-     * An entry disappeared, deleted or moved out.
-     *
-     * @property path the path of the entry.
-     * @since 2.0.0
-     */
-    public class Deleted internal constructor(override val path: FilePath) : WatchEvent {
+    class Deleted(override val path: FilePath) : WatchEvent {
         override fun equals(other: Any?): Boolean = other is Deleted && path == other.path
 
         override fun hashCode(): Int = path.hashCode()
@@ -62,13 +40,7 @@ public sealed interface WatchEvent {
         override fun toString(): String = "Deleted(${SafeText.quoted(path.toString())})"
     }
 
-    /**
-     * The content or the attributes of an entry changed.
-     *
-     * @property path the path of the entry.
-     * @since 2.0.0
-     */
-    public class Modified internal constructor(override val path: FilePath) : WatchEvent {
+    class Modified(override val path: FilePath) : WatchEvent {
         override fun equals(other: Any?): Boolean = other is Modified && path == other.path
 
         override fun hashCode(): Int = path.hashCode()
@@ -76,14 +48,16 @@ public sealed interface WatchEvent {
         override fun toString(): String = "Modified(${SafeText.quoted(path.toString())})"
     }
 
-    /**
-     * Changes were lost, because the queue of the operating system or of the watch was full; everything below [path]
-     * must be read again.
-     *
-     * @property path the directory whose changes were lost.
-     * @since 2.0.0
-     */
-    public class Overflow internal constructor(override val path: FilePath) : WatchEvent {
+    class Moved(val from: FilePath, override val path: FilePath) : WatchEvent {
+        override fun equals(other: Any?): Boolean = other is Moved && from == other.from && path == other.path
+
+        override fun hashCode(): Int = 31 * from.hashCode() + path.hashCode()
+
+        override fun toString(): String =
+            "Moved(${SafeText.quoted(from.toString())}, ${SafeText.quoted(path.toString())})"
+    }
+
+    class Overflow(override val path: FilePath) : WatchEvent {
         override fun equals(other: Any?): Boolean = other is Overflow && path == other.path
 
         override fun hashCode(): Int = path.hashCode()

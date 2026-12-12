@@ -17,7 +17,7 @@
 package com.davils.katalog.files.internal.jdk
 
 import com.davils.katalog.files.FileError
-import com.davils.katalog.files.files
+import com.davils.katalog.files.disk
 import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.errorOrNull
 import com.davils.katalog.files.internal.disk.then
@@ -28,12 +28,12 @@ import io.kotest.matchers.shouldBe
 private val LIMITS = WatchLimits(capacity = 16, maxDirectories = 16, maxListEntries = 16)
 
 class JdkWatchTest : FunSpec({
-    val files = files()
+    val local = disk()
 
     context("a closed watch") {
         test("fails to wait for changes") {
-            files.scratch { directory ->
-                val opened = backend.watch(directory, isRecursive = false, limits = LIMITS)
+            local.scratch { directory ->
+                val opened = backend.watch(directory.path, isRecursive = false, limits = LIMITS)
                 val polled = opened.then { watch ->
                     watch.close()
                     watch.next(timeoutMillis = 0)

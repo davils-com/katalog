@@ -122,8 +122,10 @@ ktlint:
     active: false
 
 potential-bugs:
-  # Tests keep handlers and installations open on purpose, to inspect them after the act. The opening functions of
-  # katalog-files return a fresh FileChannel, SecureDirectory or FileWatch that the caller closes.
+  # Tests keep handlers and installations open on purpose, to inspect them after the act. In katalog-files a channel
+  # returns the FileLock it takes to the caller, withTempDirectory deletes its directory with the suspending
+  # deleteRecursively instead of close, and read { } and write { } hand a buffered wrapper of the handle to `use`
+  # through a named value, which ChainedCallLimit asks for and this rule does not follow.
   MissingUseCall:
     active: true
     excludes:
@@ -143,9 +145,10 @@ potential-bugs:
       - '**/mingwX64Test/**'
       - '**/commonIntegrationTest/**'
       - '**/jvmIntegrationTest/**'
-      - '**/katalog/files/LocalFilesEntries.kt'
-      - '**/katalog/files/LocalFilesWatching.kt'
-      - '**/katalog/files/SecureDirectory.kt'
+      - '**/katalog/files/DiskTemporaries.kt'
+      - '**/katalog/files/DiskFileReads.kt'
+      - '**/katalog/files/DiskFileWrites.kt'
+      - '**/katalog/files/FileChannel.kt'
   # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
   DontDowncastCollectionTypes:
     active: true
@@ -266,6 +269,12 @@ style:
 naming:
   FunctionNameMinLength:
     minimumFunctionNameLength: 2
+  # The walk block of katalog-files names its option followLinks = true, as the approved API design and
+  # FileVisitOption.FOLLOW_LINKS of java.nio do; every other Boolean keeps the is, has or are prefix.
+  BooleanPropertyNaming:
+    active: true
+    excludes:
+      - '**/katalog/files/WalkOptions.kt'
 
 complexity:
   # DSL builders and the factories of value types are wide by design: one function per option or overload.

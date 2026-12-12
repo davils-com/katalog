@@ -16,18 +16,17 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.Disk
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FilePath
-import com.davils.katalog.files.LocalFiles
 import com.davils.katalog.files.WatchEvent
-import com.davils.katalog.files.createDirectory
+import com.davils.katalog.files.created
 import com.davils.katalog.files.delete
-import com.davils.katalog.files.directory
-import com.davils.katalog.files.file
-import com.davils.katalog.files.files
-import com.davils.katalog.files.getOrThrow
+import com.davils.katalog.files.disk
+import com.davils.katalog.files.info
 import com.davils.katalog.files.scratch
-import com.davils.katalog.files.writeText
+import com.davils.katalog.files.write
+import com.davils.katalog.files.written
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -39,14 +38,18 @@ private const val OTHER_NAME: String = "b.txt"
 private const val LONGER_TEXT: String = "a longer content"
 private val LIMITS = WatchLimits(capacity = 16, maxDirectories = 16, maxListEntries = 16)
 
-class PolledWatchTest : FunSpec({
-    val files = files()
+private val withoutKeys: Alteration = Alteration(
+    attributes = { _, found -> found.map { attributes -> attributes.altered(key = null) } },
+)
 
-    fun LocalFiles.watched(
+class PolledWatchTest : FunSpec({
+    val local = disk()
+
+    fun Disk.watched(
         path: FilePath,
         isRecursive: Boolean = false,
         limits: WatchLimits = LIMITS,
-        interval: Duration = Duration.ZERO
+        interval: Duration = Duration.ZERO,
     ) = PolledWatch.opened(
         backend = backend,
         path = path,
@@ -57,51 +60,75 @@ class PolledWatchTest : FunSpec({
 
     context("comparing scans") {
         test("reports a created, a changed and a deleted file") {
-            files.scratch { directory ->
-                val watch = watched(directory).getOrThrowRaw()
-                val path = file(directory.resolve(FILE_NAME))
-                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Created(path))
-                writeText(path, LONGER_TEXT).getOrThrow()
-                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Modified(path))
-                delete(path).getOrThrow()
-                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Deleted(path))
+            local.scratch { directory ->
+                val watch = watched(directory.path).getOrThrowRaw()
+                val file = directory.written(FILE_NAME)
+                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Created(file.path))
+                file.write(LONGER_TEXT)
+                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly
+                    listOf(WatchEvent.Modified(file.path))
+                file.delete()
+                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Deleted(file.path))
                 watch.next(timeoutMillis = 0).getOrThrowRaw() shouldBe emptyList()
                 watch.close()
             }
         }
 
+        test("pairs a renamed file with a key into a move and reports it twice without a key") {
+            local.scratch { directory ->
+                val file = directory.written(FILE_NAME)
+                val target = directory.file(OTHER_NAME)
+                val watch = watched(directory.path).getOrThrowRaw()
+                val keylessDisk = altered(withoutKeys)
+                val keyless = keylessDisk.watched(directory.path).getOrThrowRaw()
+                val hasKey = file.info().key != null
+                file.moveTo(target)
+
+                val expected = listOf(WatchEvent.Moved(from = file.path, path = target.path)).takeIf { hasKey }
+                    ?: listOf(WatchEvent.Created(target.path), WatchEvent.Deleted(file.path))
+                val seen = watch.next(timeoutMillis = 0).getOrThrowRaw()
+                val seenWithoutKeys = keyless.next(timeoutMillis = 0).getOrThrowRaw()
+                seen.toSet() shouldBe expected.toSet()
+                seenWithoutKeys.toSet() shouldBe
+                    setOf(WatchEvent.Created(target.path), WatchEvent.Deleted(file.path))
+                watch.close()
+                keyless.close()
+            }
+        }
+
         test("descends only when recursive") {
-            files.scratch { directory ->
-                val sub = directory(directory.resolve("sub"))
-                val flat = watched(directory).getOrThrowRaw()
-                val deep = watched(directory, isRecursive = true).getOrThrowRaw()
-                val nested = file(sub.resolve(FILE_NAME))
+            local.scratch { directory ->
+                val sub = directory.created("sub")
+                val flat = watched(directory.path).getOrThrowRaw()
+                val deep = watched(directory.path, isRecursive = true).getOrThrowRaw()
+                val nested = sub.written(FILE_NAME)
 
                 val flatEvents = flat.next(timeoutMillis = 0).getOrThrowRaw()
                 val deepEvents = deep.next(timeoutMillis = 0).getOrThrowRaw()
 
-                flatEvents.any { event -> event.path == nested } shouldBe false
-                deepEvents.contains(WatchEvent.Created(nested)) shouldBe true
+                flatEvents.any { event -> event.path == nested.path } shouldBe false
+                deepEvents.contains(WatchEvent.Created(nested.path)) shouldBe true
                 flat.close()
                 deep.close()
             }
         }
 
         test("reports nothing for a file that did not change") {
-            files.scratch { directory ->
-                file(directory.resolve(FILE_NAME))
-                val watch = watched(directory).getOrThrowRaw()
-                val created = file(directory.resolve(OTHER_NAME))
+            local.scratch { directory ->
+                directory.written(FILE_NAME)
+                val watch = watched(directory.path).getOrThrowRaw()
+                val created = directory.written(OTHER_NAME)
 
-                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Created(created))
+                watch.next(timeoutMillis = 0).getOrThrowRaw() shouldContainExactly
+                    listOf(WatchEvent.Created(created.path))
                 watch.close()
             }
         }
 
         test("waits for its interval before it scans again") {
-            files.scratch { directory ->
-                val watch = watched(directory, interval = 1.hours).getOrThrowRaw()
-                file(directory.resolve(FILE_NAME))
+            local.scratch { directory ->
+                val watch = watched(directory.path, interval = 1.hours).getOrThrowRaw()
+                directory.written(FILE_NAME)
 
                 watch.next(timeoutMillis = 0).getOrThrowRaw() shouldBe emptyList()
                 watch.close()
@@ -111,29 +138,29 @@ class PolledWatchTest : FunSpec({
 
     context("bounds") {
         test("reports an overflow beyond its capacity") {
-            files.scratch { directory ->
-                val watch = watched(directory, limits = LIMITS.copy(capacity = 1)).getOrThrowRaw()
-                file(directory.resolve("a"))
-                file(directory.resolve("b"))
+            local.scratch { directory ->
+                val watch = watched(directory.path, limits = LIMITS.copy(capacity = 1)).getOrThrowRaw()
+                directory.written("a")
+                directory.written("b")
 
                 val events = watch.next(timeoutMillis = 0)
-                events.getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Overflow(directory))
+                events.getOrThrowRaw() shouldContainExactly listOf(WatchEvent.Overflow(directory.path))
                 watch.close()
             }
         }
 
         test("refuses a tree beyond its directories") {
-            files.scratch { directory ->
-                createDirectory(directory.resolve("sub")).getOrThrow()
+            local.scratch { directory ->
+                directory.created("sub")
 
-                watched(directory, isRecursive = true, limits = LIMITS.copy(maxDirectories = 1)).errorOrNull() shouldBe
-                    FileError.LimitExceeded
+                val refused = watched(directory.path, isRecursive = true, limits = LIMITS.copy(maxDirectories = 1))
+                refused.errorOrNull() shouldBe FileError.LimitExceeded
             }
         }
 
         test("skips an entry it cannot read and waits for its default interval") {
-            files.scratch { directory ->
-                directory(directory.resolve(FILE_NAME))
+            local.scratch { directory ->
+                directory.created(FILE_NAME)
                 val unreadable = Alteration(
                     attributes = { name, found ->
                         FileError.AccessDenied.failed().takeIf { name == FILE_NAME } ?: found
@@ -142,7 +169,7 @@ class PolledWatchTest : FunSpec({
                 val watch = PolledWatch
                     .opened(
                         backend = AlteredBackend(backend, unreadable),
-                        path = directory,
+                        path = directory.path,
                         isRecursive = true,
                         limits = LIMITS,
                     ) { }
@@ -154,13 +181,13 @@ class PolledWatchTest : FunSpec({
         }
 
         test("fails once closed and on a missing directory") {
-            files.scratch { directory ->
-                val watch = watched(directory).getOrThrowRaw()
+            local.scratch { directory ->
+                val watch = watched(directory.path).getOrThrowRaw()
                 watch.close()
                 watch.close()
 
                 watch.next(timeoutMillis = 0).errorOrNull() shouldBe FileError.Closed
-                watched(directory.resolve("missing")).errorOrNull() shouldBe FileError.NotFound
+                watched(directory.path.resolve("missing")).errorOrNull() shouldBe FileError.NotFound
             }
         }
     }

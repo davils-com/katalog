@@ -16,14 +16,14 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.DiskLimits
 import com.davils.katalog.files.FileError
-import com.davils.katalog.files.FilesLimits
 
 private const val END: Int = -1
 
 internal object Transfers {
     fun copied(from: FileHandle, to: FileHandle): Raw<Unit> {
-        val buffer = ByteArray(FilesLimits.COPY_BUFFER_SIZE)
+        val buffer = ByteArray(DiskLimits.COPY_BUFFER_SIZE)
         var position = 0L
         var outcome: Raw<Int> = Raw.Ok(0)
         while (isMore(outcome)) {
@@ -60,8 +60,8 @@ internal object Transfers {
     }
 
     fun mismatch(first: FileHandle, second: FileHandle): Raw<Long> {
-        val left = ByteArray(FilesLimits.COPY_BUFFER_SIZE)
-        val right = ByteArray(FilesLimits.COPY_BUFFER_SIZE)
+        val left = ByteArray(DiskLimits.COPY_BUFFER_SIZE)
+        val right = ByteArray(DiskLimits.COPY_BUFFER_SIZE)
         var position = 0L
         var outcome: Raw<Long?> = Raw.Ok(null)
         while (outcome is Raw.Ok && outcome.value == null) {
@@ -120,7 +120,7 @@ internal object Transfers {
 
     private fun readBounded(from: FileHandle, size: Long, limit: Int): Raw<ByteArray> {
         if (size > limit) return FileError.LimitExceeded.failed()
-        val initial = size.toInt().coerceAtLeast(FilesLimits.COPY_BUFFER_SIZE)
+        val initial = size.toInt().coerceAtLeast(DiskLimits.COPY_BUFFER_SIZE)
         var buffer = ByteArray(initial.coerceAtMost(limit + 1))
         var count = 0
         var outcome: Raw<Int> = Raw.Ok(0)

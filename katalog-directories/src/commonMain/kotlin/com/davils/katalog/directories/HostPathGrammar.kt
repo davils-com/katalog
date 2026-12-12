@@ -52,7 +52,7 @@ internal object HostPathGrammar {
             ParsedHostPath.Invalid(
                 found,
             )
-        } ?: ParsedHostPath.Valid(HostPath(path.normalize()))
+        } ?: ParsedHostPath.Valid(HostPath(path.normalized()))
     }
 
     fun problemOfName(name: String, style: PathStyle): HostPathProblem? {

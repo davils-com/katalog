@@ -5,6 +5,51 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0
+
+The local disk as a library: `katalog-files` reads, writes, copies, watches and locks files on the disk of the
+operating system with one API on the JVM, Linux, macOS and Windows, with handles bound to the disk and safe defaults.
+
+### Added
+
+- `katalog-files`: `Disk(context) { limits { }; locks { }; native = NativeUse.Prefer }` opens the local disk.
+  `disk.file(path)`, `disk.directory(path)`, `disk.link(path)` and `disk.entry(path)` return the handles `DiskFile`,
+  `DiskDirectory`, `DiskLink` and `DiskEntry` without I/O; `disk.home`, `disk.temp`, `disk.current`, `disk.roots` and
+  `disk.store(path)` locate the disk, and one-off calls such as `disk.readText(path)` or `disk.copy(from, to)` are
+  shortcuts on `disk`.
+- `katalog-files`: a `DiskFile` reads with `readText`, `readBytes`, `readLines`, `lines()`, `read { source -> }`,
+  their `…OrNull` and `readTextOr { }` forms, writes with `write(text) { createParents(); ownerOnly();
+  ifExists(Existing.Fail); fast() }`, `write { sink -> }`, `writeLines`, `writeIfAbsent`, `append`, `appendLine`,
+  `touch` and `update { old -> new }`, compares with `contentEquals` and `firstDifference`, locks with
+  `withLock { }`, `tryWithLock { }` and `open { }` channels, and follows a log with `follow()`.
+- `katalog-files`: a `DiskDirectory` creates with `create { ownerOnly() }` and `ensureExists()`, lists with `list`,
+  `files`, `directories` and the flow `entries()`, walks with `walk { maxDepth; include(); exclude(); followLinks }`
+  and `find(glob)`, adds up its `size()`, mirrors with `syncTo(mirror) { delete() }`, clears and deletes trees, and
+  works in `confined { root -> }` relative to the opened directory, which never follows a link on the way.
+- `katalog-files`: every handle copies with `copyTo { overwrite(); keepAttributes(); onConflict { } }`, moves with
+  `moveTo { overwrite(); allowCopy() }`, renames with `renameTo`, and reads and changes its `info()`, `access()`,
+  permissions (`permissions { owner(read, write) }`), times, owner and attributes of DOS. Changes never follow a
+  link at the last name.
+- `katalog-files`: `changes()` of a file or a directory emits `Change.Created`, `Modified`, `Deleted`, `Moved` and
+  `Overflow`; `Moved` is reported where the backend pairs a rename, by the native watch of Windows and the polled
+  watch.
+- `katalog-files`: `withTempDirectory { }`, `withTempFile { }` and `tempDirectory().use { }` create private
+  temporary entries with unpredictable names and delete them afterwards.
+- `katalog-files`: a failure throws a `FileException` with its `FileError`, the path escaped, the `FileOperation`, a
+  constant English remedy and the code of the operating system; `attempt { }` returns a `FileResult` with
+  `onSuccess`, `onFailure`, `getOrNull` and `getOrElse`.
+- `katalog-files`: sizes as `DataSize` of Kore (`64.mebibytes`), `Permissions` with `permissions("rw-r-----")`, and the value types `FileInfo`, `Store`, `Access` and
+  `WalkEntry`.
+- `katalog-files`: `FilePath` gains `path("a", "b")`, `/`, `stem`, `extension`, `withExtension`, `relativeTo`,
+  `normalized()` and `matches glob("**/*.kt")`. The glob matcher runs in linear time and never builds a regular
+  expression from its input.
+
+### Changed
+
+- Writes replace a file atomically and durably unless `fast()` is asked for, every limit is checked before the work
+  starts and every wait for a lock is bounded by `LockPolicy.timeout`.
+- `katalog-files` builds on kotlinx-io 0.9.3 for `Source` and `Sink`.
+
 ## 1.2.0 - 2026-12-07
 
 Logging: a file system and the provider of the local disk write what changes their state to a logger of kore-kheck,

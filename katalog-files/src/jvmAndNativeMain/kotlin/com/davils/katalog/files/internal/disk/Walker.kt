@@ -16,43 +16,60 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.DiskLimits
 import com.davils.katalog.files.FileAttributes
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FileKey
 import com.davils.katalog.files.FilePath
-import com.davils.katalog.files.LocalFilesConfiguration
-import com.davils.katalog.files.WalkEntry
 
 internal class Walker(
-    private val configuration: LocalFilesConfiguration,
+    private val limits: DiskLimits,
     private val isFollowingLinks: Boolean,
     private val maxDepth: Int,
+    private val isPruned: (FilePath, FileAttributes) -> Boolean,
 ) {
     private val frames = ArrayList<Frame>()
-    private val entries = ArrayList<WalkEntry>()
+    private val found = ArrayList<Visit>()
+    private var visited: Int = 0
 
-    fun walked(parent: DirectoryHandle, name: String, start: FilePath): Raw<List<WalkEntry>> {
+    val isDone: Boolean get() = frames.isEmpty()
+
+    fun started(parent: DirectoryHandle, name: String, start: FilePath): Raw<List<Visit>> {
         val attributes = parent.attributes(name, isFollowingLinks)
-        var outcome = attributes.then { found ->
-            visited(parent = parent, name = name, path = start, found = found, depth = 0)
+        val outcome = attributes.then { entry ->
+            visitedEntry(parent = parent, name = name, relative = start, attributes = entry, depth = 0)
         }
-        try {
-            while (outcome is Raw.Ok && frames.isNotEmpty()) outcome = step()
-        } finally {
-            frames.forEach { frame -> frame.directory.close() }
-            frames.clear()
-        }
-        return outcome.map { entries.toList() }
+        return collected(outcome)
+    }
+
+    fun batch(size: Int): Raw<List<Visit>> {
+        var outcome: Raw<Unit> = done
+        while (outcome is Raw.Ok && frames.isNotEmpty() && found.size < size) outcome = step()
+        return collected(outcome)
+    }
+
+    fun close() {
+        frames.forEach { frame -> frame.directory.close() }
+        frames.clear()
+    }
+
+    private fun collected(outcome: Raw<Unit>): Raw<List<Visit>> {
+        if (outcome is Raw.Failed) close()
+        val batch = found.toList()
+        found.clear()
+        return outcome.map { batch }
     }
 
     private fun step(): Raw<Unit> {
         val frame = frames.last()
         if (!frame.names.hasNext()) return closed(frame)
         val name = frame.names.next()
-        val path = frame.path.resolve(name)
-        return frame.directory.attributes(name, isFollowingLinks).then { found ->
-            visited(parent = frame.directory, name = name, path = path, found = found, depth = frames.size)
+        val relative = frame.relative.resolve(name)
+        val depth = frames.size
+        val outcome = frame.directory.attributes(name, isFollowingLinks).then { entry ->
+            visitedEntry(parent = frame.directory, name = name, relative = relative, attributes = entry, depth = depth)
         }
+        return outcome.recover(FileError.NotFound) { done }
     }
 
     private fun closed(frame: Frame): Raw<Unit> {
@@ -61,40 +78,44 @@ internal class Walker(
         return done
     }
 
-    private fun visited(
+    private fun visitedEntry(
         parent: DirectoryHandle,
         name: String,
-        path: FilePath,
-        found: FileAttributes,
-        depth: Int
+        relative: FilePath,
+        attributes: FileAttributes,
+        depth: Int,
     ): Raw<Unit> {
-        if (entries.size >= configuration.maxWalkEntries) return FileError.LimitExceeded.failed()
-        entries.add(WalkEntry(path = path, attributes = found, depth = depth))
-        val isDescending = found.isDirectory && depth < maxDepth
+        if (visited >= limits.maxWalkEntries) return FileError.LimitExceeded.failed()
+        visited++
+        val isKept = !isPruned(relative, attributes)
+        if (isKept) found.add(Visit(relative = relative, attributes = attributes, depth = depth))
+        val isDescending = isKept && attributes.isDirectory && depth < maxDepth
         return when (isDescending) {
-            true -> descended(parent = parent, name = name, path = path, key = found.key)
+            true -> descended(parent = parent, name = name, relative = relative, key = attributes.key)
             false -> done
         }
     }
 
-    private fun descended(parent: DirectoryHandle, name: String, path: FilePath, key: FileKey?): Raw<Unit> {
+    private fun descended(parent: DirectoryHandle, name: String, relative: FilePath, key: FileKey?): Raw<Unit> {
         val isLoop = key != null && frames.any { frame -> frame.key == key }
         if (isLoop) return FileError.LinkLoop.failed()
-        return parent.openDirectory(name, isFollowingLinks).then { directory -> listed(directory, path, key) }
+        return parent.openDirectory(name, isFollowingLinks).then { directory -> listed(directory, relative, key) }
     }
 
-    private fun listed(directory: DirectoryHandle, path: FilePath, key: FileKey?): Raw<Unit> {
-        val names = directory.names(configuration.maxListEntries)
+    private fun listed(directory: DirectoryHandle, relative: FilePath, key: FileKey?): Raw<Unit> {
+        val names = directory.names(limits.maxListEntries)
         if (names is Raw.Failed) directory.close()
-        return names.map { found ->
-            frames.add(Frame(directory = directory, names = found.sorted().iterator(), path = path, key = key))
+        return names.map { listed ->
+            frames.add(Frame(directory = directory, names = listed.sorted().iterator(), relative = relative, key = key))
         }
     }
+
+    class Visit(val relative: FilePath, val attributes: FileAttributes, val depth: Int)
 
     private class Frame(
         val directory: DirectoryHandle,
         val names: Iterator<String>,
-        val path: FilePath,
+        val relative: FilePath,
         val key: FileKey?,
     )
 }

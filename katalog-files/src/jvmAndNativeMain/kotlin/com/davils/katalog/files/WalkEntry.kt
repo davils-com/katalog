@@ -17,23 +17,32 @@
 package com.davils.katalog.files
 
 /**
- * An entry [LocalFiles.walk] reached.
+ * An entry a walk of [DiskDirectory.walk] reached.
  *
- * @property path the path of the entry, the start resolved with the names below it.
- * @property attributes the attributes of the entry, read without following a link unless the walk follows links.
- * @property depth how far below the start the entry lies, `0` for the start itself.
+ * @property entry the handle of the entry, typed as the walk found it: a link is a [DiskLink] unless the walk follows
+ * links.
+ * @property relativePath the path of the entry relative to the start of the walk, empty for the start itself.
+ * @property depth how many levels below the start the entry lies, `0` for the start.
+ * @property info what the walk read about the entry.
  * @since 2.0.0
  */
 public class WalkEntry internal constructor(
-    public val path: FilePath,
-    public val attributes: FileAttributes,
+    public val entry: Entry,
+    public val relativePath: FilePath,
     public val depth: Int,
+    public val info: FileInfo,
 ) {
-    private val facts: List<Any> get() = listOf(path, attributes, depth)
+    /**
+     * The path of the entry, the path of the start resolved with [relativePath].
+     *
+     * @since 2.0.0
+     */
+    public val path: FilePath get() = entry.path
 
-    override fun equals(other: Any?): Boolean = other is WalkEntry && facts == other.facts
+    override fun equals(other: Any?): Boolean =
+        other is WalkEntry && entry == other.entry && depth == other.depth && info == other.info
 
-    override fun hashCode(): Int = facts.hashCode()
+    override fun hashCode(): Int = 31 * entry.hashCode() + depth
 
-    override fun toString(): String = "WalkEntry(depth=$depth, type=${attributes.type})"
+    override fun toString(): String = "WalkEntry(depth=$depth, type=${info.type})"
 }

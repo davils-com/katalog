@@ -66,13 +66,37 @@ internal class PolledWatch private constructor(
     }
 
     private fun changes(previous: Map<FilePath, EntryState>, current: Map<FilePath, EntryState>): List<WatchEvent> {
-        val created = (current.keys - previous.keys).sorted().map { path -> WatchEvent.Created(path) }
-        val deleted = (previous.keys - current.keys).sorted().map { path -> WatchEvent.Deleted(path) }
+        val appeared = current.keys - previous.keys
+        val vanished = previous.keys - current.keys
+        val moves = movesOf(previous = previous, current = current, appeared = appeared, vanished = vanished)
+        val movedFrom = moves.mapTo(HashSet()) { [from, _] -> from }
+        val movedTo = moves.mapTo(HashSet()) { [_, to] -> to }
+        val created = (appeared - movedTo).sorted().map { path -> WatchEvent.Created(path) }
+        val deleted = (vanished - movedFrom).sorted().map { path -> WatchEvent.Deleted(path) }
+        val moved = moves.map { [from, to] -> WatchEvent.Moved(from = from, path = to) }
         val changed = current.filter { [path, state] -> previous[path]?.let { before -> before != state } == true }
         val modified = changed.keys.sorted().map { path -> WatchEvent.Modified(path) }
-        val events = created + deleted + modified
+        val events = created + deleted + moved + modified
         val isOverflowing = events.size > limits.capacity
         return listOf(WatchEvent.Overflow(root)).takeIf { isOverflowing } ?: events
+    }
+
+    private fun movesOf(
+        previous: Map<FilePath, EntryState>,
+        current: Map<FilePath, EntryState>,
+        appeared: Set<FilePath>,
+        vanished: Set<FilePath>,
+    ): List<Pair<FilePath, FilePath>> {
+        val arrivals = appeared
+            .groupBy { path -> current.getValue(path).key }
+            .filter { [key, paths] -> key != null && paths.size == 1 }
+        val departures = vanished
+            .groupBy { path -> previous.getValue(path).key }
+            .filter { [key, paths] -> key != null && paths.size == 1 }
+        val moves = departures.mapNotNull { [key, paths] ->
+            arrivals[key]?.let { found -> paths.single() to found.single() }
+        }
+        return moves.sortedBy { [_, to] -> to }
     }
 
     private fun snapshot(): Raw<Map<FilePath, EntryState>> = backend.openDirectory(root).then { opened ->

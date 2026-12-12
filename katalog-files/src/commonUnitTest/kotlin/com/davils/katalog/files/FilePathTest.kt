@@ -212,7 +212,7 @@ class FilePathTest : FunSpec({
         test("joins parts with the separator of the running program") {
             val style = PathStyle.current
 
-            FilePath.of("a", "b", "c") shouldBe FilePath.parse("a${style.separator}b${style.separator}c", style)
+            path("a", "b", "c") shouldBe FilePath.parse("a${style.separator}b${style.separator}c", style)
             FilePath.parse("a/b").style shouldBe style
             FilePath.problemOf("a\u0000") shouldBe FilePathProblem.InvalidCharacter
             FilePath.problemOfName("") shouldBe FilePathProblem.EmptyName
@@ -278,21 +278,21 @@ class FilePathTest : FunSpec({
 
     context("normalising") {
         test("drops the current directory and takes back the parent directory") {
-            posix("/a/./b/../c").normalize() shouldBe posix("/a/c")
-            posix("a/../../b").normalize() shouldBe posix("../b")
-            posix("../../a").normalize() shouldBe posix("../../a")
-            posix("./.").normalize() shouldBe posix("")
+            posix("/a/./b/../c").normalized() shouldBe posix("/a/c")
+            posix("a/../../b").normalized() shouldBe posix("../b")
+            posix("../../a").normalized() shouldBe posix("../../a")
+            posix("./.").normalized() shouldBe posix("")
         }
 
         test("never climbs above a root") {
-            posix("/../a").normalize() shouldBe posix("/a")
-            windows("""C:\..\a""").normalize() shouldBe windows("""C:\a""")
-            windows("""\..\a""").normalize() shouldBe windows("""\a""")
-            windows("""\\server\share\..\a""").normalize() shouldBe windows("""\\server\share\a""")
+            posix("/../a").normalized() shouldBe posix("/a")
+            windows("""C:\..\a""").normalized() shouldBe windows("""C:\a""")
+            windows("""\..\a""").normalized() shouldBe windows("""\a""")
+            windows("""\\server\share\..\a""").normalized() shouldBe windows("""\\server\share\a""")
         }
 
         test("keeps the leading parents of a path relative to a drive") {
-            windows("""C:..\a""").normalize() shouldBe windows("""C:..\a""")
+            windows("""C:..\a""").normalized() shouldBe windows("""C:..\a""")
         }
     }
 
@@ -338,32 +338,32 @@ class FilePathTest : FunSpec({
 
     context("relativising") {
         test("leads from one path to another") {
-            posix("/a/b").relativize(posix("/a/b/c/d")) shouldBe posix("c/d")
-            posix(ABC).relativize(posix("/a/x")) shouldBe posix("../../x")
-            posix("/a").relativize(posix("/a")) shouldBe posix("")
-            posix("a/./b").relativize(posix("a/c/../d")) shouldBe posix("../d")
-            posix("../a").relativize(posix("../b")) shouldBe posix("../b")
+            posix("/a/b/c/d").relativeTo(posix("/a/b")) shouldBe posix("c/d")
+            posix("/a/x").relativeTo(posix(ABC)) shouldBe posix("../../x")
+            posix("/a").relativeTo(posix("/a")) shouldBe posix("")
+            posix("a/c/../d").relativeTo(posix("a/./b")) shouldBe posix("../d")
+            posix("../b").relativeTo(posix("../a")) shouldBe posix("../b")
         }
 
         test("resolves back to the target") {
             val base = posix(ABC)
             val target = posix("/a/x/y")
 
-            base.resolve(base.relativize(target)).normalize() shouldBe target
+            base.resolve(target.relativeTo(base)).normalized() shouldBe target
         }
 
         test("refuses other roots, other styles and a climb above an unknown name") {
-            shouldThrow<IllegalArgumentException> { posix("/a").relativize(posix("a")) }
-            shouldThrow<IllegalArgumentException> { posix("a").relativize(windows("a")) }
-            shouldThrow<IllegalArgumentException> { windows("""C:\a""").relativize(windows("""D:\a""")) }
-            shouldThrow<IllegalArgumentException> { posix("../a").relativize(posix("b")) }
+            shouldThrow<IllegalArgumentException> { posix("a").relativeTo(posix("/a")) }
+            shouldThrow<IllegalArgumentException> { windows("a").relativeTo(posix("a")) }
+            shouldThrow<IllegalArgumentException> { windows("""D:\a""").relativeTo(windows("""C:\a""")) }
+            shouldThrow<IllegalArgumentException> { posix("b").relativeTo(posix("../a")) }
         }
 
         test("refuses a result longer than the limit") {
             val deep = posix(List(FileLimits.MAX_PATH_LENGTH / HALF - HALF) { "a" }.joinToString("/"))
             val other = posix("b".repeat(FileLimits.MAX_NAME_LENGTH))
 
-            shouldThrow<IllegalArgumentException> { deep.relativize(other) }
+            shouldThrow<IllegalArgumentException> { other.relativeTo(deep) }
         }
     }
 

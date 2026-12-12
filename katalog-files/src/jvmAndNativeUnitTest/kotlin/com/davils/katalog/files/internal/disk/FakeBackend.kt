@@ -27,9 +27,12 @@ internal class FakeBackend(
     override val style: PathStyle,
     private val directory: DirectoryHandle = FakeDirectory(),
     private val temporary: Raw<FilePath> = FileError.AccessDenied.failed(),
+    backend: FilesBackend = FilesBackend.Windows,
+    override val fallback: FileBackend? = null,
+    private val watched: Raw<WatchHandle> = FileError.Unsupported.failed(),
 ) : FileBackend {
     override val capabilities: FilesCapabilities = FilesCapabilities(
-        backend = FilesBackend.Windows,
+        backend = backend,
         isConfined = false,
         hasPosixAttributes = false,
         hasDosAttributes = true,
@@ -48,6 +51,5 @@ internal class FakeBackend(
 
     override fun roots(): Raw<List<FilePath>> = Raw.Ok(emptyList())
 
-    override fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> =
-        FileError.Unsupported.failed()
+    override fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> = watched
 }

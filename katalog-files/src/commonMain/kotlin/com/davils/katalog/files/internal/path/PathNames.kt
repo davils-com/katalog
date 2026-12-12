@@ -55,6 +55,15 @@ internal object PathNames {
 
     fun isCurrent(name: String): Boolean = name == CURRENT
 
+    fun stemOf(name: String): String {
+        val dot = name.lastIndexOf(CURRENT)
+        val hasExtension = dot > 0 && !isDot(name)
+        return when (hasExtension) {
+            true -> name.substring(startIndex = 0, endIndex = dot)
+            false -> name
+        }
+    }
+
     fun problemOf(name: String, style: PathStyle): FilePathProblem? {
         val checks = when (style) {
             PathStyle.Posix -> posixChecks

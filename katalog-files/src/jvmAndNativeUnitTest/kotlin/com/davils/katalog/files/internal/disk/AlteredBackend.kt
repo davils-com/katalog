@@ -16,8 +16,8 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.Disk
 import com.davils.katalog.files.FilePath
-import com.davils.katalog.files.LocalFiles
 
 internal class AlteredBackend(
     private val delegate: FileBackend,
@@ -27,5 +27,5 @@ internal class AlteredBackend(
         delegate.openDirectory(path).map { opened -> AlteredDirectory(opened, alteration) }
 }
 
-internal fun LocalFiles.altered(alteration: Alteration): LocalFiles =
-    LocalFiles(configuration = configuration, backend = AlteredBackend(backend, alteration))
+internal fun Disk.altered(alteration: Alteration): Disk =
+    Disk(configuration = configuration, backend = AlteredBackend(backend, alteration))

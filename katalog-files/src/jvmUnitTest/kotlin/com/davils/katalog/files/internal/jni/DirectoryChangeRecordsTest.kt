@@ -74,7 +74,39 @@ class DirectoryChangeRecordsTest : FunSpec({
                 WatchEvent.Created(root.resolve(NAME)),
                 WatchEvent.Deleted(root.resolve("b")),
                 WatchEvent.Modified(root.resolve("c")),
+                WatchEvent.Moved(from = root.resolve("old"), path = root.resolve("new")),
+            )
+        }
+
+        test("keeps the halves of a rename that are not paired") {
+            val [buffer, length] = changes(
+                RENAMED_NEW to "new",
+                RENAMED_OLD to "old",
+                ADDED to NAME,
+                RENAMED_OLD to "last",
+            )
+
+            DirectoryChangeRecords(root, isRecursive = false).decode(buffer, length) shouldContainExactly listOf(
+                WatchEvent.Created(root.resolve("new")),
                 WatchEvent.Deleted(root.resolve("old")),
+                WatchEvent.Created(root.resolve(NAME)),
+                WatchEvent.Deleted(root.resolve("last")),
+            )
+        }
+
+        test("pairs no rename with a name it cannot use") {
+            val [buffer, length] = changes(RENAMED_OLD to """..\x""", RENAMED_NEW to "new", RENAMED_OLD to "old")
+
+            DirectoryChangeRecords(root, isRecursive = false).decode(buffer, length) shouldContainExactly listOf(
+                WatchEvent.Created(root.resolve("new")),
+                WatchEvent.Deleted(root.resolve("old")),
+            )
+        }
+
+        test("pairs no rename whose other half lies outside a flat watch") {
+            val [buffer, length] = changes(RENAMED_OLD to """sub\old""", RENAMED_NEW to "new")
+
+            DirectoryChangeRecords(root, isRecursive = false).decode(buffer, length) shouldContainExactly listOf(
                 WatchEvent.Created(root.resolve("new")),
             )
         }

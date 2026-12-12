@@ -82,19 +82,19 @@ class FilePathPropertyTest : FunSpec({
 
     test("normalising is idempotent and leaves no current directory") {
         checkAll(rootedPaths) { path ->
-            val normalized = path.normalize()
+            val normalized = path.normalized()
 
-            normalized.normalize() shouldBe normalized
+            normalized.normalized() shouldBe normalized
             normalized.names.contains(".") shouldBe false
         }
     }
 
     test("resolving the relativised path reaches the normalised target") {
         checkAll(absolutePairs) { [base, target] ->
-            val way = base.relativize(target)
-            val reached = base.normalize().resolve(way)
+            val way = target.relativeTo(base)
+            val reached = base.normalized().resolve(way)
 
-            reached.normalize() shouldBe target.normalize()
+            reached.normalized() shouldBe target.normalized()
         }
     }
 

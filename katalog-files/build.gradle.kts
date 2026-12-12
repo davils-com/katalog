@@ -29,6 +29,7 @@ dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.knot.platform)
     commonMainApi(libs.kotlinx.coroutines.core)
+    commonMainApi(libs.kotlinx.io.core)
 }
 
 val nativePlatforms: List<String> = listOf(

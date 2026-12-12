@@ -18,9 +18,9 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.DiskLimits
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FileKey
-import com.davils.katalog.files.FilesLimits
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.concurrency.guard
 
@@ -46,7 +46,7 @@ internal object LockTable {
     private fun reserved(key: FileKey, range: LockRange): Raw<Unit> {
         val ranges = held.getOrPut(key) { ArrayList() }
         val isConflicting = ranges.any { other -> conflicting(first = other, second = range) }
-        val isFull = count >= FilesLimits.MAX_LOCKS
+        val isFull = count >= DiskLimits.MAX_LOCKS
         val failure = FileError.Locked.takeIf { isConflicting } ?: FileError.LimitExceeded.takeIf { isFull }
         if (failure != null) {
             if (ranges.isEmpty()) held.remove(key)

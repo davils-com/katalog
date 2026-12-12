@@ -40,8 +40,25 @@ internal class DirectoryChangeRecords(private val root: FilePath, private val is
 
     fun decode(buffer: ByteBuffer, length: Int): List<WatchEvent> {
         val overflow = listOf(WatchEvent.Overflow(root))
-        val events = changesOf(buffer, length)?.mapNotNull { [action, name] -> eventOf(action, name) } ?: overflow
+        val decoded = changesOf(buffer, length)?.map { [action, name] -> action to eventOf(action, name) }
+        val events = decoded?.let(::paired) ?: overflow
         return overflow.takeIf { events.any { event -> event is WatchEvent.Overflow } } ?: events
+    }
+
+    private fun paired(decoded: List<Pair<Int, WatchEvent?>>): List<WatchEvent> {
+        val events = ArrayList<WatchEvent>()
+        var index = 0
+        while (index < decoded.size) {
+            val [action, event] = decoded[index]
+            val [nextAction, next] = decoded.getOrNull(index + 1) ?: NONE to null
+            val isMove = action == RENAMED_OLD && nextAction == RENAMED_NEW && event != null && next != null
+            when (isMove) {
+                true -> events.add(WatchEvent.Moved(from = event.path, path = next.path))
+                false -> event?.let(events::add)
+            }
+            index += 2.takeIf { isMove } ?: 1
+        }
+        return events
     }
 
     private fun changesOf(buffer: ByteBuffer, length: Int): List<Pair<Int, String>>? {
@@ -89,6 +106,7 @@ internal class DirectoryChangeRecords(private val root: FilePath, private val is
     }
 
     private companion object {
+        const val NONE: Int = 0
         const val ADDED: Int = 1
         const val REMOVED: Int = 2
         const val MODIFIED: Int = 3

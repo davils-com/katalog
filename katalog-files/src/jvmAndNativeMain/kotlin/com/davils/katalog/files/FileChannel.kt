@@ -24,37 +24,48 @@ import com.davils.katalog.files.internal.disk.LockHandle
 import com.davils.katalog.files.internal.disk.LockRange
 import com.davils.katalog.files.internal.disk.LockTable
 import com.davils.katalog.files.internal.disk.Raw
-import com.davils.katalog.files.internal.disk.failed
+import com.davils.katalog.files.internal.disk.Spot
+import com.davils.katalog.files.internal.disk.orThrow
 import com.davils.katalog.files.internal.disk.then
-import com.davils.katalog.files.internal.disk.toResult
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.concurrency.guard
+import com.davils.kore.core.size.DataSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration
+
+private const val NEGATIVE_MESSAGE: String = "A position or size of a file is never negative"
+private const val RANGE_MESSAGE: String = "The range lies outside the array or starts at a negative position"
+private const val TIMEOUT_MESSAGE: String = "A timeout of a lock is positive"
+private val NOT_LOCKED: Raw<FileLock?> = Raw.Ok(null)
 
 /**
- * An open file, the counterpart of `java.nio.channels.FileChannel`, opened by [LocalFiles.open].
+ * An open file of a [Disk], returned by [DiskFile.open], the counterpart of `java.nio.channels.FileChannel`: it reads
+ * and writes at positions, cuts and flushes the file and locks ranges of it.
  *
- * Reads and writes are positional, so that coroutines may share one channel without a cursor between them; a channel
- * opened with [OpenOption.Append] writes every call at the end of the file whatever position it is given. Every
- * operation suspends while it runs in the context of its [LocalFiles] and returns a [FilesResult]; an operation on a
- * closed channel fails with [FileError.Closed].
+ * A channel holds a handle of the operating system until [close]; open it with `use`. Every operation suspends and
+ * runs in [DiskConfiguration.context] of its disk; an operation after [close] fails with [FileError.Closed], and an
+ * operation that runs while the channel closes completes first. Closing a channel releases its locks. A channel is
+ * safe to share between coroutines, but concurrent reads and writes at overlapping positions see each other in no
+ * particular order.
  *
- * The channel must be closed by its user. Closing it releases every [FileLock] it holds and waits for the operations
- * that run on it at that moment; closing it twice does nothing. It is safe to share between coroutines and threads.
- *
- * @property path the path the channel was opened at.
  * @since 2.0.0
  */
 public class FileChannel internal constructor(
-    public val path: FilePath,
-    private val files: LocalFiles,
+    private val spot: Spot,
     handle: FileHandle,
     private val isAppending: Boolean,
 ) : AutoCloseable {
     private val lease = Lease(handle) { opened -> opened.close() }
     private val lock = guard()
     private val locks: MutableList<FileLock> = ArrayList()
+
+    /**
+     * The path the channel was opened with.
+     *
+     * @since 2.0.0
+     */
+    public val path: FilePath get() = spot.path
 
     /**
      * Whether the channel is still open.
@@ -64,142 +75,141 @@ public class FileChannel internal constructor(
     public val isOpen: Boolean get() = lease.isOpen
 
     /**
-     * Reads bytes from [position] into [target], at most [length] of them.
+     * Reads at most [length] bytes from the position [at] into [into], starting at [offset].
      *
-     * @param position where in the file the read starts; not negative.
-     * @param target the array the bytes are read into.
-     * @param offset where in [target] the first byte goes.
-     * @param length how many bytes are read at most.
-     * @return the number of bytes read, `-1` at the end of the file.
-     * @throws IllegalArgumentException if the position is negative or the range lies outside [target].
+     * @param at the position in the file to read from.
+     * @param into the array to read into.
+     * @param offset the first index of [into] to fill.
+     * @param length the most bytes to read.
+     * @return the number of bytes read, or `-1` when [at] lies at or beyond the end of the file.
+     * @throws IllegalArgumentException if the range lies outside [into] or [at] is negative.
+     * @throws FileException if the read fails, with [FileOperation.Open].
      * @since 2.0.0
      */
-    public suspend fun read(
-        position: Long,
-        target: ByteArray,
-        offset: Int = 0,
-        length: Int = target.size - offset,
-    ): FilesResult<Int> {
-        checkRange(position = position, size = target.size, offset = offset, length = length)
+    public suspend fun read(at: Long, into: ByteArray, offset: Int = 0, length: Int = into.size - offset): Int {
+        checkRange(position = at, size = into.size, offset = offset, length = length)
+        return leased { handle -> handle.read(position = at, target = into, offset = offset, length = length) }
+    }
+
+    /**
+     * Writes [length] bytes of [from], starting at [offset], at the position [at], or at the end of the file for a
+     * channel opened with `append()`.
+     *
+     * @param at the position in the file to write at; ignored when appending.
+     * @param from the array to write from.
+     * @param offset the first index of [from] to write.
+     * @param length the number of bytes to write.
+     * @return the number of bytes written, which may be fewer than [length].
+     * @throws IllegalArgumentException if the range lies outside [from] or [at] is negative.
+     * @throws FileException if the write fails, with [FileOperation.Open].
+     * @since 2.0.0
+     */
+    public suspend fun write(at: Long, from: ByteArray, offset: Int = 0, length: Int = from.size - offset): Int {
+        checkRange(position = at, size = from.size, offset = offset, length = length)
         return leased { handle ->
-            handle.read(position = position, target = target, offset = offset, length = length)
+            written(handle = handle, position = at, source = from, offset = offset, length = length)
         }
     }
 
     /**
-     * Writes [length] bytes of [source] from [position], or at the end of the file for a channel opened with
-     * [OpenOption.Append].
-     *
-     * @param position where in the file the write starts; not negative.
-     * @param source the array the bytes come from.
-     * @param offset where in [source] the first byte lies.
-     * @param length how many bytes are written.
-     * @return the number of bytes written, which may be fewer than [length]; [LocalFiles.writeBytes] writes them all.
-     * @throws IllegalArgumentException if the position is negative or the range lies outside [source].
-     * @since 2.0.0
-     */
-    public suspend fun write(
-        position: Long,
-        source: ByteArray,
-        offset: Int = 0,
-        length: Int = source.size - offset,
-    ): FilesResult<Int> {
-        checkRange(position = position, size = source.size, offset = offset, length = length)
-        return leased { handle ->
-            written(handle = handle, position = position, source = source, offset = offset, length = length)
-        }
-    }
-
-    /**
-     * Returns the length of the file in bytes.
+     * Returns the length of the file now.
      *
      * @return the length.
+     * @throws FileException if the length cannot be read, with [FileOperation.Open].
      * @since 2.0.0
      */
-    public suspend fun size(): FilesResult<Long> = leased { handle -> handle.size() }
+    public suspend fun size(): DataSize = DataSize(leased { handle -> handle.size() })
 
     /**
-     * Cuts the file to [size] bytes; a file that is not longer stays as it is.
+     * Cuts the file to [size]; a file shorter than that is left as it is.
      *
-     * @param size the length to cut to; not negative.
-     * @return a success or the failure.
-     * @throws IllegalArgumentException if the size is negative.
+     * @param size the new length.
+     * @throws FileException if the file cannot be cut, with [FileOperation.Open].
      * @since 2.0.0
      */
-    public suspend fun truncate(size: Long): FilesResult<Unit> {
-        require(size >= 0) { NEGATIVE_MESSAGE }
-        return leased { handle -> handle.truncate(size) }
+    public suspend fun truncate(size: DataSize) {
+        leased { handle -> handle.truncate(size.bytes) }
     }
 
     /**
-     * Writes everything written so far through to the disk, the metadata as well if [isMetadata] is set; on macOS
-     * through `F_FULLFSYNC`, so that it reaches the medium.
+     * Flushes what was written to the storage device, the counterpart of `fsync` and `FileChannel.force`.
      *
-     * @param isMetadata whether the metadata, such as the length and the times, is written through as well.
-     * @return a success or the failure.
+     * @param metadata whether the attributes of the file are flushed as well, not only its content.
+     * @throws FileException if the file cannot be flushed, with [FileOperation.Open].
      * @since 2.0.0
      */
-    public suspend fun force(isMetadata: Boolean = true): FilesResult<Unit> =
-        leased { handle -> handle.sync(isMetadata) }
+    public suspend fun sync(metadata: Boolean = true) {
+        leased { handle -> handle.sync(metadata) }
+    }
 
     /**
-     * Returns the attributes of the open file, read from the file itself rather than from its path where the backend
-     * can.
+     * Returns what the operating system knows about the open file.
      *
-     * @return the attributes.
+     * @return the information.
+     * @throws FileException if it cannot be read, with [FileOperation.Open].
      * @since 2.0.0
      */
-    public suspend fun attributes(): FilesResult<FileAttributes> = leased { handle -> handle.attributes() }
+    public suspend fun info(): FileInfo = FileInfo(leased { handle -> handle.attributes() })
 
     /**
-     * Locks a range of the file, waiting up to [LocalFilesConfiguration.lockTimeout] for another holder.
+     * Locks the range of [size] bytes from [at], waiting while another holder keeps an overlapping lock, at most for
+     * [timeout].
      *
-     * @param position where the range starts; not negative.
-     * @param size how long the range is; [Long.MAX_VALUE] covers the rest of the file, however it grows.
-     * @param isShared whether the lock is shared, which needs a channel opened for reading, or exclusive, which needs
-     * one opened for writing.
-     * @return the lock, or [FileError.Timeout] when another holder kept it for the whole wait.
-     * @throws IllegalArgumentException if the position or the size is negative.
+     * A lock is advisory on POSIX and mandatory on Windows; it is held for the process and also keeps other channels
+     * of the same process out. Every wait is bounded: polling every [LockPolicy.pollInterval] of the disk.
+     *
+     * @param at the first position of the range.
+     * @param size the length of the range; the default reaches to every future end of the file.
+     * @param shared whether the lock may overlap other shared locks, for readers.
+     * @param timeout how long to wait at most; [LockPolicy.timeout] of the disk by default.
+     * @return the lock, released by [FileLock.release] or [close].
+     * @throws IllegalArgumentException if [at] or [size] is negative or [timeout] is not positive.
+     * @throws FileException if another holder kept the lock for [timeout], with [FileError.Timeout] and
+     * [FileOperation.Lock], or if the lock fails.
      * @since 2.0.0
      */
     public suspend fun lock(
-        position: Long = 0,
+        at: Long = 0,
         size: Long = Long.MAX_VALUE,
-        isShared: Boolean = false
-    ): FilesResult<FileLock> {
-        val configuration = files.configuration
-        val deadline = configuration.timeSource.markNow() + configuration.lockTimeout
-        while (true) {
-            val attempt = tryLock(position = position, size = size, isShared = isShared)
-            val isWaiting = attempt is FilesResult.Success && attempt.value == null
-            if (!isWaiting) return attempt.lockOrFailure()
-            if (deadline.hasPassedNow()) return FileError.Timeout.failed().toResult(path)
-            delay(configuration.lockPollInterval)
+        shared: Boolean = false,
+        timeout: Duration = spot.disk.configuration.locks.timeout,
+    ): FileLock {
+        require(timeout.isPositive()) { TIMEOUT_MESSAGE }
+        val configuration = spot.disk.configuration
+        val deadline = configuration.timeSource.markNow() + timeout
+        var taken = tryLock(at = at, size = size, shared = shared)
+        while (taken == null && deadline.hasNotPassedNow()) {
+            delay(configuration.locks.pollInterval)
+            taken = tryLock(at = at, size = size, shared = shared)
         }
+        return taken ?: throw FileException(
+            error = FileError.Timeout,
+            path = path,
+            operation = FileOperation.Lock,
+            systemCode = null,
+        )
     }
 
     /**
-     * Locks a range of the file if no other holder keeps it.
+     * Locks the range of [size] bytes from [at] if no other holder keeps an overlapping lock, without waiting.
      *
-     * @param position where the range starts; not negative.
-     * @param size how long the range is; [Long.MAX_VALUE] covers the rest of the file, however it grows.
-     * @param isShared whether the lock is shared or exclusive.
-     * @return the lock, or `null` when another holder, in this process or another, keeps a conflicting one.
-     * @throws IllegalArgumentException if the position or the size is negative.
+     * @param at the first position of the range.
+     * @param size the length of the range; the default reaches to every future end of the file.
+     * @param shared whether the lock may overlap other shared locks, for readers.
+     * @return the lock, or `null` when another holder keeps an overlapping lock.
+     * @throws IllegalArgumentException if [at] or [size] is negative.
+     * @throws FileException if the lock fails for another reason, with [FileOperation.Lock].
      * @since 2.0.0
      */
-    public suspend fun tryLock(
-        position: Long = 0,
-        size: Long = Long.MAX_VALUE,
-        isShared: Boolean = false
-    ): FilesResult<FileLock?> {
-        require(position >= 0 && size >= 0) { NEGATIVE_MESSAGE }
-        val range = LockRange(position = position, size = size, isShared = isShared)
-        return leased { handle -> locked(handle, range) }
+    public suspend fun tryLock(at: Long = 0, size: Long = Long.MAX_VALUE, shared: Boolean = false): FileLock? {
+        require(at >= 0 && size >= 0) { NEGATIVE_MESSAGE }
+        val range = LockRange(position = at, size = size, isShared = shared)
+        return withContext(spot.disk.configuration.context) { lease.leased { handle -> locked(handle, range) } }
+            .orThrow(path, FileOperation.Lock)
     }
 
     /**
-     * Closes the channel and releases its locks; closing it again does nothing.
+     * Releases the locks of the channel and closes it; closing it again changes nothing.
      *
      * @since 2.0.0
      */
@@ -209,8 +219,8 @@ public class FileChannel internal constructor(
         lease.close()
     }
 
-    private suspend fun <T> leased(action: (FileHandle) -> Raw<T>): FilesResult<T> =
-        withContext(files.configuration.context) { lease.leased(action) }.toResult(path)
+    private suspend fun <T> leased(action: (FileHandle) -> Raw<T>): T =
+        withContext(spot.disk.configuration.context) { lease.leased(action) }.orThrow(path, FileOperation.Open)
 
     private fun written(handle: FileHandle, position: Long, source: ByteArray, offset: Int, length: Int): Raw<Int> {
         if (isAppending) return handle.append(source, offset, length)
@@ -220,7 +230,8 @@ public class FileChannel internal constructor(
     private fun locked(handle: FileHandle, range: LockRange): Raw<FileLock?> = handle.attributes().then { attributes ->
         val key = attributes.key
         val claimed = LockTable.reserve(key, range).then { claimedOrNull(handle, key, range) }
-        claimed.recoverLocked()
+        val isLocked = claimed is Raw.Failed && claimed.error == FileError.Locked
+        NOT_LOCKED.takeIf { isLocked } ?: claimed
     }
 
     private fun claimedOrNull(handle: FileHandle, key: FileKey?, range: LockRange): Raw<FileLock?> {
@@ -230,27 +241,10 @@ public class FileChannel internal constructor(
         return taken.then { found -> Raw.Ok(found?.let { registered(it, key, range) }) }
     }
 
-    private fun registered(handle: LockHandle, key: FileKey?, range: LockRange,): FileLock {
-        val created = FileLock(
-            position = range.position,
-            size = range.size,
-            isShared = range.isShared,
-            key = key,
-            handle = handle,
-            path = path,
-        )
+    private fun registered(handle: LockHandle, key: FileKey?, range: LockRange): FileLock {
+        val created = FileLock(range = range, key = key, handle = handle, path = path)
         lock.locked { locks.add(created) }
         return created
-    }
-
-    private fun Raw<FileLock?>.recoverLocked(): Raw<FileLock?> {
-        val isLocked = this is Raw.Failed && error == FileError.Locked
-        return NOT_LOCKED.takeIf { isLocked } ?: this
-    }
-
-    private fun FilesResult<FileLock?>.lockOrFailure(): FilesResult<FileLock> = when (this) {
-        is FilesResult.Success -> FilesResult.Success(value ?: return FileError.Locked.failed().toResult(path))
-        is FilesResult.Failure -> this
     }
 
     private fun checkRange(position: Long, size: Int, offset: Int, length: Int) {
@@ -259,10 +253,4 @@ public class FileChannel internal constructor(
     }
 
     override fun toString(): String = "FileChannel(isOpen=$isOpen, isAppending=$isAppending)"
-
-    private companion object {
-        const val NEGATIVE_MESSAGE: String = "A position or size of a file is never negative"
-        const val RANGE_MESSAGE: String = "The range lies outside the array or starts at a negative position"
-        val NOT_LOCKED: Raw<FileLock?> = Raw.Ok(null)
-    }
 }

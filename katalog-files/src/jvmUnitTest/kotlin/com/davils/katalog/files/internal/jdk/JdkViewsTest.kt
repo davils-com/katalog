@@ -18,11 +18,11 @@ package com.davils.katalog.files.internal.jdk
 
 import com.davils.katalog.files.DosAttribute
 import com.davils.katalog.files.FileError
-import com.davils.katalog.files.file
-import com.davils.katalog.files.files
+import com.davils.katalog.files.disk
 import com.davils.katalog.files.internal.disk.errorOrNull
 import com.davils.katalog.files.scratch
 import com.davils.katalog.files.toNioPath
+import com.davils.katalog.files.written
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -42,14 +42,14 @@ private fun <T> zipped(directory: Path, block: (FileSystem) -> T): T {
 }
 
 class JdkViewsTest : FunSpec({
-    val files = files()
+    val local = disk()
 
     context("changing the owner") {
         test("changes nothing when neither owner nor group is named") {
-            files.scratch { directory ->
-                val path = file(directory.resolve(ENTRY)).toNioPath()
+            local.scratch { directory ->
+                val path = directory.written(ENTRY).path.toNioPath()
 
-                val views = JdkViews(directory.toNioPath())
+                val views = JdkViews(directory.path.toNioPath())
                 val owned = views.owned(target = path, owner = null, group = null, isFollowingLinks = true)
 
                 owned.errorOrNull() shouldBe null
@@ -59,8 +59,8 @@ class JdkViewsTest : FunSpec({
 
     context("a file system without POSIX attributes") {
         test("reads the attributes of DOS") {
-            files.scratch { directory ->
-                zipped(directory.toNioPath()) { zip ->
+            local.scratch { directory ->
+                zipped(directory.path.toNioPath()) { zip ->
                     val views = JdkViews(zip.getPath("/"))
 
                     views.isPosix shouldBe false
@@ -75,8 +75,8 @@ class JdkViewsTest : FunSpec({
         }
 
         test("refuses an attribute of DOS the file system does not keep") {
-            files.scratch { directory ->
-                zipped(directory.toNioPath()) { zip ->
+            local.scratch { directory ->
+                zipped(directory.path.toNioPath()) { zip ->
                     val zipDirectory = JdkDirectory(stream = null, path = zip.getPath("/"))
 
                     val changed = zipDirectory.setDosAttribute(
@@ -94,8 +94,8 @@ class JdkViewsTest : FunSpec({
 
     context("a directory without a secure stream") {
         test("fails to list a missing directory") {
-            files.scratch { directory ->
-                val missing = JdkDirectory(stream = null, path = directory.toNioPath().resolve(ENTRY))
+            local.scratch { directory ->
+                val missing = JdkDirectory(stream = null, path = directory.path.toNioPath().resolve(ENTRY))
 
                 missing.names(limit = 1).errorOrNull() shouldBe FileError.NotFound
             }

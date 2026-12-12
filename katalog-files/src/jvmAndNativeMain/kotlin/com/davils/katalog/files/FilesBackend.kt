@@ -17,7 +17,7 @@
 package com.davils.katalog.files
 
 /**
- * What carries out the operations of [LocalFiles].
+ * What carries out the operations of a [Disk], as [FilesCapabilities.backend] tells.
  *
  * @since 2.0.0
  */

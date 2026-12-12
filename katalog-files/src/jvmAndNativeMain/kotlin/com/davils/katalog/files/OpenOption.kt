@@ -16,72 +16,22 @@
 
 package com.davils.katalog.files
 
-/**
- * How [LocalFiles.open] opens a file, the counterpart of `java.nio.file.StandardOpenOption`.
- *
- * @since 2.0.0
- */
-public enum class OpenOption {
-    /**
-     * Open for reading.
-     *
-     * @since 2.0.0
-     */
+internal enum class OpenOption {
     Read,
 
-    /**
-     * Open for writing.
-     *
-     * @since 2.0.0
-     */
     Write,
 
-    /**
-     * Write every call at the end of the file, implies [Write].
-     *
-     * @since 2.0.0
-     */
     Append,
 
-    /**
-     * Create the file if it does not exist.
-     *
-     * @since 2.0.0
-     */
     Create,
 
-    /**
-     * Create the file and fail with [FileError.AlreadyExists] if it exists, without following a link in its place.
-     *
-     * @since 2.0.0
-     */
     CreateNew,
 
-    /**
-     * Cut the file to length zero when it is opened for writing.
-     *
-     * @since 2.0.0
-     */
     Truncate,
 
-    /**
-     * Write every change of the content and the metadata through to the disk.
-     *
-     * @since 2.0.0
-     */
     Sync,
 
-    /**
-     * Write every change of the content through to the disk.
-     *
-     * @since 2.0.0
-     */
     DataSync,
 
-    /**
-     * Fail with [FileError.LinkLoop] when the last name of the path is a symbolic link.
-     *
-     * @since 2.0.0
-     */
     NoFollowLinks,
 }

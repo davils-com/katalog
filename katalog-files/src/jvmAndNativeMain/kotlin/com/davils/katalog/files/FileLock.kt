@@ -20,55 +20,70 @@ import com.davils.katalog.files.internal.disk.LockHandle
 import com.davils.katalog.files.internal.disk.LockRange
 import com.davils.katalog.files.internal.disk.LockTable
 import com.davils.katalog.files.internal.disk.OnceRelease
-import com.davils.katalog.files.internal.disk.done
-import com.davils.katalog.files.internal.disk.toResult
+import com.davils.katalog.files.internal.disk.orThrow
 
 /**
- * A lock of a range of a file, the counterpart of `java.nio.channels.FileLock`, taken by [FileChannel.lock] or
- * [FileChannel.tryLock].
+ * A lock on a range of a file, taken by [FileChannel.lock] or [FileChannel.tryLock] and held until [release], [close]
+ * or the closing of its channel.
  *
- * A lock is held for the whole process: two channels of one process on the same file never hold conflicting locks,
- * because a table of the process, the one global state of Katalog, refuses the second before the operating system is
- * asked. It is released by [release], by closing its channel or by the end of the process; releasing it twice does
- * nothing. It is safe to share between threads.
- *
- * @property position where the range starts, in bytes.
- * @property size how long the range is, in bytes; [Long.MAX_VALUE] covers the rest of the file, however it grows.
- * @property isShared whether the lock is shared, so that others may hold shared locks on the range as well.
  * @since 2.0.0
  */
 public class FileLock internal constructor(
-    public val position: Long,
-    public val size: Long,
-    public val isShared: Boolean,
+    private val range: LockRange,
     private val key: FileKey?,
     private val handle: LockHandle,
-    private val path: FilePath?,
-) {
+    private val path: FilePath,
+) : AutoCloseable {
     private val once = OnceRelease()
 
-    internal val range: LockRange get() = LockRange(position = position, size = size, isShared = isShared)
+    /**
+     * The first position of the range.
+     *
+     * @since 2.0.0
+     */
+    public val position: Long get() = range.position
 
     /**
-     * Whether the lock is still held: neither released nor dropped with its channel.
+     * The length of the range.
+     *
+     * @since 2.0.0
+     */
+    public val size: Long get() = range.size
+
+    /**
+     * Whether the lock may overlap other shared locks.
+     *
+     * @since 2.0.0
+     */
+    public val isShared: Boolean get() = range.isShared
+
+    /**
+     * Whether the lock is still held.
      *
      * @since 2.0.0
      */
     public val isValid: Boolean get() = !once.isReleased
 
     /**
-     * Releases the lock; releasing it again does nothing.
+     * Releases the lock; releasing it again changes nothing.
      *
-     * The call of the operating system does not block, so this function does not suspend.
-     *
-     * @return a success, or the failure of the operating system, after which the lock counts as released all the
-     * same.
+     * @throws FileException if the operating system refuses to release it, with [FileOperation.Lock].
      * @since 2.0.0
      */
-    public fun release(): FilesResult<Unit> {
-        if (!once.claim()) return done.toResult(path)
+    public fun release() {
+        if (!once.claim()) return
         key?.let { known -> LockTable.free(known, range) }
-        return handle.release().toResult(path)
+        handle.release().orThrow(path, FileOperation.Lock)
+    }
+
+    /**
+     * Releases the lock, as [release] does.
+     *
+     * @throws FileException if the operating system refuses to release it, with [FileOperation.Lock].
+     * @since 2.0.0
+     */
+    override fun close() {
+        release()
     }
 
     internal fun dropped() {

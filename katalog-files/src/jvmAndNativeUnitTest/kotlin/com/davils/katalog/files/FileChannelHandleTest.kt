@@ -24,6 +24,8 @@ import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.booleans.shouldBeFalse
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -31,33 +33,44 @@ private val SHORT_WAIT = 30.milliseconds
 private val POLL = 5.milliseconds
 
 class FileChannelHandleTest : FunSpec({
-    val files = files {
-        lockTimeout = SHORT_WAIT
-        lockPollInterval = POLL
+    val disk = disk {
+        locks {
+            timeout = SHORT_WAIT
+            pollInterval = POLL
+        }
     }
-    val path = FilePath.parse("a.txt", files.style)
+    val file = disk.file("a.txt")
 
     fun channelOver(handle: FileHandle): FileChannel =
-        FileChannel(path = path, files = files, handle = handle, isAppending = false)
+        FileChannel(spot = file.spot, handle = handle, isAppending = false)
 
     context("locking a file without a key") {
         test("releases its locks without the table of the process") {
             val channel = channelOver(FakeFile(lock = Raw.Ok(LockHandle { done })))
 
-            val released = channel.lock().getOrThrow()
-            released.release().getOrThrow()
-            val dropped = channel.tryLock().getOrThrow()
+            val released = channel.lock()
+            released.release()
+            val dropped = channel.tryLock()
             channel.close()
 
-            released.isValid shouldBe false
+            released.isValid.shouldBeFalse()
             dropped?.isValid shouldBe false
         }
 
         test("times out while the system refuses the lock") {
             val channel = channelOver(FakeFile())
 
-            channel.tryLock().getOrThrow() shouldBe null
-            channel.lock() shouldFailWith FileError.Timeout
+            channel.tryLock().shouldBeNull()
+            failing(FileError.Timeout) { channel.lock() }
+            channel.close()
+        }
+
+        test("passes on a failure to release") {
+            val channel = channelOver(FakeFile(lock = Raw.Ok(LockHandle { FileError.Failed.failed() })))
+
+            val lock = channel.lock()
+            failing(FileError.Failed) { lock.release() }
+            lock.close()
             channel.close()
         }
     }
@@ -66,7 +79,7 @@ class FileChannelHandleTest : FunSpec({
         test("passes on a failure to read the attributes") {
             val channel = channelOver(FakeFile(found = FileError.AccessDenied.failed()))
 
-            channel.lock() shouldFailWith FileError.AccessDenied
+            failing(FileError.AccessDenied) { channel.lock() }
             channel.close()
         }
 
@@ -74,7 +87,7 @@ class FileChannelHandleTest : FunSpec({
             val channel = channelOver(FakeFile())
 
             shouldThrow<IllegalArgumentException> { channel.tryLock(size = -1) }
-            shouldThrow<IllegalArgumentException> { channel.tryLock(position = -1) }
+            shouldThrow<IllegalArgumentException> { channel.tryLock(at = -1) }
             channel.close()
         }
     }
@@ -84,9 +97,9 @@ class FileChannelHandleTest : FunSpec({
             val channel = channelOver(FakeFile())
             val target = ByteArray(1)
 
-            shouldThrow<IllegalArgumentException> { channel.read(position = 0, target = target, offset = -1) }
-            shouldThrow<IllegalArgumentException> { channel.read(position = 0, target = target, length = -1) }
-            shouldThrow<IllegalArgumentException> { channel.write(position = 0, source = target, offset = 2) }
+            shouldThrow<IllegalArgumentException> { channel.read(at = 0, into = target, offset = -1) }
+            shouldThrow<IllegalArgumentException> { channel.read(at = 0, into = target, length = -1) }
+            shouldThrow<IllegalArgumentException> { channel.write(at = 0, from = target, offset = 2) }
             channel.close()
         }
     }

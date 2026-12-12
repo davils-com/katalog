@@ -17,16 +17,17 @@
 package com.davils.katalog.files
 
 /**
- * What the backend of a [LocalFiles] guarantees, so that a caller can refuse to run where a guarantee it needs is
+ * What the backend of a [Disk] guarantees, so that a caller can refuse to run where a guarantee it needs is
  * missing instead of relying on it silently.
  *
  * @property backend what carries out the operations.
- * @property isConfined whether every operation of a [SecureDirectory], creating included, works relative to its open
- * directory without following a link, so that swapping a directory for a link never redirects it; where it is `false`,
- * creating directories and links goes through the path of the directory, which a concurrent change can redirect.
+ * @property isConfined whether every operation inside [DiskDirectory.confined], creating included, works relative to
+ * its open directory without following a link, so that swapping a directory for a link never redirects it; where it is
+ * `false`, creating directories and links goes through the path of the directory, which a concurrent change can
+ * redirect.
  * @property hasPosixAttributes whether POSIX permissions, owners and groups are read and written.
  * @property hasDosAttributes whether the attributes of Windows are read and written.
- * @property isNativeWatch whether [LocalFiles.watch] is fed by the operating system rather than by polling.
+ * @property isNativeWatch whether [DiskDirectory.changes] is fed by the operating system rather than by polling.
  * @since 2.0.0
  */
 public class FilesCapabilities internal constructor(

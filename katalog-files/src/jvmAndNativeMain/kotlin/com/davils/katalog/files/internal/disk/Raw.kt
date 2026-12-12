@@ -17,8 +17,9 @@
 package com.davils.katalog.files.internal.disk
 
 import com.davils.katalog.files.FileError
+import com.davils.katalog.files.FileException
+import com.davils.katalog.files.FileOperation
 import com.davils.katalog.files.FilePath
-import com.davils.katalog.files.FilesResult
 
 internal sealed interface Raw<out T> {
     class Ok<out T>(val value: T) : Raw<T>
@@ -47,11 +48,16 @@ internal inline fun <T, R> Raw<T>.map(transform: (T) -> R): Raw<R> = when (this)
 }
 
 internal inline fun <T> Raw<T>.recover(error: FileError, fallback: () -> Raw<T>): Raw<T> {
-    val isRecovered = this is Raw.Failed && this.error == error
-    return fallback().takeIf { isRecovered } ?: this
+    if (this is Raw.Failed && this.error == error) return fallback()
+    return this
 }
 
-internal fun <T> Raw<T>.toResult(path: FilePath?): FilesResult<T> = when (this) {
-    is Raw.Ok -> FilesResult.Success(value)
-    is Raw.Failed -> FilesResult.Failure(error = error, path = path, systemCode = code)
+internal fun <T> Raw<T>.orNullIfMissing(): Raw<T?> = when (this) {
+    is Raw.Ok -> this
+    is Raw.Failed -> Raw.Ok(null).takeIf { error == FileError.NotFound } ?: this
+}
+
+internal fun <T> Raw<T>.orThrow(path: FilePath?, operation: FileOperation): T = when (this) {
+    is Raw.Ok -> value
+    is Raw.Failed -> throw FileException(error = error, path = path, operation = operation, systemCode = code)
 }
