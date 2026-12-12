@@ -26,6 +26,8 @@ internal interface FileBackend {
 
     val capabilities: FilesCapabilities
 
+    val fallback: FileBackend? get() = null
+
     fun openDirectory(path: FilePath): Raw<DirectoryHandle>
 
     fun absolute(path: FilePath): Raw<FilePath>

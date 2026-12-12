@@ -16,6 +16,9 @@
 
 package com.davils.katalog.files
 
+import com.davils.katalog.files.internal.disk.platformBackend
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.core.spec.style.scopes.FunSpecContainerScope
 import io.kotest.matchers.shouldBe
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -24,6 +27,19 @@ internal const val CONTENT: String = "content"
 internal const val OTHER_CONTENT: String = "other"
 
 internal fun files(block: LocalFilesBuilder.() -> Unit = {}): LocalFiles = localFiles(EmptyCoroutineContext, block)
+
+internal fun FunSpec.onEveryBackend(
+    configure: LocalFilesBuilder.() -> Unit = {},
+    suite: suspend FunSpecContainerScope.(LocalFiles) -> Unit,
+) {
+    val backends = generateSequence(platformBackend()) { backend -> backend.fallback }
+    backends.forEach { backend ->
+        val builder = LocalFilesBuilder(EmptyCoroutineContext)
+        builder.configure()
+        val files = LocalFiles(configuration = builder.build(), backend = backend)
+        context(backend.capabilities.backend.name) { suite(files) }
+    }
+}
 
 internal suspend fun LocalFiles.scratch(block: suspend LocalFiles.(FilePath) -> Unit) {
     val outcome = withTemporaryDirectory(prefix = SCRATCH_PREFIX) { directory -> block(directory) }

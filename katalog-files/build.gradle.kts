@@ -15,7 +15,7 @@
  */
 
 plugins {
-    id("katalog.kotlin-library")
+    id("katalog.kotlin-jni-library")
 }
 
 kreate {
@@ -29,4 +29,31 @@ dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.knot.platform)
     commonMainApi(libs.kotlinx.coroutines.core)
+}
+
+val nativePlatforms: List<String> = listOf(
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-aarch64",
+    "macos-x86_64",
+    "windows-x86_64",
+    "windows-aarch64",
+)
+
+val nativeLibraries: NamedDomainObjectProvider<Configuration> = configurations.register("nativeLibraries") {
+    description = "The native library of every platform, which the consumers of katalog-files receive at runtime on " +
+        "the JVM."
+    isCanBeConsumed = false
+    isCanBeResolved = false
+}
+
+nativePlatforms.forEach { platform ->
+    val coordinates = provider { "${project.group}:${project.name}-$platform:${project.version}" }
+    dependencies.addProvider(nativeLibraries.name, coordinates)
+}
+
+val publishedRuntime: String = "jvmRuntimeElements-published"
+
+configurations.matching { configuration -> configuration.name == publishedRuntime }.configureEach {
+    extendsFrom(nativeLibraries.get())
 }

@@ -16,6 +16,10 @@
 
 package com.davils.katalog.files.internal.disk
 
-import com.davils.katalog.files.internal.jdk.JdkBackend
+import com.davils.katalog.files.internal.jni.FilesNative
+import com.davils.katalog.files.internal.jni.NativeBackends
+import com.davils.knot.platform.Host
 
-internal actual fun platformBackend(): FileBackend = JdkBackend
+private val selected: FileBackend by lazy { NativeBackends.of(Host.current.system) { FilesNative.isLoaded } }
+
+internal actual fun platformBackend(): FileBackend = selected

@@ -27,6 +27,16 @@ kreate {
 dependencies {
     constraints {
         api(project(":katalog-files"))
+        listOf(
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-aarch64",
+            "macos-x86_64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ).forEach { platform ->
+            addProvider("api", provider { "${project.group}:katalog-files-$platform:${project.version}" })
+        }
         api(project(":katalog-directories"))
         api(project(":katalog-core"))
         api(project(":katalog-local"))

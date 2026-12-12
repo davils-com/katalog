@@ -8,6 +8,7 @@ build/
 *.iml
 *.ipr
 out/
+cmake-build-*/
 
 ### Eclipse ###
 .apt_generated

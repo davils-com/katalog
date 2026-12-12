@@ -26,61 +26,61 @@ import kotlin.time.Duration.Companion.seconds
 private val PATIENCE = 30.seconds
 
 class FileWatchTest : FunSpec({
-    val files = files()
+    onEveryBackend { files ->
+        context("watching a directory") {
+            test("reports a created file") {
+                files.scratch { directory ->
+                    val started = watch(directory).getOrThrow()
+                    started.use { watch ->
+                        val created = directory.resolve("a.txt")
+                        file(created)
 
-    context("watching a directory") {
-        test("reports a created file") {
-            files.scratch { directory ->
-                val started = watch(directory).getOrThrow()
-                started.use { watch ->
-                    val created = directory.resolve("a.txt")
-                    file(created)
+                        val event = withTimeout(PATIENCE) { watch.events().first { it.path == created } }
 
-                    val event = withTimeout(PATIENCE) { watch.events().first { it.path == created } }
-
-                    (event is WatchEvent.Created || event is WatchEvent.Modified) shouldBe true
-                    event.toString().isNotEmpty() shouldBe true
+                        (event is WatchEvent.Created || event is WatchEvent.Modified) shouldBe true
+                        event.toString().isNotEmpty() shouldBe true
+                    }
                 }
             }
-        }
 
-        test("reports a deleted file") {
-            files.scratch { directory ->
-                val path = file(directory.resolve("a.txt"))
-                val started = watch(directory).getOrThrow()
-                started.use { watch ->
-                    delete(path).getOrThrow()
+            test("reports a deleted file") {
+                files.scratch { directory ->
+                    val path = file(directory.resolve("a.txt"))
+                    val started = watch(directory).getOrThrow()
+                    started.use { watch ->
+                        delete(path).getOrThrow()
 
-                    val event = withTimeout(PATIENCE) { watch.events().first { it is WatchEvent.Deleted } }
+                        val event = withTimeout(PATIENCE) { watch.events().first { it is WatchEvent.Deleted } }
 
-                    event.path shouldBe path
+                        event.path shouldBe path
+                    }
                 }
             }
-        }
 
-        test("reports a file in a directory created below a recursive watch") {
-            files.scratch { directory ->
-                val started = watch(directory, isRecursive = true).getOrThrow()
-                started.use { watch ->
-                    val sub = directory(directory.resolve("sub"))
-                    withTimeout(PATIENCE) { watch.events().first { it.path == sub } }
-                    val nested = file(sub.resolve("b.txt"))
+            test("reports a file in a directory created below a recursive watch") {
+                files.scratch { directory ->
+                    val started = watch(directory, isRecursive = true).getOrThrow()
+                    started.use { watch ->
+                        val sub = directory(directory.resolve("sub"))
+                        withTimeout(PATIENCE) { watch.events().first { it.path == sub } }
+                        val nested = file(sub.resolve("b.txt"))
 
-                    withTimeout(PATIENCE) { watch.events().first { it.path == nested } }.path shouldBe nested
+                        withTimeout(PATIENCE) { watch.events().first { it.path == nested } }.path shouldBe nested
+                    }
                 }
             }
-        }
 
-        test("ends once closed and refuses a file") {
-            files.scratch { directory ->
-                val watch = watch(directory).getOrThrow()
-                watch.close()
-                watch.close()
+            test("ends once closed and refuses a file") {
+                files.scratch { directory ->
+                    val watch = watch(directory).getOrThrow()
+                    watch.close()
+                    watch.close()
 
-                watch.isOpen shouldBe false
-                watch.next() shouldFailWith FileError.Closed
-                watch.toString() shouldStartWith "FileWatch("
-                watch(file(directory.resolve("a"))) shouldFailWith FileError.NotDirectory
+                    watch.isOpen shouldBe false
+                    watch.next() shouldFailWith FileError.Closed
+                    watch.toString() shouldStartWith "FileWatch("
+                    watch(file(directory.resolve("a"))) shouldFailWith FileError.NotDirectory
+                }
             }
         }
     }

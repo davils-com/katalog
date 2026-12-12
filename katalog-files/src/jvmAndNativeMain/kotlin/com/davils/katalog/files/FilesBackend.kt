@@ -35,7 +35,10 @@ public enum class FilesBackend {
     Jdk,
 
     /**
-     * `java.nio` of the JDK together with the native library of Katalog for what the JDK cannot do.
+     * The native library `katalog_files` of Katalog on the JVM, which runs the same confined backends as
+     * Kotlin/Native: the system calls of POSIX on Linux and macOS and the native API of Windows on Windows, every
+     * entry opened relative to an open directory. The JDK only finds the current and temporary directory, the
+     * stores and, on Windows, the roots.
      *
      * @since 2.0.0
      */
