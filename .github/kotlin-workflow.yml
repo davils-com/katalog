@@ -28,11 +28,14 @@ tools:
   clang-tidy: true
   msvc: true
 
-# The watchers of macOS and Windows and the confined handles of Windows need a native library, built where it is
-# native and published per platform.
+# The confined handles, the watchers and the locks of katalog-files on the JVM need a native library, built where it
+# is native and published per platform. Linux builds on Ubuntu 22.04, so that the library needs no glibc and no
+# libstdc++ newer than theirs.
 native:
   stage-task: kreateJniStage
   runners:
+    - { platform: linux-x86_64, runs-on: ubuntu-22.04 }
+    - { platform: linux-aarch64, runs-on: ubuntu-22.04-arm }
     - { platform: macos-aarch64, runs-on: macos-latest }
     - { platform: macos-x86_64, runs-on: macos-15-intel }
     - { platform: windows-x86_64, runs-on: windows-latest }
@@ -40,8 +43,12 @@ native:
 
 check:
   tasks: [check]
+  # The C++ of katalog-files is built with MSVC and clang-tidy on Windows and with the toolchain of every runner, so
+  # every runner runs the whole check.
+  secondary-tasks: [check]
   reproducible:
     clean-tasks:
+      - ":katalog-files:clean"
       - ":katalog-directories:clean"
       - ":katalog-core:clean"
       - ":katalog-local:clean"
@@ -49,6 +56,7 @@ check:
       - ":katalog-web:clean"
       - ":katalog-testing:clean"
     tasks:
+      - ":katalog-files:jvmJar"
       - ":katalog-directories:jvmJar"
       - ":katalog-core:jvmJar"
       - ":katalog-local:jvmJar"
@@ -56,6 +64,7 @@ check:
       - ":katalog-web:jvmJar"
       - ":katalog-testing:jvmJar"
     artifacts:
+      - "katalog-files/build/libs/*.jar"
       - "katalog-directories/build/libs/*.jar"
       - "katalog-core/build/libs/*.jar"
       - "katalog-local/build/libs/*.jar"
@@ -64,11 +73,12 @@ check:
       - "katalog-testing/build/libs/*.jar"
 
 policy:
-  # The watchers, the locks and the confinement of the local disk differ between operating systems, so develop,
-  # main and a tag run on Windows too.
+  # The watchers, the locks and the confinement of the disk differ between operating systems, so develop, main and a
+  # tag run on Windows too. develop also runs on macOS, the only host whose tests reach the macosArm64 target and the
+  # FSEvents watcher. kotlin-workflow makes it an optional runner there, which holds nothing up.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
@@ -89,6 +99,7 @@ security:
 publish:
   build-tasks: [assemble]
   tasks:
+    - ":katalog-files:publishAllPublicationsToDavilsRepository"
     - ":katalog-directories:publishAllPublicationsToDavilsRepository"
     - ":katalog-core:publishAllPublicationsToDavilsRepository"
     - ":katalog-local:publishAllPublicationsToDavilsRepository"
@@ -104,14 +115,60 @@ snapshot:
 release:
   publications:
     discovery: explicit
-    # In upload order: the publication of every target before the multiplatform publication that names them.
+    # In upload order: the native libraries of katalog-files before its JVM publication, which names them, and the
+    # publication of every target before the multiplatform publication that names them.
     list:
+      - path: com/davils/katalog-files-linux-x86_64
+        artifact: katalog-files-linux-x86_64
+        task: ":katalog-files:publishKreateNativeLinuxX86_64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-linux-aarch64
+        artifact: katalog-files-linux-aarch64
+        task: ":katalog-files:publishKreateNativeLinuxAarch64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-macos-aarch64
+        artifact: katalog-files-macos-aarch64
+        task: ":katalog-files:publishKreateNativeMacosAarch64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-macos-x86_64
+        artifact: katalog-files-macos-x86_64
+        task: ":katalog-files:publishKreateNativeMacosX86_64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-windows-x86_64
+        artifact: katalog-files-windows-x86_64
+        task: ":katalog-files:publishKreateNativeWindowsX86_64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-windows-aarch64
+        artifact: katalog-files-windows-aarch64
+        task: ":katalog-files:publishKreateNativeWindowsAarch64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-jvm
+        artifact: katalog-files-jvm
+        task: ":katalog-files:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-files-wasm-js
+        artifact: katalog-files-wasm-js
+        task: ":katalog-files:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-files-linuxx64
+        artifact: katalog-files-linuxx64
+        task: ":katalog-files:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-macosarm64
+        artifact: katalog-files-macosarm64
+        task: ":katalog-files:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files-mingwx64
+        artifact: katalog-files-mingwx64
+        task: ":katalog-files:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-files
+        artifact: katalog-files
+        task: ":katalog-files:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/katalog-directories-jvm
         artifact: katalog-directories-jvm
         task: ":katalog-directories:publishJvmPublicationToDavilsRepository"
       - path: com/davils/katalog-directories-wasm-js
         artifact: katalog-directories-wasm-js
         task: ":katalog-directories:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-directories-linuxx64
+        artifact: katalog-directories-linuxx64
+        task: ":katalog-directories:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-directories-macosarm64
+        artifact: katalog-directories-macosarm64
+        task: ":katalog-directories:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-directories-mingwx64
+        artifact: katalog-directories-mingwx64
+        task: ":katalog-directories:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/katalog-directories
         artifact: katalog-directories
         task: ":katalog-directories:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -121,12 +178,30 @@ release:
       - path: com/davils/katalog-core-wasm-js
         artifact: katalog-core-wasm-js
         task: ":katalog-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-core-linuxx64
+        artifact: katalog-core-linuxx64
+        task: ":katalog-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-core-macosarm64
+        artifact: katalog-core-macosarm64
+        task: ":katalog-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-core-mingwx64
+        artifact: katalog-core-mingwx64
+        task: ":katalog-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/katalog-core
         artifact: katalog-core
         task: ":katalog-core:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/katalog-local-jvm
         artifact: katalog-local-jvm
         task: ":katalog-local:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/katalog-local-linuxx64
+        artifact: katalog-local-linuxx64
+        task: ":katalog-local:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local-macosarm64
+        artifact: katalog-local-macosarm64
+        task: ":katalog-local:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local-mingwx64
+        artifact: katalog-local-mingwx64
+        task: ":katalog-local:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/katalog-local
         artifact: katalog-local
         task: ":katalog-local:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -136,6 +211,15 @@ release:
       - path: com/davils/katalog-archive-wasm-js
         artifact: katalog-archive-wasm-js
         task: ":katalog-archive:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-archive-linuxx64
+        artifact: katalog-archive-linuxx64
+        task: ":katalog-archive:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-archive-macosarm64
+        artifact: katalog-archive-macosarm64
+        task: ":katalog-archive:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-archive-mingwx64
+        artifact: katalog-archive-mingwx64
+        task: ":katalog-archive:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/katalog-archive
         artifact: katalog-archive
         task: ":katalog-archive:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -145,6 +229,15 @@ release:
       - path: com/davils/katalog-web-wasm-js
         artifact: katalog-web-wasm-js
         task: ":katalog-web:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-web-linuxx64
+        artifact: katalog-web-linuxx64
+        task: ":katalog-web:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-web-macosarm64
+        artifact: katalog-web-macosarm64
+        task: ":katalog-web:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-web-mingwx64
+        artifact: katalog-web-mingwx64
+        task: ":katalog-web:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/katalog-web
         artifact: katalog-web
         task: ":katalog-web:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -154,6 +247,15 @@ release:
       - path: com/davils/katalog-testing-wasm-js
         artifact: katalog-testing-wasm-js
         task: ":katalog-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/katalog-testing-linuxx64
+        artifact: katalog-testing-linuxx64
+        task: ":katalog-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/katalog-testing-macosarm64
+        artifact: katalog-testing-macosarm64
+        task: ":katalog-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/katalog-testing-mingwx64
+        artifact: katalog-testing-mingwx64
+        task: ":katalog-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/katalog-testing
         artifact: katalog-testing
         task: ":katalog-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -162,6 +264,8 @@ release:
         task: ":katalog-bom:publishMavenPublicationToDavilsRepository"
   attest:
     subjects:
+      - "katalog-files/build/libs/*.jar"
+      - "katalog-files/build/libs/*.klib"
       - "katalog-directories/build/libs/*.jar"
       - "katalog-directories/build/libs/*.klib"
       - "katalog-core/build/libs/*.jar"
