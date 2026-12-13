@@ -46,10 +46,12 @@ import kotlinx.cinterop.value
 import platform.windows.FILE_READ_ONLY_VOLUME
 import platform.windows.GetCurrentDirectoryW
 import platform.windows.GetDiskFreeSpaceExW
+import platform.windows.GetFileAttributesW
 import platform.windows.GetLogicalDrives
 import platform.windows.GetTempPathW
 import platform.windows.GetVolumeInformationW
 import platform.windows.GetVolumePathNameW
+import platform.windows.INVALID_FILE_ATTRIBUTES
 import platform.windows.Sleep
 import platform.windows._ULARGE_INTEGER
 
@@ -91,8 +93,10 @@ internal object WindowsBackend : FileBackend {
     }
 
     override fun store(path: FilePath): Raw<FileStore> = memScoped {
+        val extended = WindowsPaths.extended(path.toString())
         val root = allocArray<UShortVar>(PATH_UNITS)
-        val isFound = GetVolumePathNameW(WindowsPaths.extended(path.toString()), root, PATH_UNITS.toUInt()) != 0
+        val isPresent = GetFileAttributesW(extended) != INVALID_FILE_ATTRIBUTES
+        val isFound = isPresent && GetVolumePathNameW(extended, root, PATH_UNITS.toUInt()) != 0
         WindowsErrors.checked(isFound) { root.toKStringFromUtf16() }.then(::storeAt)
     }
 
