@@ -7,97 +7,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 2.0.0
 
-The local disk as a library: `katalog-files` reads, writes, copies, watches and locks files on the disk of the
-operating system with one API on the JVM, Linux, macOS and Windows, with handles bound to the disk and safe defaults.
+The disk as a library, every module on Kotlin/Native, and logging. `katalog-files` is new: the paths of the operating
+system on every target and the disk with one API on the JVM, Linux, macOS and Windows, with handles bound to the disk,
+safe defaults and a hardened native library for the JVM. Every module but `katalog-local` targets `linuxX64`,
+`macosArm64` and `mingwX64` beside the JVM and Wasm, and `katalog-local` runs on `katalog-files` on the JVM and on
+those three native targets. A file system and the local disk log to a logger of kore-kheck. This release also carries
+everything prepared for 1.2.0, which was never released. Katalog builds on Kore 3.4.1, Knot 4.0.0, konfetti 2.1.1,
+kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5.10.1.
 
 ### Added
 
-- `katalog-files`: `Disk(context) { limits { }; locks { }; native = NativeUse.Prefer }` opens the local disk.
-  `disk.file(path)`, `disk.directory(path)`, `disk.link(path)` and `disk.entry(path)` return the handles `DiskFile`,
-  `DiskDirectory`, `DiskLink` and `DiskEntry` without I/O; `disk.home`, `disk.temp`, `disk.current`, `disk.roots` and
-  `disk.store(path)` locate the disk, and one-off calls such as `disk.readText(path)` or `disk.copy(from, to)` are
-  shortcuts on `disk`.
+- **Kotlin/Native**: `katalog-files`, `katalog-directories`, `katalog-core`, `katalog-archive`, `katalog-web` and
+  `katalog-testing` target `linuxX64`, `macosArm64` and `mingwX64` beside `jvm` and `wasmJs`; `katalog-local` targets
+  the JVM and the same three native targets.
+- `katalog-files`, a new module. `FilePath` is the path of the operating system on every target, Wasm included:
+  absolute and relative paths of POSIX and Windows, drives, shares, drive-relative and rooted Windows paths, names,
+  parents, subpaths, `startsWith` and `endsWith`, `resolve`, `resolveSibling`, `normalized()`, `relativeTo`, `/`,
+  `stem`, `extension`, `withExtension`, `matches(glob)` and file URIs as RFC 8089 writes them, with the helpers
+  `path("a", "b")`, `glob("**/*.kt")` and `String.toFilePath(style)`. The grammar is written by hand and bounded by
+  `FileLimits`; it refuses NUL and unpaired surrogates, the device namespace of Windows and the names Windows reads as
+  another file or a device, and paths compare by their exact text, also on Windows. The glob matcher runs in linear
+  time and never builds a regular expression from its input.
+- `katalog-files`: `Disk(context) { limits { }; locks { }; native = NativeUse.Prefer }` opens the local disk on the
+  JVM and Kotlin/Native. `disk.file(path)`, `disk.directory(path)`, `disk.link(path)` and `disk.entry(path)` return the
+  handles `DiskFile`, `DiskDirectory`, `DiskLink` and `DiskEntry` without I/O; `disk.home`, `disk.temp`,
+  `disk.current`, `disk.roots` and `disk.store(path)` locate the disk, and one-off calls such as `disk.readText(path)`
+  or `disk.copy(from, to)` are shortcuts on `disk`.
 - `katalog-files`: a `DiskFile` reads with `readText`, `readBytes`, `readLines`, `lines()`, `read { source -> }`,
   their `…OrNull` and `readTextOr { }` forms, writes with `write(text) { createParents(); ownerOnly();
   ifExists(Existing.Fail); fast() }`, `write { sink -> }`, `writeLines`, `writeIfAbsent`, `append`, `appendLine`,
   `touch` and `update { old -> new }`, compares with `contentEquals` and `firstDifference`, locks with
-  `withLock { }`, `tryWithLock { }` and `open { }` channels, and follows a log with `follow()`.
+  `withLock { }`, `tryWithLock { }` and `open { }` channels, and follows a log with `follow()`. Writes replace a file
+  atomically and durably unless `fast()` is asked for, every limit is checked before the work starts and every wait
+  for a lock is bounded by `LockPolicy.timeout`. `Source` and `Sink` come from kotlinx-io 0.9.3.
 - `katalog-files`: a `DiskDirectory` creates with `create { ownerOnly() }` and `ensureExists()`, lists with `list`,
   `files`, `directories` and the flow `entries()`, walks with `walk { maxDepth; include(); exclude(); followLinks }`
-  and `find(glob)`, adds up its `size()`, mirrors with `syncTo(mirror) { delete() }`, clears and deletes trees, and
-  works in `confined { root -> }` relative to the opened directory, which never follows a link on the way.
+  and `find(glob)`, adds up its `size()`, mirrors with `syncTo(mirror) { delete() }`, clears and deletes trees,
+  flushes itself with `sync()`, and works in `confined { root -> }` relative to the opened directory, which never
+  follows a link on the way.
 - `katalog-files`: every handle copies with `copyTo { overwrite(); keepAttributes(); onConflict { } }`, moves with
   `moveTo { overwrite(); allowCopy() }`, renames with `renameTo`, and reads and changes its `info()`, `access()`,
   permissions (`permissions { owner(read, write) }`), times, owner and attributes of DOS. Changes never follow a
   link at the last name.
 - `katalog-files`: `changes()` of a file or a directory emits `Change.Created`, `Modified`, `Deleted`, `Moved` and
-  `Overflow`; `Moved` is reported where the backend pairs a rename, by the native watch of Windows and the polled
-  watch.
-- `katalog-files`: `withTempDirectory { }`, `withTempFile { }` and `tempDirectory().use { }` create private
-  temporary entries with unpredictable names and delete them afterwards.
+  `Overflow`, from inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows on the JVM with the
+  native library, from inotify on `linuxX64`, and by polling elsewhere; `Moved` is reported where the backend pairs a
+  rename, by the native watch of Windows and the polled watch.
+- `katalog-files`: `withTempDirectory { }`, `withTempFile { }` and `tempDirectory().use { }` create temporary entries
+  with unpredictable names, for their owner only on POSIX, and delete them afterwards.
 - `katalog-files`: a failure throws a `FileException` with its `FileError`, the path escaped, the `FileOperation`, a
   constant English remedy and the code of the operating system; `attempt { }` returns a `FileResult` with
   `onSuccess`, `onFailure`, `getOrNull` and `getOrElse`.
-- `katalog-files`: sizes as `DataSize` of Kore (`64.mebibytes`), `Permissions` with `permissions("rw-r-----")`, and the value types `FileInfo`, `Store`, `Access` and
-  `WalkEntry`.
-- `katalog-files`: `FilePath` gains `path("a", "b")`, `/`, `stem`, `extension`, `withExtension`, `relativeTo`,
-  `normalized()` and `matches glob("**/*.kt")`. The glob matcher runs in linear time and never builds a regular
-  expression from its input.
-- `katalog-files`: `DiskDirectory.sync()` flushes a directory itself, so that the entries created, renamed or deleted
-  in it survive a crash of the operating system; inside `confined { }` it flushes through the open handle, and a
-  file store that cannot flush a directory, such as NTFS, is left as it is.
-- `katalog-testing`: `FilesContract(scratch).checks()` is the essential behaviour of a disk of `katalog-files` as a
-  list of checks, run against the directories a `FilesScratch` hands in: writes, reads and appends, atomic
-  replacement, creating, deleting, copying and moving, the depth of a walk, the confinement against `..` and links,
-  locks, entries for their owner only and the error and remedy of a failure. It exists on the JVM and on
-  Kotlin/Native, and `katalog-files` runs it against every backend.
-
-### Changed
-
-- Writes replace a file atomically and durably unless `fast()` is asked for, every limit is checked before the work
-  starts and every wait for a lock is bounded by `LockPolicy.timeout`.
-- `katalog-files` builds on kotlinx-io 0.9.3 for `Source` and `Sink`.
-- **`katalog-local` is Kotlin Multiplatform** for the JVM, Linux (`linuxX64`), macOS (`macosArm64`) and Windows
-  (`mingwX64`), without `wasmJs`, and works entirely through the public API of `katalog-files`: the root is opened as
-  a `DiskDirectory`, every operation runs in `confined { }` below it, writes are staged next to their target, flushed,
-  renamed and, under `Durability.Durable`, followed by `DiskDirectory.sync()`, appends open a channel for appending,
-  locks are locks of the operating system through the process-wide table of `katalog-files`, and watches come from
-  `changes()`. The DSL, the capabilities, the limits, the durability, the policy for links, the watcher preference,
-  the violation codes, the reserved names, the events and the meters stay as they were. Migration: depend on
-  `com.davils:katalog-local` as before; Gradle picks the variant of the target, and a JVM build receives the native
-  library of `katalog-files` instead of one of its own.
-- `katalog-local`: `WatcherPreference.Native` watches through `katalog-files`: inotify on Linux, FSEvents on macOS
-  and `ReadDirectoryChangesW` on Windows, natively and on the JVM with the native library of `katalog-files`; where
-  the backend has no watcher of the operating system, the disk is polled and the provider logs that fallback once.
-  `WatcherPreference.Jdk` watches through the backend of `katalog-files` on `java.nio` alone and is unavailable on
-  Kotlin/Native. A watch waits for its watcher in the coroutine context of the provider for at most 100 milliseconds
-  at a time; an overflow of the watcher asks for a resync of the whole root. `LocalLimits.WATCH_BUFFER_BYTES` is no
-  longer read, because the watchers of `katalog-files` size their buffers themselves.
-- `katalog-local`: the record of the first fallback of the native watcher now reads "The native watcher is not
-  available and the disk is polled instead; …" with the watcher kind `Polling`, and the field
-  `katalog.host.failure` of a refused or stopped watcher and of a lock that fails to release carries the name of the
-  `FileError` of `katalog-files`, such as `NotFound` or `AccessDenied`.
-- `katalog-local`: the root is opened on the first call, resolved to its real path once and remembered by the identity
-  of its directory; every operation reopens it without following a link and is refused as a breach of the
-  confinement when another directory has taken its place. A link that `SymbolicLinkPolicy.Follow` follows out of the
-  root is resolved by the operating system from there on.
-- `katalog-testing` builds on `katalog-files`.
-
-### Removed
-
-- `katalog-local`: the native artifacts `katalog-local-macos-aarch64`, `katalog-local-macos-x86_64`,
-  `katalog-local-windows-x86_64` and `katalog-local-windows-aarch64`, its C++ library and its own bindings of POSIX
-  and Windows. The native code lives in `katalog-files-<platform>`, which `katalog-files` names as its runtime
-  dependency; a build that declared a `katalog-local-<platform>` artifact or its constraint in the BOM drops it.
-
-## 1.2.0 - 2026-12-07
-
-Logging: a file system and the provider of the local disk write what changes their state to a logger of kore-kheck,
-the logging API of Kore. Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.0, kollect 2.0.0 and kontinuity
-2.0.0.
-
-### Added
-
+- `katalog-files`: sizes as `DataSize` of Kore (`64.mebibytes`), `Permissions` with `permissions("rw-r-----")`, and
+  the value types `FileInfo`, `FileKey`, `Store`, `Access` and `WalkEntry`.
+- `katalog-files`: the backends `FilesBackend.Jdk` (`java.nio`), `JdkWithNative` (the JVM on the native library
+  `katalog_files`: POSIX `*at` calls and locks of an open file description on Linux and macOS, the native API of
+  Windows), `Posix` (Kotlin/Native on Linux and macOS) and `Windows` (`mingwX64`, through `ntdll` and `advapi32`
+  from `System32`). `disk.capabilities` tells the backend and whether it confines creation, has POSIX or DOS
+  attributes and watches natively. On the JVM, `NativeUse.Prefer` falls back to the JDK where the library does not
+  load, `NativeUse.Require` refuses that and `NativeUse.Never` always runs on the JDK.
+- `katalog-files`: the native library is published as `katalog-files-linux-x86_64`, `katalog-files-linux-aarch64`,
+  `katalog-files-macos-aarch64`, `katalog-files-macos-x86_64`, `katalog-files-windows-x86_64` and
+  `katalog-files-windows-aarch64`; the JVM publication of `katalog-files` names all of them as runtime dependencies,
+  and the BOM lists them.
+- `katalog-directories`: `HostPath.toFilePath()` hands a host path to `katalog-files`.
 - `katalog-core`: `FileSystemBuilder.logging` and `logging { }` take a `FileSystemLogging`, built by
   `fileSystemLogging { logger; failures; arePrincipalsLogged; silence(scheme) }`, with `FailureLogging.Type` or
   `Full`. It defaults to `FileSystemLogging.None`, which writes nothing. A file system writes to the children
@@ -111,25 +84,109 @@ the logging API of Kore. Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.
 - `katalog-core`: `FileSystem.loggingFailures` counts how often the logger threw; a logger that throws, even a
   cancellation, never changes an operation.
 - `katalog-local`: `LocalProviderBuilder.logging` takes the same setting. The provider writes to the child `local`:
-  the first fallback from the native watcher to the watcher of the JDK, watchers opened, refused and stopped, the
-  first lock of the operating system that fails to release and its close. `LocalProvider.loggingFailures` counts the
-  failures of its logger.
+  the first fallback from the native watcher to polling, watchers opened, refused and stopped, the first lock of the
+  operating system that fails to release and its close. `LocalProvider.loggingFailures` counts the failures of its
+  logger.
+- `katalog-testing`: `FilesContract(scratch).checks()` is the essential behaviour of a disk of `katalog-files` as a
+  list of checks, run against the directories a `FilesScratch` hands in: writes, reads and appends, atomic
+  replacement, creating, deleting, copying and moving, the depth of a walk, the confinement against `..` and links,
+  locks, entries for their owner only and the error and remedy of a failure. It exists on the JVM and on
+  Kotlin/Native, and `katalog-files` runs it against every backend.
 
 ### Changed
 
-- **Katalog builds on Kore 3.2.0, Knot 3.0.0, konfetti 2.0.0, kollect 2.0.0 and kontinuity 2.0.0**, which log through
+- **`katalog-local` is Kotlin Multiplatform** for the JVM, Linux (`linuxX64`), macOS (`macosArm64`) and Windows
+  (`mingwX64`), without `wasmJs`, and works entirely through the public API of `katalog-files`: the root is opened as
+  a `DiskDirectory`, every operation runs in `confined { }` below it, writes are staged next to their target, flushed,
+  renamed and, under `Durability.Durable`, followed by `DiskDirectory.sync()`, appends open a channel for appending,
+  locks are locks of the operating system through the process-wide table of `katalog-files`, and watches come from
+  `changes()`. The DSL, the capabilities, the limits, the durability, the policy for links, the watcher preference,
+  the violation codes, the reserved names, the events and the meters stay as they were.
+- `katalog-local`: the root is opened on the first call, resolved to its real path once and remembered by the
+  `FileKey` of its directory; every operation reopens it without following a link at its last name and is refused as
+  a breach of the confinement when another directory has taken its place. A link that `SymbolicLinkPolicy.Follow`
+  follows out of the root is resolved by the operating system from there on.
+- `katalog-local`: `WatcherPreference.Native` watches through `DiskDirectory.changes` of `katalog-files`: inotify on
+  Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows on the JVM with the native library of
+  `katalog-files`, and inotify on `linuxX64`. Where the backend has no watcher of the operating system, on
+  `macosArm64`, on `mingwX64` and on macOS under the JDK, the disk is polled and the provider logs that fallback once.
+  `WatcherPreference.Jdk` watches through the backend of `katalog-files` on `java.nio` alone and is unavailable on
+  Kotlin/Native. A watch waits for its watcher in the coroutine context of the provider for at most 100 milliseconds
+  at a time; an overflow of the watcher asks for a resync of the whole root. `LocalLimits.WATCH_BUFFER_BYTES` is no
+  longer read, because the watchers of `katalog-files` size their buffers themselves.
+- `katalog-local`: the record of the first fallback of the native watcher now reads "The native watcher is not
+  available and the disk is polled instead; …" with the watcher kind `Polling`, and the field
+  `katalog.host.failure` of a refused or stopped watcher and of a lock that fails to release carries the name of the
+  `FileError` of `katalog-files`, such as `NotFound` or `AccessDenied`.
+- `katalog-local`: `WriteMode.CreateNew` stages the content and renames it into place without replacing, instead of
+  claiming the name with an empty file first, so a reader never sees an empty placeholder.
+- **`PathStyle` moves to `com.davils.katalog.files`** in `katalog-files`; `com.davils.katalog.directories.PathStyle`
+  remains as a deprecated type alias. `katalog-directories` depends on `katalog-files`, and `HostPath` is built on
+  `FilePath`: a Windows text whose first name holds a colon, such as `1:\Data`, is refused as `InvalidCharacter`
+  instead of `NotAbsolute`, and a drive letter outside A to Z is no longer accepted where it upper-cases to one, such
+  as the dotless i.
+- `katalog-core` and `katalog-archive` compose names through `katalog-files` on every target, instead of
+  `java.text.Normalizer` on the JVM and `String.normalize` on Wasm, so every target compares names by the same
+  Unicode version, that of JDK 25.
+- `katalog-directories` reads the home and the temporary directory of a native process from `HOME` and `TMPDIR`, or
+  `USERPROFILE` and `TEMP` on Windows, with `/tmp` as the last resort on POSIX.
+- `katalog-web` builds for the JVM and the native targets as well, where every binding of the browser answers that it
+  is unavailable.
+- `katalog-testing` builds on `katalog-files`.
+- **Katalog builds on Kore 3.4.1, Knot 4.0.0, konfetti 2.1.1, kollect 3.0.0 and kontinuity 3.0.0**, which log through
   kore-kheck. An application that uses Katalog together with them moves to these versions as well.
 - Kore 3.0.0 removed `contained`, so the offer of an event and the decoding of a line run through `isolated`.
-- Katalog is built with Kotlin 2.5.0 and Kreate 5.7.2 and needs Kotlin 2.5 or newer. Its Wasm tests run under
-  Node.js 24.22.1.
-- Katalog takes part in local development with Kreate 5.7.2. A build of Kore, Knot, konfetti, kollect or kontinuity
-  installed with `kreateLocalPublish` on the same machine replaces the release; the pipeline runs kotlin-workflow
-  1.2.3, which removes the trust rule for local builds before every CI build.
+- Katalog is built with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5.10.1 and needs Kotlin 2.5 or newer. Its Wasm tests
+  run under Node.js 24.22.1.
+- Katalog takes part in local development with Kreate: a build of Kore, Knot, konfetti, kollect or kontinuity
+  installed with `kreateLocalPublish` on the same machine replaces the release. The pipeline runs kotlin-workflow
+  v2.0.3, which removes the trust rule for local builds before every CI build, builds the native library on a runner
+  per platform and runs the whole check on Linux and Windows, and on macOS for `develop`.
+
+### Removed
+
+- `katalog-local`: the native artifacts `katalog-local-macos-aarch64`, `katalog-local-macos-x86_64`,
+  `katalog-local-windows-x86_64` and `katalog-local-windows-aarch64`, their constraints in the BOM, the C++ library of
+  `katalog-local` and its own bindings of POSIX and Windows. The native code lives in `katalog-files-<platform>`.
+- `katalog-directories`: the enum `com.davils.katalog.directories.PathStyle`; the deprecated type alias of the same
+  name keeps source code compiling, but compiled code that refers to the old class needs a rebuild.
 
 ### Fixed
 
 - A `CancellationException` that an event bus throws while it takes an event no longer ends the operation that
   emits it; it is contained and counted as a rejected event.
+
+### Security
+
+- The native library `katalog_files` is C++20 with every warning as an error. On Linux it is built with GCC or Clang
+  with `_FORTIFY_SOURCE=3`, or 2 on GCC before 12, `_GLIBCXX_ASSERTIONS`, the stack protector, control flow
+  protection, full RELRO and a non-executable stack, on Ubuntu 22.04, so that it needs no glibc and no libstdc++ newer
+  than the ones of that release; on macOS with Clang, `_FORTIFY_SOURCE=2` and the hardened libc++; on Windows with
+  MSVC, control flow guard, Spectre mitigation, `/sdl`, CET or `/guard:signret` and clang-tidy.
+- On every native target and on the JVM with the native library, `confined { }` creates entries relative to the open
+  directory as well, so a swapped directory never redirects a creation; `FilesCapabilities.isConfined` tells it.
+- `katalog-local` refuses every operation once another directory has taken the place of its root.
+- Where the native library does not load, the JVM runs on `java.nio` of the JDK, which creates directories and links
+  by path and, on Windows, resolves every path as text and reports no identity of a file. `SECURITY.md` lists what
+  that weakens; `NativeUse.Require` refuses to run without the library.
+
+### Migration
+
+- Move to the BOM `com.davils:katalog-bom:2.0.0`, and to Kore 3.4.1, Knot 4.0.0, konfetti 2.1.1, kollect 3.0.0 and
+  kontinuity 3.0.0 where the application uses them directly. Build with Kotlin 2.5 or newer.
+- Drop every `runtimeOnly` line and every constraint for `katalog-local-<platform>`. The native libraries come as
+  `katalog-files-<platform>`, transitively through `katalog-files-jvm`, which `katalog-local` depends on; nothing is
+  declared for them.
+- Replace `import com.davils.katalog.directories.PathStyle` with `import com.davils.katalog.files.PathStyle`. The old
+  name still compiles with a deprecation warning, and the IDE offers the replacement; recompile code built against
+  1.x.
+- Code that tells a refused Windows text by `HostPathProblem.NotAbsolute` also checks `InvalidCharacter` for a first
+  name with a colon.
+- `katalog-local` keeps its DSL. Expect these differences: it runs on Kotlin/Native as well; `WatcherPreference.Jdk`
+  answers unavailable on Kotlin/Native; where no watcher of the operating system exists the disk is polled instead of
+  watched by the JDK, and the log record of that fallback and the values of `katalog.host.failure` changed; a root that
+  another directory replaces is refused with `ConfinementBreach`; `LocalLimits.WATCH_BUFFER_BYTES` has no effect.
+- `katalog-files` is new in 2.0.0; nothing of it was released before, so there is no older API of it to migrate from.
 
 ## 1.1.0 - 2026-12-02
 

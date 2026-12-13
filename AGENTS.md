@@ -1,9 +1,10 @@
 # AGENTS.md
 
 Binding rules for every agent and every person working in this repository. Katalog is the file system of Davils
-applications: the storage directories of the operating system, a virtual file system of mounts and providers, the
-local disk, ZIP and JAR archives and the storage of the browser, for Kotlin on the JVM and on WebAssembly (`wasmJs`).
-It reports through events on [konfetti](https://github.com/davils-com/konfetti) topics and meters, spans and health in
+applications: the paths and files of the disk, the storage directories of the operating system, a virtual file system of
+mounts and providers, the local disk as a provider, ZIP and JAR archives and the storage of the browser, for Kotlin on
+the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native (`linuxX64`, `macosArm64`, `mingwX64`). It reports through
+events on [konfetti](https://github.com/davils-com/konfetti) topics and meters, spans and health in
 [kollect](https://github.com/davils-com/kollect), is built on [Knot](https://github.com/davils-com/knot) and
 [Kore](https://github.com/davils-com/kore), follows the rules of Kore and is published under the Apache License 2.0,
 with security first.
@@ -12,20 +13,25 @@ with security first.
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `katalog-directories` | `com.davils:katalog-directories` | The storage directories of the operating system (XDG, macOS, Windows, a portable root) as `HostPath`s, usable with `java.nio` or `node:fs` without a file system of Katalog; reads no disk |
+| `katalog-files` | `com.davils:katalog-files` | The disk of the operating system: `FilePath`, `PathStyle`, `Glob` and the canonical Unicode forms of `com.davils.katalog.files.unicode` on every target, `wasmJs` included; `Disk(context) { }` with the handles `DiskFile`, `DiskDirectory`, `DiskEntry` and `DiskLink`, their option DSLs, `FileException` with `…OrNull` and `attempt { }`, locks, temporary entries and changes on the JVM and Kotlin/Native. Backends: `java.nio` of the JDK, the JDK with the native library `katalog_files` (POSIX on Linux and macOS, the native API of Windows), POSIX on Kotlin/Native for Linux and macOS and the native API of Windows on `mingwX64`. The C++ of the native library lives in `katalog-files/jni/katalog_files` and is published as `katalog-files-<platform>` |
+| `katalog-directories` | `com.davils:katalog-directories` | The storage directories of the operating system (XDG, macOS, Windows, a portable root) as `HostPath`s, built on the `FilePath` of `katalog-files`, usable with `java.nio`, `node:fs` or a `Disk` without a file system of Katalog; reads no disk |
 | `katalog-core` | `com.davils:katalog-core` | The virtual file system: paths, globs, mounts, the provider SPI, the snapshot, change events, access and ignore rules, limits, telemetry and a provider in memory |
-| `katalog-local` | `com.davils:katalog-local` | The provider of the local disk on the JVM and Kotlin/Native (no `wasmJs`), entirely through the public API of `katalog-files`: confinement below its root without a race, atomic and durable writes, locks of the operating system and the watchers of Linux, macOS (FSEvents) and Windows |
+| `katalog-local` | `com.davils:katalog-local` | The provider of the local disk on the JVM and Kotlin/Native (no `wasmJs`), entirely through the public API of `katalog-files`: confinement below its root, which it remembers by its `FileKey`, atomic and durable writes, locks of the operating system and the watchers of `katalog-files` |
 | `katalog-archive` | `com.davils:katalog-archive` | ZIP and JAR archives as read-only mounts, read by an own reader and inflater in common code, without staging on a disk |
-| `katalog-web` | `com.davils:katalog-web` | The storage of the browser: the origin private file system as a provider and Web Storage as key-value areas with a prefix |
-| `katalog-testing` | `com.davils:katalog-testing` | Test support: the contract every provider passes, the fixture of the memory provider, a fake of the watch capability, the `FilesContract` every backend of `katalog-files` passes and a writer of valid and hostile ZIP archives |
-| `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module |
-| `build-logic` | - | One convention plugin per Kreate concern, composed by `katalog.kotlin-library` for a multiplatform module, `katalog.kotlin-jni-library` for the files of the disk, `katalog.host-library` for the local disk, `katalog.bom` for the BOM and `katalog.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
+| `katalog-web` | `com.davils:katalog-web` | The storage of the browser: the origin private file system as a provider and Web Storage as key-value areas with a prefix; on the JVM and Kotlin/Native every binding answers that the browser is unavailable |
+| `katalog-testing` | `com.davils:katalog-testing` | Test support: the contract every provider passes, the fixture of the memory provider, a fake of the watch capability, the `FilesContract` and `FilesScratch` every backend of `katalog-files` passes (JVM and Kotlin/Native) and a writer of valid and hostile ZIP archives |
+| `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module and of the six `katalog-files-<platform>` artifacts |
+| `build-logic` | - | One convention plugin per Kreate concern, composed by `katalog.kotlin-library` for a multiplatform module, `katalog.kotlin-jni-library` for `katalog-files`, `katalog.host-library` for `katalog-local`, `katalog.bom` for the BOM and `katalog.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
-`katalog-directories` builds on `knot-platform` and `knot-environment`. `katalog-core` builds on `kore-core`,
-`kore-kheck`, `konfetti-core`, `kollect-core`, `kotlinx-coroutines-core`, `kotlinx-io-bytestring`, `knot-shutdown`,
-`katalog-directories` and, internally, `kontinuity-bulkhead` and `kontinuity-time-limiter`. `katalog-local`,
-`-archive` and `-web` build on `katalog-core`, `katalog-local` also on `katalog-files`, and `katalog-testing` on
-`-core`, `-archive`, `-files` and `kore-testing`.
+`katalog-files` builds on `kore-core`, `knot-platform`, `kotlinx-coroutines-core` and `kotlinx-io-core` and on no
+other module of Katalog. `katalog-directories` builds on `katalog-files`, `knot-platform` and `knot-environment`.
+`katalog-core` builds on `kore-core`, `kore-kheck`, `konfetti-core`, `kollect-core`, `kotlinx-coroutines-core`,
+`kotlinx-io-bytestring`, `knot-shutdown`, `katalog-directories` and, internally, `katalog-files`,
+`kontinuity-bulkhead` and `kontinuity-time-limiter`. `katalog-local` builds on `katalog-core`, `katalog-directories`
+and `katalog-files`; `katalog-archive` on `katalog-core` and, internally, `katalog-directories` and `katalog-files`;
+`katalog-web` on `katalog-core`, `kore-core` and `kotlinx-coroutines-core`; and `katalog-testing` on `-core`,
+`-archive`, `-files` and `kore-testing`. `katalog-core` and `katalog-archive` use `katalog-files` only for paths and
+the composition of names, never for the disk.
 `katalog-directories` never depends on `katalog-core`, so the directories of the operating system stay usable without
 the file system.
 
@@ -33,14 +39,17 @@ The root package of a module is `com.davils.katalog.<module without katalog->`, 
 Java module has the same name. Every multiplatform library module declares it in `src/jvmMain/java/module-info.java`
 and exports only packages with public API, never an `internal` package. A new public package goes into the
 `module-info.java` of its module in the same change. `katalog-testing` has no `module-info.java`, because
-`kore-testing` is an automatic module. The published metadata of `katalog-files` names the native artifact of every
-platform as a runtime dependency of the JVM, through the configuration `nativeLibraries` that its published runtime
-elements extend; `katalog-local` has no native artifact of its own.
+`kore-testing` is an automatic module. The loader of the native library, which Kreate generates into
+`com.davils.katalogfiles.jni`, is never exported and is left out of the API dump and of coverage. The published
+metadata of `katalog-files` names the native artifact of every platform (`linux-x86_64`, `linux-aarch64`,
+`macos-aarch64`, `macos-x86_64`, `windows-x86_64`, `windows-aarch64`) as a runtime dependency of the JVM, through the
+configuration `nativeLibraries` that its published runtime elements extend, so a consumer never declares one;
+`katalog-local` has no native code and no native artifact of its own.
 
 Katalog uses Kore and Knot wherever they have the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and
-violation codes, `Limits`, `SafeText`, `immutableList()`, `isolated` and `attempted`, the native loader, the retry
-delays and `WorkBudget` of Kore, the host and platform of `knot-platform`, the environment of `knot-environment` and
-the shutdown of `knot-shutdown`. Never write a second version of something Kore or Knot has; what Katalog needs from
+violation codes, `Limits`, `SafeText`, `immutableList()`, `isolated` and `attempted`, `DataSize`, `NativeLibrary`, the
+retry delays and `WorkBudget` of Kore, the host and platform of `knot-platform`, the environment of `knot-environment`
+and the shutdown of `knot-shutdown`. Never write a second version of something Kore or Knot has; what Katalog needs from
 them and they do not offer yet is added there.
 
 Katalog is ported from the `kide-common-filesystem` module of kide by way of `knot-filesystem` of Knot. A module is
@@ -50,18 +59,38 @@ storage.
 
 ## Targets
 
-Every library module is Kotlin Multiplatform with two targets, `jvm` and `wasmJs`, like Kore. The Wasm tests run under
-Node.js; the published klib runs in the browser, in web workers, under Deno and under Bun as well. The only exception is
-`katalog-local`: built with `katalog.host-library`, it targets the JVM, `linuxX64`, `macosArm64` and `mingwX64`
-without `wasmJs`, because the disk of the operating system, its locks and its watchers exist only there. It reaches
-the disk through the public API of `katalog-files` alone and has no native code of its own. Its code lives in
+Every library module is Kotlin Multiplatform with five targets, `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`, like Kore: `katalog.platform` declares the JVM, the three native targets and the shared source set
+`jvmAndNative`, and `katalog.web-platform` adds `wasmJs`. The Wasm tests run under Node.js; the published klib runs in
+the browser, in web workers, under Deno and under Bun as well. The Kotlin/Native toolchain is resolved and verified by
+Kreate through `kreateSettings.nativeToolchainRepository`; the compiler never downloads anything itself. The only
+exception is `katalog-local`: built with `katalog.host-library`, it targets the JVM, `linuxX64`, `macosArm64` and
+`mingwX64` without `wasmJs`, because the disk of the operating system, its locks and its watchers exist only there. It
+reaches the disk through the public API of `katalog-files` alone and has no native code of its own. Its code lives in
 `src/commonMain/kotlin`, its tests in `src/commonUnitTest/kotlin`, which runs on the JVM and Kotlin/Native against a
 temporary directory, and, where they need a child process, in `src/jvmIntegrationTest/kotlin`, gated on what they
 need.
 
-- Code lives in `src/commonMain/kotlin` unless it needs the JVM.
-- A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and
-  `<Role>.wasmJs.kt`. Katalog declares no `expect` or `actual` class: they are a Beta language feature.
+`katalog-files` exists on every target, but only its paths do on `wasmJs`: `FilePath`, `PathStyle`, `Glob`,
+`FileLimits` and `UnicodeNormalization` live in `src/commonMain/kotlin`, the disk in `src/jvmAndNativeMain/kotlin`.
+`katalog-web` builds for the JVM and the native targets too, where every binding of the browser answers that it is
+unavailable.
+
+- Code lives in `src/commonMain/kotlin` unless it needs a platform. Code the JVM and Kotlin/Native share, such as the
+  disk of `katalog-files`, its backends of POSIX and Windows and the `FilesContract` of `katalog-testing`, lives in
+  `src/jvmAndNativeMain/kotlin`. What only the JVM has, such as `java.nio`, the JNI bindings and `module-info.java`,
+  lives in `src/jvmMain`; what every native target shares in `src/nativeMain/kotlin`, and what one operating system
+  needs under Kotlin/Native in `src/linuxMain/kotlin`, `src/macosMain/kotlin` or `src/mingwMain/kotlin`.
+- A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
+  `<Role>.wasmJs.kt` and `<Role>.native.kt`, such as `Reentry`. An `expect` of `jvmAndNativeMain` has its `actual` in
+  `<Role>.jvm.kt` and `<Role>.native.kt`, such as `Homes`, or, where the operating systems differ, in `<Role>.jvm.kt`,
+  `<Role>.linux.kt`, `<Role>.macos.kt` and `<Role>.mingw.kt`, such as `Backends`. Katalog declares no `expect` or
+  `actual` class: they are a Beta language feature.
+- Kotlin/Native reaches the operating system only through the platform libraries of Kotlin/Native (`platform.posix`,
+  `platform.linux`, `platform.osx` and `platform.windows`), never through a `cinterop` definition of its own, in the
+  source sets of an operating system only, and every use of foreign memory behind a file-level
+  `@file:OptIn(ExperimentalForeignApi::class)`. `mingwX64` resolves the functions of `ntdll` and `advapi32` it needs
+  with `GetProcAddress`, loading `advapi32` from `System32` only.
 - JavaScript interop is written with `js("...")` or `@JsFun` in `src/wasmJsMain/kotlin` only, behind a file-level
   `@file:OptIn(ExperimentalWasmJsInterop::class)`. Every access to `navigator`, the origin private file system, Web
   Storage and Web Locks is guarded, so that it gives nothing instead of failing in a runtime that lacks it.
@@ -73,13 +102,15 @@ need.
 ```
 
 Nothing is done until it is green. `check` compiles with warnings as errors (Kotlin with progressive mode and extra
-warnings, javac with `-Xlint:all -Werror`), builds the C++ of `katalog-files` with CMake and Ninja, runs Detekt with
-type resolution, the Kreate rule set and `allRules` over the main and the test sources, the unit tests on the JVM and
-on Node.js, the integration tests of the local disk, Kover verification at 97 % of lines, branches and instructions,
-the API and semver check, the license header check, the changelog check, every Trivy scan, the standards audit and the
-Kreate assurance gate, which blocks on every finding. The gate reads OSV.dev and deps.dev and Trivy downloads its
-database, so `check` needs the network. The build runs on JDK 25; `gradle/gradle-daemon-jvm.properties` pins the
-daemon to it and toolchains are never downloaded.
+warnings, javac with `-Xlint:all -Werror`), builds the C++ of `katalog-files` with CMake and Ninja on Linux, macOS and
+Windows alike (GCC or Clang on Linux, Clang on macOS, MSVC with clang-tidy on Windows), compiles the klibs of the native
+targets, runs Detekt with type resolution, the Kreate rule set and `allRules` over the main and the test sources, the
+unit tests on the JVM, on Node.js and on the native target of the host, the integration tests of the local disk, Kover
+verification at 97 % of lines, branches and instructions, the API and semver check, the license header check, the
+changelog check, every Trivy scan, the standards audit and the Kreate assurance gate, which blocks on every finding. The
+gate reads OSV.dev and deps.dev and Trivy downloads its database, so `check` needs the network. The build runs on JDK 25
+with Gradle 9.9.4, Kotlin 2.5.0 and Kreate 5.10.1; `gradle/gradle-daemon-jvm.properties` pins the daemon to it and
+toolchains are never downloaded. CMake, Ninja and the C++ compiler of the host are installed, not downloaded.
 
 Every configuration is locked strictly, so a local checkout substituted with `--include-build` is refused as
 missing from the lock state. A change Katalog needs from Kore, Knot, konfetti, kollect or kontinuity is released there
@@ -174,15 +205,21 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   simple type names only.
 - **No raw input in exceptions.** Messages are constant text plus escaped, bounded fields; a refused name is reported
   without the name.
-- **Only the providers touch storage.** `katalog-local` reads and writes the disk, and only below the roots the
-  application mounts; `katalog-web` reads and writes only the origin private file system and the Web Storage of its
-  origin. Every other module never reads or writes a file, a directory or a path: `katalog-directories` only computes
-  paths, `katalog-archive` reads an archive through the provider it is mounted on and never stages it on a disk.
+- **Only the providers touch storage.** `katalog-files` is the disk API, not a provider: it touches the disk only
+  where its caller hands it a path, and holds no root of its own. `katalog-local` is the one module that calls it on
+  the disk, and only below the roots the application mounts; `katalog-web` reads and writes only the origin private
+  file system and the Web Storage of its origin. Every other module never reads or writes a file, a directory or a
+  path: `katalog-directories` only computes paths, `katalog-core` and `katalog-archive` use `katalog-files` only for
+  paths and the composition of names, `katalog-archive` reads an archive through the provider it is mounted on and
+  never stages it on a disk, and `katalog-testing` touches the disk only in the scratch directories a test hands its
+  `FilesContract` through a `FilesScratch`.
 - **Storage fails closed.** A path never leaves its mount: every name is checked, `..` never climbs out of a root, and
   `katalog-local` resolves every path component by component from an open handle of its root, so swapping a
   directory for a link never redirects an operation; an error of that check denies the operation. A write of a whole
   file is atomic and, unless the mount says otherwise, durable: staged next to its target, flushed, renamed and the
-  directory flushed. Locks are keyed by the identity of a file and every wait for one is bounded. An archive is
+  directory flushed. `katalog-local` remembers the `FileKey` of its root when it opens it and refuses every operation
+  with a breach of the confinement once another directory has taken the place of the root. Locks are keyed by the
+  identity of a file and every wait for one is bounded. An archive is
   checked entry by entry against its limits, its central directory against its local headers and every entry against
   its CRC; a hostile entry is skipped and reported, never extracted outside its archive.
 - **Appends write only their own bytes, and never more weakly than documented.** An `AppendableProvider` appends one
@@ -210,23 +247,29 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   such as the backend of `katalog-files` or the browser of `katalog-web`, stays in the tests of that module. Every
   backend of `katalog-files` passes the `FilesContract` of `katalog-testing`.
 - One `context` per behaviour or function; test names read as sentences.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test.
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in
+  the package of the code they test. A test of code in `jvmAndNativeMain` lives in `src/jvmAndNativeUnitTest/kotlin`.
   A test that needs the JVM lives in `src/jvmUnitTest/kotlin`; a test of common code stays common wherever it can.
   `src/test` is rejected by the build. A `fixture` folder holds at least two files.
+- The tests of a native target run only on a host of its operating system: `linuxX64` locally on Linux and in CI,
+  `mingwX64` on the Windows runner of `develop`, `main` and a tag, and `macosArm64` on the macOS runner of `develop`,
+  which is optional and holds nothing up. What only macOS or Windows does is verified there and nowhere else.
+- On the JVM the disk suites of `katalog-files` run on every backend the host has, the native library and the JDK it
+  falls back to, through `onEveryBackend`.
 - Time is virtual: file systems take the clock and the time source of the test scheduler of Kotest
   (`coroutineTestScope = true`).
 - Native code and the real disk are tested against a temporary directory, gated on the operating system with
   `enabledIf`, in the tests of `katalog-files` and of `katalog-local`, whose `integrationTest` suite runs what needs a
-  child process; a binding of the browser or the operating system that
-  only delegates carries `@DavilsPlatformBinding`, is excluded from coverage and is proven there or by hand in a
-  browser.
+  child process on the JVM; a binding of the browser or the operating system that only delegates carries
+  `@DavilsPlatformBinding`, is excluded from coverage and is proven there or by hand in a browser.
 - Property tests with adversarial generators for every parser and every security invariant.
 - Every change ships with its tests; a fixed weakness ships with a test that would have caught it.
 
 ## Build
 
 - A library module applies exactly one plugin, `id("katalog.kotlin-library")`, `id("katalog.kotlin-jni-library")` for
-  the multiplatform module with C++ or `id("katalog.host-library")` for the module of the disk without `wasmJs`, and
+  the multiplatform module with C++ (`katalog-files`) or `id("katalog.host-library")` for the module of the disk
+  without `wasmJs` (`katalog-local`), and
   declares nothing but its description and its dependencies, through the
   configurations of the source sets such as `commonMainApi`; the BOM applies `id("katalog.bom")` and declares a
   constraint for every library module. `kore-testing` reaches every test suite through `katalog.testing`. Detekt,
@@ -243,7 +286,8 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   | `katalog.trivy` | Every Trivy scan |
   | `katalog.assurance` | The assurance gate, its members and its `ignore` rules |
   | `katalog.standards` | The standards Katalog follows, reviewed in `standards.lock` |
-  | `katalog.platform` | The JDK, the Kotlin compiler, the targets and the Java module name |
+  | `katalog.platform` | The JDK, the Kotlin compiler, the JVM and native targets, the shared source set `jvmAndNative` and the Java module name |
+  | `katalog.web-platform` | The `wasmJs` target, for every multiplatform library but `katalog-local` |
   | `katalog.web-tools` | Node.js and Yarn for the Wasm target, from the repositories of the settings |
   | `katalog.testing` | Kotest, the test suites and `kore-testing` |
   | `katalog.detekt` | Detekt and its reports |
@@ -259,7 +303,7 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
   | `katalog.integration-testing` | The `integrationTest` suite, which runs on the JVM |
   | `katalog.jni` | The C++ library of the JVM target of a module: CMake, the generated loader, the native jars and their platforms |
   | `katalog.kotlin-jni-library` | `katalog.kotlin-library` with `katalog.jni` |
-  | `katalog.host-library` | A module of the disk, composed like `katalog.kotlin-library` without `wasmJs` and with `katalog.integration-testing` |
+  | `katalog.host-library` | A module of the disk, composed like `katalog.kotlin-library` without `katalog.web-platform` and `katalog.web-tools` and with `katalog.integration-testing` |
 
   `katalog.kotlin-library` composes them for a module and adds only the class paths the assurance gate reads;
   `katalog.root` composes them for the root project. A new concern gets a plugin of its own, never a block in a
@@ -267,7 +311,9 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
 - A new module is added to `settings.gradle.kts`, to the members of `katalog.assurance`, to the constraints of
   `katalog-bom` and to `.github/kotlin-workflow.yml`: its reproducible tasks and artifacts, `publish.tasks`,
   `release.publications.list` and `attest.subjects`. A module missing from the release list is silently left out of
-  a release.
+  a release. The six platforms of the native library are listed in four places that change together: `katalog.jni`,
+  `nativePlatforms` in `katalog-files/build.gradle.kts`, the constraints of `katalog-bom` and `native.runners` with
+  `release.publications.list` of `.github/kotlin-workflow.yml`.
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains, Kore, Knot, konfetti and kollect
   may be added when they are needed, and `kore-kheck` is the one logging dependency; kontinuity is approved only as a
   direct dependency, never as a module of its own; every other dependency needs the approval of a maintainer.
@@ -298,25 +344,41 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
 
 ## Native code
 
-C++ exists only where the JDK cannot reach the operating system: the watchers of macOS (FSEvents) and Windows
-(`ReadDirectoryChangesW`) and the confined handles of Windows in `katalog-files`. It is C++20, compiled with every
-warning as an error, control flow guard, Spectre mitigation and clang-tidy on Windows, and hardened by
-`jni/<library>/cmake/Hardening.cmake`. Every resource is a `final` class that owns what it acquires through RAII, every
-member function is `noexcept`, and nothing throws across JNI. Only primitives and direct `ByteBuffer`s cross the
-boundary: a handle travels as a `jlong` of a handle table with generations, never as a raw pointer, a result as a
-`jlong` that is the value or the negated error code, and C++ never creates a Java object, calls back into Java or keeps
-a reference to one. A native function performs one operation of the operating system; decisions, loops, retries,
-timeouts, validation and the decoding of records stay in Kotlin behind an internal `<Name>Api` seam with a native
-binding and a fake. Kotlin owns every handle and closes it exactly once; cancelling and closing are idempotent. The
-CMake of a platform returns early on every other platform, so Linux builds no C++.
+C++ exists only in `katalog-files/jni/katalog_files`, the native library of the JVM, and only where the JDK cannot reach
+the operating system: on Linux and macOS the POSIX calls relative to an open directory (`openat`, `fstatat`, `mkdirat`,
+`renameat2` or `renameatx_np`, `unlinkat`, `symlinkat`, `linkat`, `readlinkat` and their kin) and the locks of an open
+file description, on Linux inotify, on macOS FSEvents, and on Windows the handles of the native API (`NtCreateFile`
+relative to an open directory) and `ReadDirectoryChangesW`. Kotlin/Native needs no C++: its backends call the same
+functions through the platform libraries, and the backends of POSIX and Windows are written once in `jvmAndNativeMain`
+over the internal seams `PosixApi` and `NtApi`, bound by JNI on the JVM and by the platform libraries on Kotlin/Native.
+The C++ is C++20, compiled with every warning as an error and hardened by `jni/<library>/cmake/Hardening.cmake`: with
+MSVC, control flow guard, Spectre mitigation, `/sdl` and clang-tidy on Windows; with Clang, `_FORTIFY_SOURCE=2`, the
+hardened libc++ and the stack protector on macOS; with GCC or Clang, `_FORTIFY_SOURCE=3` (2 on GCC before 12),
+`_GLIBCXX_ASSERTIONS`, the stack protector, control flow protection, full RELRO and a non-executable stack on Linux, and
+clang-tidy where it is installed. The Linux libraries are built on Ubuntu 22.04, so that they need no glibc and no
+libstdc++ newer than the ones of that release; where the library does not load, the JVM falls back to the JDK. Every
+resource is a `final` class that owns what it acquires through RAII, every member function is `noexcept`, and nothing
+throws across JNI. Only primitives and direct `ByteBuffer`s cross the boundary: a handle travels as a `jlong` of a
+handle table with generations, never as a raw pointer, a result as a `jlong` that is the value or the negated error
+code, and C++ never creates a Java object, calls back into Java or keeps a reference to one. A native function performs
+one operation of the operating system; decisions, loops, retries, timeouts, validation and the decoding of records stay
+in Kotlin behind an internal `<Name>Api` seam with a native binding and a fake. Kotlin owns every handle and closes it
+exactly once; cancelling and closing are idempotent. The CMake of the library builds on Linux, macOS and Windows and
+returns early on every other system, and each platform compiles only its own sources: `src/posix` on Linux, `src/posix`
+and `src/darwin` on macOS, `src/windows` on Windows.
 
 ## Kore internals
 
 Katalog opts into these `@DavilsInternal` declarations of Kore; Kore changes them only in a major version:
-`SafeText.quoted`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `OrderedMap`,
-`DavilsPlatformBinding`, `NativeResult`, `NativeLibrary`, `NativeLoader`, `grownDelay`, `equalJitter` and
-`WorkBudget`; it uses `SingleFlight`, an `@DavilsExperimental`
-declaration, internally only. A new use is added here and to the table of Kore's `AGENTS.md`.
+`SafeText.quoted`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard` and the `Guard` it
+returns, `OrderedMap`, `DavilsPlatformBinding`, `NativeLibrary` with the `NativeLoader` lambda it takes,
+`grownDelay`, `equalJitter` and `WorkBudget`; it uses `SingleFlight`, an `@DavilsExperimental` declaration, internally
+only. The native library of `katalog-files` is loaded through `NativeLibrary` and the loader Kreate generates; its
+results cross JNI as plain `jlong`s, not as `NativeResult` of Kore. A new use is added here and to the table of
+Kore's `AGENTS.md`.
+
+`UnicodeNormalization` of `katalog-files` is itself `@DavilsInternal`: `katalog-core` and `katalog-archive` opt into
+it to compose names, and it changes only in a major version of Katalog.
 
 ## Public API
 
@@ -338,7 +400,10 @@ to `https://repo.davils.com/releases`, and never to Maven Central. The pipeline 
 `publishAllPublicationsToDavilsRepository` and `--no-configuration-cache`, with the credentials in
 `DAVILS_MAVEN_NAME` and `DAVILS_MAVEN_SECRET`, as kotlin-workflow hands them to Gradle, and the signing key in
 `ORG_GRADLE_PROJECT_signingInMemoryKey`, `…KeyId` and `…KeyPassword`; a release without a signing key fails. The
-native libraries of `katalog-files` are built on a runner per platform and published with it. The GitHub release is
+native libraries of `katalog-files` are built by `kreateJniStage` on a runner per platform (`ubuntu-22.04` and
+`ubuntu-22.04-arm` for Linux, `macos-latest` and `macos-15-intel` for macOS, `windows-latest` and `windows-11-arm`
+for Windows) and published as `katalog-files-<platform>` before the JVM publication of `katalog-files`, which names
+them; kotlin-workflow v2.0.3 runs the pipeline. The GitHub release is
 titled with a `v`, such as `v1.0.0`, and carries the section of `CHANGELOG.md` as its notes. A release of Katalog
 needs released versions of Kore, Knot, konfetti, kollect and kontinuity.
 
