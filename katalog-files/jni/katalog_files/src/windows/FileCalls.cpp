@@ -30,6 +30,7 @@
 #include <cstring>
 #include <sddl.h>
 #include <span>
+#include <utility>
 #include <vector>
 #include <winioctl.h>
 #include <winternl.h>
@@ -81,7 +82,7 @@ struct NamedInformation final {
     return holder->get();
 }
 
-[[nodiscard]] jlong refusal(const HANDLE file) noexcept {
+[[nodiscard]] jlong refusal(HANDLE file) noexcept {
     return NativeResult::error(file == nullptr ? ERROR_INVALID_HANDLE : ERROR_INVALID_PARAMETER);
 }
 
@@ -114,7 +115,7 @@ struct NamedInformation final {
 [[nodiscard]] jlong queried(jlong handle, const DirectBuffer& target, jint length, ULONG size, int kind) noexcept {
     std::shared_ptr<FileObject> holder;
     auto* const file = handleOf(handle, holder);
-    if (file == nullptr || length < static_cast<jint>(size) || !target.fits(length)) {
+    if (file == nullptr || std::cmp_less(length, size) || !target.fits(length)) {
         return refusal(file);
     }
     IO_STATUS_BLOCK status{};
@@ -192,7 +193,7 @@ jlong FileCalls::finalPath(jlong handle, const DirectBuffer& target, jint charac
     if (written == 0U) {
         return Win32Result::lastError();
     }
-    if (written >= static_cast<DWORD>(characters)) {
+    if (std::cmp_greater_equal(written, characters)) {
         return NativeResult::error(ERROR_INSUFFICIENT_BUFFER);
     }
     return NativeResult::of(written);
@@ -324,7 +325,8 @@ jlong FileCalls::named(jlong handle, jlong targetParent, const std::wstring& nam
     const NamedInformation header{
         .flags = flags, .rootDirectory = target, .fileNameLength = static_cast<DWORD>(nameBytes)};
     std::memcpy(bytes.data(), &header.flags, sizeof(header.flags));
-    std::memcpy(bytes.subspan(offsetof(FILE_RENAME_INFO, RootDirectory)).data(), &header.rootDirectory,
+    std::memcpy(bytes.subspan(offsetof(FILE_RENAME_INFO, RootDirectory)).data(),
+                static_cast<const void*>(&header.rootDirectory),
                 sizeof(header.rootDirectory));
     std::memcpy(bytes.subspan(offsetof(FILE_RENAME_INFO, FileNameLength)).data(), &header.fileNameLength,
                 sizeof(header.fileNameLength));

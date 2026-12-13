@@ -20,6 +20,9 @@
 # variadic function by the definition of POSIX.
 # cppcoreguidelines-pro-bounds-avoid-unchecked-container-access is off: HandleTable checks every slot index against
 # its bounds before the access, and the checked alternative at() throws, which no function behind JNI may do.
+# misc-const-correctness does not warn about pointees: clang-tidy 21 asks for the result pointer of getpwnam_r,
+# getgrnam_r, getpwuid_r and getgrgid_r to point to const, which their struct passwd ** and struct group ** out
+# parameters do not accept.
 Checks: >
   -*,
   bugprone-*,
@@ -42,6 +45,8 @@ Checks: >
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/include/katalog/.*'
 CheckOptions:
+  - key: misc-const-correctness.WarnPointersAsPointers
+    value: false
   - key: readability-identifier-naming.ClassCase
     value: CamelCase
   - key: readability-identifier-naming.FunctionCase
