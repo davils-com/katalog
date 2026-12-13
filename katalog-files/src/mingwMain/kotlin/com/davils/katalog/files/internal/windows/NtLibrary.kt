@@ -59,6 +59,23 @@ internal object NtLibrary {
         symbol(ntdll, name = "NtQueryInformationFile")
     val setInformation: CPointer<CFunction<(COpaquePointer?, COpaquePointer?, COpaquePointer?, UInt, Int) -> Int>>? =
         symbol(ntdll, name = "NtSetInformationFile")
+    val queryDirectory: CPointer<
+        CFunction<
+            (
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                UInt,
+                Int,
+                UByte,
+                COpaquePointer?,
+                UByte,
+            ) -> Int,
+            >,
+        >? = symbol(ntdll, name = "NtQueryDirectoryFile")
     val statusToError: CPointer<CFunction<(Int) -> UInt>>? = symbol(ntdll, name = "RtlNtStatusToDosError")
     val descriptorFromText: CPointer<
         CFunction<(CPointer<UShortVar>?, UInt, COpaquePointer?, COpaquePointer?) -> Int>,

@@ -31,7 +31,6 @@ import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import platform.windows.ERROR_HANDLE_EOF
 import platform.windows.FlushFileBuffers
-import platform.windows.GetLastError
 import platform.windows.LOCKFILE_EXCLUSIVE_LOCK
 import platform.windows.LOCKFILE_FAIL_IMMEDIATELY
 import platform.windows.LockFileEx
@@ -55,12 +54,14 @@ internal object Win32Io : NtIoApi {
             val overlapped = alloc<_OVERLAPPED>()
             placed(overlapped, position)
             val count = alloc<UIntVar>()
-            val isRead = target.usePinned { pinned ->
+            val outcome = target.usePinned { pinned ->
                 val start = pinned.addressOf(offset)
-                ReadFile(Win32Results.handleOf(handle), start, length.toUInt(), count.ptr, overlapped.ptr) != 0
+                val file = Win32Results.handleOf(handle)
+                val isRead = ReadFile(file, start, length.toUInt(), count.ptr, overlapped.ptr)
+                Win32Results.checked(isDone = isRead != 0, value = count.value.toLong())
             }
-            val isEnd = !isRead && GetLastError().toInt() == ERROR_HANDLE_EOF
-            Win32Results.checked(isRead || isEnd, count.value.toLong())
+            val isEnd = outcome == -ERROR_HANDLE_EOF.toLong()
+            count.value.toLong().takeIf { isEnd } ?: outcome
         }
     }
 
@@ -71,11 +72,12 @@ internal object Win32Io : NtIoApi {
             val overlapped = alloc<_OVERLAPPED>()
             placed(overlapped, position)
             val count = alloc<UIntVar>()
-            val isWritten = source.usePinned { pinned ->
+            source.usePinned { pinned ->
                 val start = pinned.addressOf(offset)
-                WriteFile(Win32Results.handleOf(handle), start, length.toUInt(), count.ptr, overlapped.ptr) != 0
+                val file = Win32Results.handleOf(handle)
+                val isWritten = WriteFile(file, start, length.toUInt(), count.ptr, overlapped.ptr)
+                Win32Results.checked(isDone = isWritten != 0, value = count.value.toLong())
             }
-            Win32Results.checked(isWritten, count.value.toLong())
         }
     }
 

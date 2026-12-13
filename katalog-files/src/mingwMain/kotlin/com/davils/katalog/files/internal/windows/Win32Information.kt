@@ -37,7 +37,6 @@ import kotlinx.cinterop.value
 import platform.windows.DeviceIoControl
 import platform.windows.FSCTL_GET_REPARSE_POINT
 import platform.windows.FSCTL_SET_REPARSE_POINT
-import platform.windows.GetFileInformationByHandleEx
 import platform.windows.SetFileInformationByHandle
 import platform.windows._FILE_INFO_BY_HANDLE_CLASS
 
@@ -50,6 +49,9 @@ internal object Win32Information : NtInformationApi {
     private const val RENAME_CLASS: Int = 65
     private const val LINK_CLASS: Int = 72
     private const val DISPOSITION_CLASS: Int = 64
+    private const val DIRECTORY_CLASS: Int = 2
+    private const val RESTART: UByte = 1u
+    private const val CONTINUE: UByte = 0u
     private const val REPLACE_IF_EXISTS: Long = 0x1
     private const val POSIX_SEMANTICS: Long = 0x2
     private const val DELETE: Long = 0x1
@@ -71,14 +73,28 @@ internal object Win32Information : NtInformationApi {
         queried(handle, target, IDENTITY_SIZE, IDENTITY_CLASS)
 
     override fun readDirectory(handle: Long, target: ByteArray, isRestarting: Boolean): Long {
-        if (target.isEmpty()) return Win32Results.refused(Win32Results.INVALID_PARAMETER)
-        val kind = _FILE_INFO_BY_HANDLE_CLASS.FileFullDirectoryRestartInfo.takeIf { isRestarting }
-            ?: _FILE_INFO_BY_HANDLE_CLASS.FileFullDirectoryInfo
-        val isRead = target.usePinned { pinned ->
-            val start = pinned.addressOf(0)
-            GetFileInformationByHandleEx(Win32Results.handleOf(handle), kind, start, target.size.toUInt()) != 0
+        val query = NtLibrary.queryDirectory
+        if (query == null || target.isEmpty()) return Win32Results.refused(refusalOf(query == null))
+        val restart = RESTART.takeIf { isRestarting } ?: CONTINUE
+        return memScoped {
+            val status = allocArray<ByteVar>(IO_STATUS_SIZE)
+            val queried = target.usePinned { pinned ->
+                query(
+                    Win32Results.handleOf(handle),
+                    null,
+                    null,
+                    null,
+                    status,
+                    pinned.addressOf(0),
+                    target.size.toUInt(),
+                    DIRECTORY_CLASS,
+                    0u,
+                    null,
+                    restart,
+                )
+            }
+            Win32Results.status(queried, target.size.toLong())
         }
-        return Win32Results.checked(isRead, target.size.toLong())
     }
 
     override fun rename(handle: Long, targetParent: Long, name: String, isReplacing: Boolean): Long {
@@ -105,8 +121,8 @@ internal object Win32Information : NtInformationApi {
         if (target.isEmpty()) return Win32Results.refused(Win32Results.INVALID_PARAMETER)
         return memScoped {
             val returned = alloc<UIntVar>()
-            val isRead = target.usePinned { pinned ->
-                DeviceIoControl(
+            target.usePinned { pinned ->
+                val isRead = DeviceIoControl(
                     Win32Results.handleOf(handle),
                     FSCTL_GET_REPARSE_POINT.toUInt(),
                     null,
@@ -116,8 +132,8 @@ internal object Win32Information : NtInformationApi {
                     returned.ptr,
                     null,
                 ) != 0
+                Win32Results.checked(isRead, returned.value.toLong())
             }
-            Win32Results.checked(isRead, returned.value.toLong())
         }
     }
 
@@ -125,8 +141,8 @@ internal object Win32Information : NtInformationApi {
         if (length !in 1..source.size) return Win32Results.refused(Win32Results.INVALID_PARAMETER)
         return memScoped {
             val returned = alloc<UIntVar>()
-            val isWritten = source.usePinned { pinned ->
-                DeviceIoControl(
+            source.usePinned { pinned ->
+                val isWritten = DeviceIoControl(
                     Win32Results.handleOf(handle),
                     FSCTL_SET_REPARSE_POINT.toUInt(),
                     pinned.addressOf(0),
@@ -136,8 +152,8 @@ internal object Win32Information : NtInformationApi {
                     returned.ptr,
                     null,
                 ) != 0
+                Win32Results.checked(isWritten)
             }
-            Win32Results.checked(isWritten)
         }
     }
 
