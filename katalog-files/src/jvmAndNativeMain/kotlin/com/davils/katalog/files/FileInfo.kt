@@ -71,7 +71,9 @@ public class FileInfo internal constructor(internal val attributes: FileAttribut
     public val created: Instant? get() = attributes.creation
 
     /**
-     * The name of the owner, or `null` where the backend does not read it.
+     * The name of the owner on POSIX or the SID of the owner, such as `S-1-5-21-…-1001`, on Windows; `null` where
+     * the backend does not read it, such as the JDK on Windows, or where the access list of the entry does not let it
+     * be read.
      *
      * @since 2.0.0
      */

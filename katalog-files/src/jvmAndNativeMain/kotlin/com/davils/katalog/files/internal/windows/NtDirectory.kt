@@ -131,8 +131,10 @@ internal class NtDirectory(private val calls: NtCalls, private val handle: Long)
 
     override fun setOwner(name: String, owner: String?, group: String?, isFollowingLinks: Boolean): Raw<Unit> {
         val found = attributes(name, isFollowingLinks)
-        val isKept = owner == null && group == null
-        return found.then { done.takeIf { isKept } ?: FileError.Unsupported.failed() }
+        return found.then { current ->
+            val isKept = (owner == null || owner == current.owner) && group == null
+            done.takeIf { isKept } ?: FileError.Unsupported.failed()
+        }
     }
 
     override fun setDosAttribute(

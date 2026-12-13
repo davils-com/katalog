@@ -116,6 +116,9 @@ public suspend fun Entry.setLastAccess(time: Instant) {
 /**
  * Sets the owner and, if given, the group of the entry on POSIX, the counterpart of `chown`.
  *
+ * On Windows, where [FileInfo.owner] is the SID of the owner, the native library and `mingwX64` accept only the owner
+ * the entry has, without a group, and refuse every change with [FileError.Unsupported].
+ *
  * @param owner the name of the new owner.
  * @param group the name of the new group, or `null` to keep it.
  * @throws FileException if the entry is missing, a name is unknown, the platform has no owners, with

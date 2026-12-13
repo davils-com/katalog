@@ -401,12 +401,13 @@ class NtDirectoryChangesTest : FunSpec({
     }
 
     context("changing owners and permissions") {
-        test("accepts no change of an existing entry and refuses every other") {
+        test("accepts no change of an existing entry, its own owner included, and refuses every other") {
             val fixture = NtFixture()
             fixture.api.file(fixture.data, FILE)
             val root = fixture.root()
 
             root.setOwner(name = FILE, owner = null, group = null, isFollowingLinks = false).ok()
+            root.setOwner(name = FILE, owner = fixture.api.sid, group = null, isFollowingLinks = false).ok()
             root.setOwner(name = FILE, owner = null, group = "staff", isFollowingLinks = false) shouldFailWith
                 FileError.Unsupported
             root.setOwner(name = FILE, owner = "ada", group = null, isFollowingLinks = false) shouldFailWith
