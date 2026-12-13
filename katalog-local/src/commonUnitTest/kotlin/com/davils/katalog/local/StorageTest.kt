@@ -86,6 +86,7 @@ class StorageTest : FunSpec({
                     host = Host.current
                     environment = Environment.EMPTY
                     home = null
+                    temporaryDirectory = null
                     override(StorageArea.Config, config.hostPath)
                 }
                 val files = fileSystem(this) {
