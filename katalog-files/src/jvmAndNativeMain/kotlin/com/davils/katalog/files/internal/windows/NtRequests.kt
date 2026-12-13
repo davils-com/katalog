@@ -50,6 +50,11 @@ internal object NtRequests {
     fun attributes(isFollowingLinks: Boolean): NtRequest =
         existing(access = READ_ATTRIBUTES, options = SYNC or linkOf(isFollowingLinks))
 
+    fun ownedAttributes(isFollowingLinks: Boolean): NtRequest = existing(
+        access = READ_ATTRIBUTES or NtConstants.READ_CONTROL,
+        options = SYNC or linkOf(isFollowingLinks),
+    )
+
     fun writableAttributes(isFollowingLinks: Boolean): NtRequest = existing(
         access = READ_ATTRIBUTES or NtConstants.FILE_WRITE_ATTRIBUTES,
         options = SYNC or linkOf(isFollowingLinks),

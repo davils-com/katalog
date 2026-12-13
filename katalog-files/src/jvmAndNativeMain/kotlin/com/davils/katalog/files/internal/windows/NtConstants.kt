@@ -25,6 +25,7 @@ internal object NtConstants {
     const val FILE_READ_ATTRIBUTES: Int = 0x80
     const val FILE_WRITE_ATTRIBUTES: Int = 0x100
     const val DELETE: Int = 0x10000
+    const val READ_CONTROL: Int = 0x20000
     const val SYNCHRONIZE: Int = 0x100000
 
     const val FILE_OPEN: Int = 1

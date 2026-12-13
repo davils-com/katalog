@@ -22,6 +22,7 @@ import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
 import com.davils.katalog.files.internal.disk.then
+import com.davils.katalog.files.internal.disk.valueOrNull
 
 internal object NtQueries {
     fun stat(api: NtApi, handle: Long): Raw<NtStat> {
@@ -31,6 +32,11 @@ internal object NtQueries {
 
     fun attributes(api: NtApi, handle: Long): Raw<FileAttributes> =
         stat(api, handle).map { found -> found.attributesWith(keyOf(api, handle)) }
+
+    fun ownedAttributes(api: NtApi, handle: Long): Raw<FileAttributes> = stat(api, handle).map { found ->
+        val owner = text(NtConstants.SID_CHARACTERS) { target -> api.ownerSid(handle, target) }
+        found.attributesWith(key = keyOf(api, handle), owner = owner.valueOrNull())
+    }
 
     fun text(characters: Int, read: (ByteArray) -> Long): Raw<String> {
         val bytes = ByteArray(characters * Char.SIZE_BYTES)

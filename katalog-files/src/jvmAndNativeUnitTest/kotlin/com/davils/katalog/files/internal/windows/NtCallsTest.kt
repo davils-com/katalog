@@ -80,7 +80,7 @@ class NtCallsTest : FunSpec({
             val root = fixture.root()
             fixture.api.fail("openBeneath", NtErrors.ERROR_ACCESS_DENIED, after = 1)
 
-            root.attributes(FILE, isFollowingLinks = false) shouldFailWith FileError.AccessDenied
+            root.openDirectory(FILE, isFollowingLinks = false) shouldFailWith FileError.AccessDenied
         }
 
         test("refuses an entry that turns into a link when the reparse points are refused") {

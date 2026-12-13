@@ -59,7 +59,7 @@ internal class NtStat(
                 ?: FileType.RegularFile
         }
 
-    fun attributesWith(key: String?): FileAttributes = FileAttributes(
+    fun attributesWith(key: String?, owner: String? = null): FileAttributes = FileAttributes(
         type = type,
         size = size,
         times = FileTimes(
@@ -69,7 +69,7 @@ internal class NtStat(
         ),
         key = key?.let(::FileKey),
         permissions = null,
-        owner = null,
+        owner = owner,
         group = null,
         dosAttributes = dosBits.filterValues { bit -> attributes and bit != 0 }.keys,
         linkCount = linkCount.toUInt().toLong(),

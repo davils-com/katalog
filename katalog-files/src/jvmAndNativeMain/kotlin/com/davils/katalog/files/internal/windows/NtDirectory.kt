@@ -50,10 +50,20 @@ internal class NtDirectory(private val calls: NtCalls, private val handle: Long)
 
     override fun attributes(): Raw<FileAttributes> = live().then { NtQueries.attributes(api, handle) }
 
-    override fun attributes(name: String, isFollowingLinks: Boolean): Raw<FileAttributes> =
-        withEntry(NtNames.entry(name), NtRequests.attributes(isFollowingLinks)) { entry ->
-            NtQueries.attributes(api, entry)
+    override fun attributes(name: String, isFollowingLinks: Boolean): Raw<FileAttributes> {
+        val entry = NtNames.entry(name)
+        val owned = opened(entry, NtRequests.ownedAttributes(isFollowingLinks))
+        if (owned.errorOrNull() != FileError.AccessDenied) {
+            return owned.then { opened ->
+                try {
+                    NtQueries.ownedAttributes(api, opened)
+                } finally {
+                    api.close(opened)
+                }
+            }
         }
+        return withEntry(entry, NtRequests.attributes(isFollowingLinks)) { opened -> NtQueries.attributes(api, opened) }
+    }
 
     override fun openDirectory(name: String, isFollowingLinks: Boolean): Raw<DirectoryHandle> {
         val opened = opened(NtNames.entry(name), NtRequests.directory(isFollowingLinks))

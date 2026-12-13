@@ -275,7 +275,7 @@ internal class FakeNtApi : NtTree(), NtApi {
     }
 
     override fun ownerSid(handle: Long, target: ByteArray): Long = checked("ownerSid") {
-        withNode(handle, right = 0) { written(target, sid) }
+        withNode(handle, right = NtConstants.READ_CONTROL) { written(target, sid) }
     }
 
     private fun overlaid(target: ByteArray, hostile: ByteArray?): ByteArray? {

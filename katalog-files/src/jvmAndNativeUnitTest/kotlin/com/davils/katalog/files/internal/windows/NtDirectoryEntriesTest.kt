@@ -75,6 +75,30 @@ class NtDirectoryEntriesTest : FunSpec({
             found.dosAttributes shouldBe setOf(DosAttribute.Hidden, DosAttribute.Archive)
             found.lastModified shouldBe NtTicks.instantOf(file.lastWrite)
             found.permissions shouldBe null
+            found.owner shouldBe fixture.api.sid
+        }
+
+        test("describes a file without its owner where the access list grants only its attributes") {
+            val fixture = NtFixture()
+            fixture.api.file(fixture.data, FILE, content = TEXT).deniedAccess = NtConstants.READ_CONTROL
+
+            val found = fixture.handle.attributes(FILE, isFollowingLinks = false).ok()
+
+            found.size shouldBe TEXT.length.toLong()
+            found.owner shouldBe null
+            fixture.api.requests.map { request -> request.access } shouldContainExactly listOf(
+                NtRequests.ownedAttributes(isFollowingLinks = false).access,
+                NtRequests.attributes(isFollowingLinks = false).access,
+            )
+        }
+
+        test("describes a file without its owner when the system cannot name it") {
+            val fixture = NtFixture()
+            fixture.api.file(fixture.data, FILE, content = TEXT)
+            fixture.api.fail("ownerSid", NtErrors.ERROR_NONE_MAPPED)
+
+            val found = fixture.handle.attributes(FILE, isFollowingLinks = false).ok()
+
             found.owner shouldBe null
         }
 
