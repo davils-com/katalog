@@ -82,10 +82,10 @@ internal object JniNtApi : NtApi {
     override fun unlock(handle: Long, position: Long, size: Long): Long = NtIoNative.unlock(handle, position, size)
 
     override fun stat(handle: Long, target: ByteArray): Long =
-        bytes(target) { buffer -> NtInformationNative.stat(handle, buffer, target.size) }
+        record(target) { buffer -> NtInformationNative.stat(handle, buffer, target.size) }
 
     override fun identify(handle: Long, target: ByteArray): Long =
-        bytes(target) { buffer -> NtInformationNative.identify(handle, buffer, target.size) }
+        record(target) { buffer -> NtInformationNative.identify(handle, buffer, target.size) }
 
     override fun readDirectory(handle: Long, target: ByteArray, isRestarting: Boolean): Long = bytes(target) { buffer ->
         NtInformationNative.readDirectory(
@@ -141,6 +141,13 @@ internal object JniNtApi : NtApi {
 
     override fun ownerSid(handle: Long, target: ByteArray): Long =
         text(target) { buffer, characters -> NtInformationNative.ownerSid(handle, buffer, characters) }
+
+    private fun record(target: ByteArray, call: (ByteBuffer) -> Long): Long {
+        val buffer = DirectBytes.allocated(target.size)
+        val result = call(buffer)
+        if (result >= 0) DirectBytes.copied(buffer = buffer, target = target, offset = 0, length = target.size)
+        return result
+    }
 
     private fun bytes(target: ByteArray, call: (ByteBuffer) -> Long): Long {
         val buffer = DirectBytes.allocated(target.size)
