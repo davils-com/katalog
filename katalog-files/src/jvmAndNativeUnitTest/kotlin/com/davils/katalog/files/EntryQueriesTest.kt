@@ -128,7 +128,7 @@ class EntryQueriesTest : FunSpec({
                     val throughLink = directory.file(LINK_NAME)
 
                     first.isSameAs(first) shouldBe true
-                    first.isSameAs(throughLink) shouldBe (first.info().key != null)
+                    first.isSameAs(throughLink) shouldBe true
                     first.isSameAs(second) shouldBe false
                     failing(FileError.NotFound) { first.isSameAs(directory.file(MISSING)) }
                 }

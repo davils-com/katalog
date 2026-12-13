@@ -150,7 +150,8 @@ class LocalProviderLinksTest : FunSpec({
 
         test("is a breach of the confinement when it points at the root of the disk or the root itself") {
             linkedTree { root, _ ->
-                root.linked(name = "disk", target = "/")
+                val disk = root.path.rootPath ?: root.path
+                root.link("disk").create(disk)
                 root.linked(name = "self", target = ".")
 
                 withProvider(root, SymbolicLinkPolicy.Follow) { provider ->

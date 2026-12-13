@@ -259,6 +259,7 @@ class LocalProviderWritesTest : FunSpec({
                 written.provider.setPermissions(RelativePath.parse("link"), readOnly).valueOf()
                 val granted = written.provider.permissions(notes).valueOf()
                 val root = written.provider.setPermissions(RelativePath.EMPTY, readOnly).failureOf()
+                written.provider.setPermissions(notes, FilePermissions.OWNER_ONLY).valueOf()
 
                 (FilePermission.OwnerWrite in granted) shouldBe false
                 root shouldBe FileFailure.ConfinementBreach
