@@ -25,6 +25,7 @@ import kotlin.io.path.readText
 private const val POLL_MILLIS: Long = 20
 private const val WAIT_MILLIS: Long = 30_000
 private const val OUTPUT: String = "output"
+private val INHERITED: List<String> = listOf("java.library.path", "kreate.jni.useLibraryPath")
 
 internal class ChildJvm(private val process: Process, private val marker: Path) : AutoCloseable {
     fun awaitMarker(): Boolean {
@@ -52,8 +53,8 @@ internal class ChildJvm(private val process: Process, private val marker: Path) 
         fun start(scenario: String, root: Path, name: String): ChildJvm {
             val marker = Files.createTempDirectory("katalog-marker").resolve("ready")
             val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
-            val command = listOf(
-                java,
+            val inherited = INHERITED.mapNotNull { key -> System.getProperty(key)?.let { value -> "-D$key=$value" } }
+            val arguments = listOf(
                 "-cp",
                 System.getProperty("java.class.path"),
                 Probe::class.java.name,
@@ -62,6 +63,7 @@ internal class ChildJvm(private val process: Process, private val marker: Path) 
                 name,
                 marker.toString(),
             )
+            val command = listOf(java) + inherited + arguments
             val builder = ProcessBuilder(command)
             builder.redirectErrorStream(true)
             builder.redirectOutput(marker.resolveSibling(OUTPUT).toFile())
