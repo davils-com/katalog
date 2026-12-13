@@ -25,6 +25,7 @@ import com.davils.katalog.local.SymbolicLinkPolicy
 import com.davils.katalog.local.internal.fixture.Disks
 import com.davils.katalog.local.internal.fixture.Disks.written
 import com.davils.katalog.local.internal.fixture.Swapper
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
@@ -50,14 +51,28 @@ private fun outsideIsUntouched(outside: Path): Boolean {
 
 private fun pathOf(name: String): RelativePath = RelativePath.parse("$SWAPPED/$name")
 
-private suspend fun LocalProvider.text(): String? {
+private suspend fun LocalProvider.text(): String {
     val chunks = read(path = pathOf(FILE), offset = 0, length = null, chunkSize = 64).toList()
+    val failure = chunks.firstNotNullOfOrNull { chunk -> (chunk as? ProviderResult.Failure)?.failure }
+    if (failure != null) return "failed with $failure"
     val values = chunks.mapNotNull { chunk -> (chunk as? ProviderResult.Success)?.value }
-    if (values.size != chunks.size) return null
     return values.joinToString(separator = "") { chunk -> chunk.decodeToString() }
 }
 
-private suspend fun LocalProvider.operate(round: Int): String? {
+private fun listing(directory: Path): String {
+    if (!Files.isDirectory(directory)) return "none"
+    val names = Files.list(directory).use { entries -> entries.map { entry -> entry.fileName.toString() }.toList() }
+    return names.sorted().joinToString()
+}
+
+private fun summary(texts: List<String>, swaps: Int, root: Path): String {
+    val outcomes = texts.groupingBy { text -> text }.eachCount()
+    val inside = listing(root.resolve(SWAPPED))
+    val parked = listing(root.resolve("$SWAPPED.real"))
+    return "reads $outcomes, swaps $swaps, root [${listing(root)}], $SWAPPED [$inside], parked [$parked]"
+}
+
+private suspend fun LocalProvider.operate(round: Int): String {
     val text = text()
     written(name = "$SWAPPED/w$round", text = INSIDE)
     createDirectory(pathOf("d$round"))
@@ -68,14 +83,14 @@ private suspend fun LocalProvider.operate(round: Int): String? {
     return text
 }
 
-private fun List<String?>.isRacing(): Boolean {
+private fun List<String>.isRacing(): Boolean {
     val isShort = size < ROUNDS
     val isStarved = INSIDE !in this && size < MAX_ROUNDS
     return isShort || isStarved
 }
 
-private suspend fun LocalProvider.raced(): List<String?> {
-    val texts = ArrayList<String?>()
+private suspend fun LocalProvider.raced(): List<String> {
+    val texts = ArrayList<String>()
     while (texts.isRacing()) {
         texts.add(operate(texts.size))
     }
@@ -98,10 +113,12 @@ class ConfinementRaceTest : FunSpec({
                 val texts = provider.raced()
                 val swaps = swapper.stop()
 
-                texts.count { text -> text == SECRET } shouldBe 0
-                (INSIDE in texts) shouldBe true
-                (swaps > 0) shouldBe true
-                outsideIsUntouched(outside) shouldBe true
+                withClue({ summary(texts, swaps, root) }) {
+                    texts.count { text -> text == SECRET } shouldBe 0
+                    (INSIDE in texts) shouldBe true
+                    (swaps > 0) shouldBe true
+                    outsideIsUntouched(outside) shouldBe true
+                }
                 provider.close()
             }
         }
