@@ -82,8 +82,13 @@ function(katalog_harden_linux target)
         -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast -Wcast-qual
         -Wformat=2 -Wimplicit-fallthrough
         -fstack-protector-strong -fPIC -fvisibility=hidden -fno-strict-aliasing -fno-common
-        -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3
+        -U_FORTIFY_SOURCE
     )
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 12)
+        target_compile_options(${target} PRIVATE -D_FORTIFY_SOURCE=2)
+    else()
+        target_compile_options(${target} PRIVATE -D_FORTIFY_SOURCE=3)
+    endif()
     target_compile_definitions(${target} PRIVATE _GLIBCXX_ASSERTIONS)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
         target_compile_options(${target} PRIVATE -fcf-protection=full)
