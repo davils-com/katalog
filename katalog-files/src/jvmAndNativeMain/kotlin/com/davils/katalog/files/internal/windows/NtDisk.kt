@@ -24,6 +24,7 @@ import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
 import com.davils.katalog.files.internal.disk.then
+import com.davils.katalog.files.internal.disk.valueOrNull
 
 private const val EXTENDED: String = """\\?\"""
 private const val EXTENDED_UNC: String = """\\?\UNC\"""
@@ -44,10 +45,18 @@ internal class NtDisk(api: NtApi) {
 
     fun realPath(path: FilePath): Raw<FilePath> = rootOf(path).then { root ->
         try {
-            calls.finalPath(root).then(::parsed)
+            pathOf(root)
         } finally {
             calls.api.close(root)
         }
+    }
+
+    fun pathOf(handle: Long): Raw<FilePath> = calls.finalPath(handle).then(::parsed)
+
+    fun isDirectory(path: FilePath): Boolean {
+        val opened = openDirectory(path)
+        opened.valueOrNull()?.close()
+        return opened is Raw.Ok
     }
 
     private fun rootOf(path: FilePath): Raw<Long> {

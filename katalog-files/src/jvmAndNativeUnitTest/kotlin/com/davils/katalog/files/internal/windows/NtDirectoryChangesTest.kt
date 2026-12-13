@@ -39,6 +39,8 @@ import kotlin.time.Instant
 private const val CHILD: String = "child"
 private const val SECOND: String = "b.txt"
 private const val FILE: String = "a.txt"
+private const val OTHER: String = "other"
+private const val ABSENT: String = "missing"
 private const val NT_DATA: String = """\??\C:\data"""
 private const val NT_UNC: String = """\??\UNC\"""
 private const val RELATIVE_FLAG_OFFSET: Int = 16
@@ -48,6 +50,11 @@ private const val TICKS_PER_SECOND: Long = 10_000_000
 private const val SECONDS: Long = 1_000
 private const val BEFORE_1601: Long = -20_000_000_000
 private const val OWNER_DIRECTORY: String = "D:P(A;OICI;FA;;;S-1-5-21-1-2-3-1001)(A;OICI;FA;;;SY)"
+
+private fun isDirectoryLink(children: Map<String, NtNode>, name: String): Boolean {
+    val link = children.getValue(name).shouldBeInstanceOf<NtNode.Link>()
+    return link.isDirectory
+}
 
 class NtDirectoryChangesTest : FunSpec({
     context("creating directories") {
@@ -132,7 +139,41 @@ class NtDirectoryChangesTest : FunSpec({
             fixture.data.children
                 .getValue("absolute")
                 .shouldBeInstanceOf<NtNode.Link>()
+                .isDirectory shouldBe true
+            fixture.data.children
+                .getValue("share")
+                .shouldBeInstanceOf<NtNode.Link>()
                 .isDirectory shouldBe false
+            fixture.api.rootPaths.none { path -> path.contains("server") } shouldBe true
+        }
+
+        test("resolves a relative target against the directory of the link, also above it") {
+            val fixture = NtFixture()
+            fixture.api.directory(fixture.data, CHILD)
+            fixture.api.directory(fixture.data, OTHER)
+            val child = fixture.handle.openDirectory(CHILD, isFollowingLinks = false).ok()
+            val root = fixture.root()
+
+            child.createSymbolicLink(name = "up", target = """..\other""").ok()
+            child.createSymbolicLink(name = ABSENT, target = """..\gone""").ok()
+            root.createSymbolicLink(name = "gone", target = """C:\gone""").ok()
+
+            val created = fixture.data.children
+            val links = created.getValue(CHILD).shouldBeInstanceOf<NtNode.Directory>().children
+            isDirectoryLink(links, "up") shouldBe true
+            isDirectoryLink(links, ABSENT) shouldBe false
+            isDirectoryLink(created, "gone") shouldBe false
+        }
+
+        test("writes a file link when the directory of the link has no final path") {
+            val fixture = NtFixture()
+            fixture.api.directory(fixture.data, OTHER)
+            val root = fixture.root()
+            fixture.api.fail("finalPath", NtErrors.ERROR_ACCESS_DENIED)
+
+            root.createSymbolicLink(name = "up", target = OTHER).ok()
+
+            isDirectoryLink(fixture.data.children, "up") shouldBe false
         }
 
         test("refuses a target that is no path, rooted without a drive, empty or too long") {
@@ -189,7 +230,7 @@ class NtDirectoryChangesTest : FunSpec({
             val root = fixture.root()
 
             root.createLink(SECOND, FakeDirectory(), FILE) shouldFailWith FileError.CrossDevice
-            root.createLink(SECOND, root, "missing") shouldFailWith FileError.NotFound
+            root.createLink(SECOND, root, ABSENT) shouldFailWith FileError.NotFound
             root.createLink(FILE, root, FILE) shouldFailWith FileError.AlreadyExists
         }
     }
@@ -250,9 +291,9 @@ class NtDirectoryChangesTest : FunSpec({
         test("moves an entry into another directory") {
             val fixture = NtFixture()
             val file = fixture.api.file(fixture.data, FILE)
-            val other = fixture.api.directory(fixture.data, "other")
+            val other = fixture.api.directory(fixture.data, OTHER)
             val root = fixture.root()
-            val target = root.openDirectory("other", isFollowingLinks = false).ok()
+            val target = root.openDirectory(OTHER, isFollowingLinks = false).ok()
 
             root.rename(name = FILE, target = target, targetName = SECOND, isReplacing = false).ok()
 
@@ -370,7 +411,7 @@ class NtDirectoryChangesTest : FunSpec({
                 FileError.Unsupported
             root.setOwner(name = FILE, owner = "ada", group = null, isFollowingLinks = false) shouldFailWith
                 FileError.Unsupported
-            root.setOwner(name = "missing", owner = null, group = null, isFollowingLinks = false) shouldFailWith
+            root.setOwner(name = ABSENT, owner = null, group = null, isFollowingLinks = false) shouldFailWith
                 FileError.NotFound
             root.setPermissions(FILE, PosixPermission.OWNER_ONLY_FILE, isFollowingLinks = false) shouldFailWith
                 FileError.Unsupported

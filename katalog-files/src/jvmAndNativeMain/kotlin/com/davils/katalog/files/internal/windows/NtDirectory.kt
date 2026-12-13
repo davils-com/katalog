@@ -24,7 +24,6 @@ import com.davils.katalog.files.FileType
 import com.davils.katalog.files.PathStyle
 import com.davils.katalog.files.PosixPermission
 import com.davils.katalog.files.internal.disk.AccessMode
-import com.davils.katalog.files.internal.disk.Confined
 import com.davils.katalog.files.internal.disk.DirectoryHandle
 import com.davils.katalog.files.internal.disk.FileHandle
 import com.davils.katalog.files.internal.disk.LinkRefusal
@@ -39,6 +38,7 @@ import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
 import com.davils.katalog.files.internal.disk.then
 import com.davils.katalog.files.internal.disk.valueOrNull
+import com.davils.katalog.files.internal.path.PathRoot
 
 private const val KEEP: Long = 0
 private const val KEEP_ATTRIBUTES: Int = 0
@@ -157,7 +157,7 @@ internal class NtDirectory(private val calls: NtCalls, private val handle: Long)
         ) ?: return live().then { FileError.InvalidPath.failed() }
         val record = live().then { NtLinkRecord.of(path) }
         return record.then { bytes ->
-            val created = opened(NtNames.created(name), NtRequests.newLink(isDirectory = isDirectoryBeneath(path)))
+            val created = opened(NtNames.created(name), NtRequests.newLink(isDirectory = isDirectoryTarget(path)))
             created.then { entry -> calls.linked(entry, bytes) }
         }
     }
@@ -234,5 +234,12 @@ internal class NtDirectory(private val calls: NtCalls, private val handle: Long)
         return FileError.IsDirectory.failed().takeIf { isDirectory } ?: opened
     }
 
-    private fun isDirectoryBeneath(target: FilePath): Boolean = Confined.directoryAt(this, target) { done } is Raw.Ok
+    private fun isDirectoryTarget(target: FilePath): Boolean {
+        val isRemote = target.isAbsolute && target.root !is PathRoot.Drive
+        if (isRemote) return false
+        val disk = NtDisk(api)
+        val located = Raw.Ok(target).takeIf { target.isAbsolute }
+        val absolute = located ?: disk.pathOf(handle).map { own -> own.resolve(target).normalized() }
+        return absolute.valueOrNull()?.let(disk::isDirectory) == true
+    }
 }

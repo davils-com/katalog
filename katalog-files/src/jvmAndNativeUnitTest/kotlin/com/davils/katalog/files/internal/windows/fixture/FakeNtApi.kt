@@ -48,8 +48,10 @@ internal class FakeNtApi : NtTree(), NtApi {
     val truncations: MutableList<Long> = ArrayList()
     val basics: MutableList<Pair<NtTimes, Int>> = ArrayList()
     val writtenRecords: MutableList<ByteArray> = ArrayList()
+    val rootPaths: MutableList<String> = ArrayList()
 
     override fun openRoot(path: String): Long = checked("openRoot") {
+        rootPaths.add(path)
         val node = located(path)
         node?.let { found ->
             handleOf(node = found, parent = found.parent, name = found.name, access = NtConstants.FILE_READ_DATA)
