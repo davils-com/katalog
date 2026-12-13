@@ -262,7 +262,9 @@ class DiskFileContentTest : FunSpec({
                         }
                     }
                     file.read { source -> source.readInt() } shouldBe ANSWER
-                    directory.list().map { entry -> entry.name } shouldContainExactly listOf(FILE_NAME)
+                    val listed = attempt { directory.list() }
+                    listed.exceptionOrNull()?.systemCode shouldBe null
+                    listed.getOrThrow().map { entry -> entry.name } shouldContainExactly listOf(FILE_NAME)
                 }
             }
 

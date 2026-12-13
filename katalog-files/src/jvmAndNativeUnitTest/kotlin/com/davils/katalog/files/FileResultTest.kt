@@ -33,12 +33,12 @@ private fun failure(error: FileError = FileError.NotFound, path: FilePath? = nul
 class FileResultTest : FunSpec({
     context("the exception") {
         test("names the operation, the error, the escaped path and a remedy") {
-            val thrown = failure(path = FilePath.parse("a\u0007b"))
+            val thrown = failure(path = FilePath.parse("a\u0007b", PathStyle.Posix))
 
             thrown.error shouldBe FileError.NotFound
             thrown.operation shouldBe FileOperation.Read
             thrown.systemCode shouldBe 2
-            thrown.path shouldBe FilePath.parse("a\u0007b")
+            thrown.path shouldBe FilePath.parse("a\u0007b", PathStyle.Posix)
             thrown.remedy shouldContain "readTextOrNull()"
             val message = thrown.message.orEmpty()
             message shouldStartWith "Read of "
