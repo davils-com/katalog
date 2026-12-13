@@ -9,8 +9,7 @@ Security fixes are released for the latest minor version of the current major re
 | 2.0.x   | Yes       |
 | < 2.0   | No        |
 
-Until 2.0.0 is released, 1.1.x, the latest release, receives security fixes. 1.2.0 was prepared but never released;
-its changes ship with 2.0.0.
+1.2.0 was prepared but never released; its changes ship with 2.0.0.
 
 ## Reporting a Vulnerability
 
