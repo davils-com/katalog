@@ -50,6 +50,19 @@ class ConfinedTest : FunSpec({
                 .valueOrNull() shouldBe true
         }
 
+        test("stops at the first directory that does not open") {
+            val root = FakeDirectory(opened = FileError.NotFound.failed())
+            val reached = ArrayList<DirectoryHandle>()
+
+            val descended = Confined.descended(root, names = listOf(NAME)) { directory ->
+                reached.add(directory)
+                Raw.Ok(directory)
+            }
+
+            descended.errorOrNull() shouldBe FileError.NotFound
+            reached shouldBe emptyList()
+        }
+
         test("passes on what the action throws") {
             shouldThrow<IllegalStateException> {
                 Confined.descended<Unit>(FakeDirectory(), names = listOf(NAME)) { error(REFUSAL) }

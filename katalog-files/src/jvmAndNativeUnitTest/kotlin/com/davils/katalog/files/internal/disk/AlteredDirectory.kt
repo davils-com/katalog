@@ -17,6 +17,7 @@
 package com.davils.katalog.files.internal.disk
 
 import com.davils.katalog.files.FileAttributes
+import com.davils.katalog.files.PosixPermission
 
 internal class AlteredDirectory(
     val delegate: DirectoryHandle,
@@ -43,6 +44,9 @@ internal class AlteredDirectory(
         }
 
     override fun sync(): Raw<Unit> = alteration.sync { delegate.sync() }
+
+    override fun setPermissions(name: String, permissions: Set<PosixPermission>, isFollowingLinks: Boolean): Raw<Unit> =
+        alteration.setPermissions(name, permissions) { delegate.setPermissions(name, permissions, isFollowingLinks) }
 
     private fun unwrapped(handle: DirectoryHandle): DirectoryHandle = (handle as? AlteredDirectory)?.delegate ?: handle
 }

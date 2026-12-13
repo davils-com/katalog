@@ -22,7 +22,11 @@ import java.nio.file.attribute.PosixFileAttributes
 import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.UserPrincipal
 
-internal class PosixFacts : PosixFileAttributes {
+internal class PosixFacts(
+    private val key: Any? = null,
+    private val owner: String? = null,
+    private val group: String? = null,
+) : PosixFileAttributes {
     override fun lastModifiedTime(): FileTime = EPOCH
 
     override fun lastAccessTime(): FileTime = EPOCH
@@ -39,11 +43,11 @@ internal class PosixFacts : PosixFileAttributes {
 
     override fun size(): Long = 0
 
-    override fun fileKey(): Any? = null
+    override fun fileKey(): Any? = key
 
-    override fun owner(): UserPrincipal? = null
+    override fun owner(): UserPrincipal? = owner?.let { name -> UserPrincipal { name } }
 
-    override fun group(): GroupPrincipal? = null
+    override fun group(): GroupPrincipal? = group?.let { name -> GroupPrincipal { name } }
 
     override fun permissions(): Set<PosixFilePermission> = setOf(PosixFilePermission.OWNER_READ)
 

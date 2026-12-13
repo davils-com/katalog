@@ -32,10 +32,12 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 private const val ENTRY: String = "entry"
+private const val UNKNOWN: String = "no-such-principal-of-katalog"
 
-private fun <T> zipped(directory: Path, block: (FileSystem) -> T): T {
+private fun <T> zipped(directory: Path, isPosix: Boolean = false, block: (FileSystem) -> T): T {
     val archive = directory.resolve("archive.zip")
-    return FileSystems.newFileSystem(archive, mapOf("create" to "true")).use { zip ->
+    val options = mapOf("create" to "true", "enablePosixFileAttributes" to isPosix.toString())
+    return FileSystems.newFileSystem(archive, options).use { zip ->
         Files.createFile(zip.getPath(ENTRY))
         block(zip)
     }
@@ -53,6 +55,32 @@ class JdkViewsTest : FunSpec({
                 val owned = views.owned(target = path, owner = null, group = null, isFollowingLinks = true)
 
                 owned.errorOrNull() shouldBe null
+            }
+        }
+
+        test("refuses an owner and a group the system does not know") {
+            local.scratch { directory ->
+                val path = directory.written(ENTRY).path.toNioPath()
+                val views = JdkViews(directory.path.toNioPath())
+
+                val owner = views.owned(target = path, owner = UNKNOWN, group = null, isFollowingLinks = true)
+                val group = views.owned(target = path, owner = null, group = UNKNOWN, isFollowingLinks = true)
+
+                owner.errorOrNull() shouldBe FileError.NotFound
+                group.errorOrNull() shouldBe FileError.NotFound
+            }
+        }
+    }
+
+    context("a file system with POSIX attributes") {
+        test("reads the attributes of POSIX") {
+            local.scratch { directory ->
+                zipped(directory.path.toNioPath(), isPosix = true) { zip ->
+                    val views = JdkViews(zip.getPath("/"))
+
+                    views.isPosix shouldBe true
+                    views.read(zip.getPath(ENTRY), isFollowingLinks = true).isRegularFile shouldBe true
+                }
             }
         }
     }

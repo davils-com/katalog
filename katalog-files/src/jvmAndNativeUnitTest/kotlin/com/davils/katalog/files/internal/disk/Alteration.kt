@@ -18,6 +18,7 @@ package com.davils.katalog.files.internal.disk
 
 import com.davils.katalog.files.FileAttributes
 import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PosixPermission
 
 internal class Alteration(
     val attributes: (String, Raw<FileAttributes>) -> Raw<FileAttributes> = { _, found -> found },
@@ -25,6 +26,7 @@ internal class Alteration(
     val rename: (String, () -> Raw<Unit>) -> Raw<Unit> = { _, renamed -> renamed() },
     val delete: (String, () -> Raw<Unit>) -> Raw<Unit> = { _, deleted -> deleted() },
     val sync: (() -> Raw<Unit>) -> Raw<Unit> = { synced -> synced() },
+    val setPermissions: (String, Set<PosixPermission>, () -> Raw<Unit>) -> Raw<Unit> = { _, _, changed -> changed() },
     val sameFile: (FilePath, FilePath, () -> Raw<Boolean>) -> Raw<Boolean> = { _, _, asked -> asked() },
     val isReplacingOpenFiles: Boolean = true,
 )

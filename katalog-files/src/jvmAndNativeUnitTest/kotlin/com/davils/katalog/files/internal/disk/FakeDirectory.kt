@@ -24,14 +24,17 @@ import com.davils.katalog.files.PosixPermission
 internal class FakeDirectory(
     private val found: Raw<FileAttributes> = FileError.NotFound.failed(),
     private val link: Raw<String> = FileError.NotLink.failed(),
+    private val opened: Raw<DirectoryHandle>? = null,
+    private val permitted: Raw<Unit> = FileError.Unsupported.failed(),
 ) : DirectoryHandle {
     val dosChanges: MutableList<Pair<DosAttribute, Boolean>> = ArrayList()
+    val permissionChanges: MutableList<Set<PosixPermission>> = ArrayList()
 
     override fun attributes(): Raw<FileAttributes> = found
 
     override fun attributes(name: String, isFollowingLinks: Boolean): Raw<FileAttributes> = found
 
-    override fun openDirectory(name: String, isFollowingLinks: Boolean): Raw<DirectoryHandle> = Raw.Ok(this)
+    override fun openDirectory(name: String, isFollowingLinks: Boolean): Raw<DirectoryHandle> = opened ?: Raw.Ok(this)
 
     override fun openFile(name: String, request: OpenRequest): Raw<FileHandle> = FileError.Unsupported.failed()
 
@@ -41,8 +44,10 @@ internal class FakeDirectory(
 
     override fun access(name: String, mode: AccessMode): Raw<Boolean> = Raw.Ok(false)
 
-    override fun setPermissions(name: String, permissions: Set<PosixPermission>, isFollowingLinks: Boolean): Raw<Unit> =
-        FileError.Unsupported.failed()
+    override fun setPermissions(name: String, permissions: Set<PosixPermission>, isFollowingLinks: Boolean): Raw<Unit> {
+        permissionChanges.add(permissions)
+        return permitted
+    }
 
     override fun setTimes(name: String, change: TimesChange, isFollowingLinks: Boolean): Raw<Unit> =
         FileError.Unsupported.failed()

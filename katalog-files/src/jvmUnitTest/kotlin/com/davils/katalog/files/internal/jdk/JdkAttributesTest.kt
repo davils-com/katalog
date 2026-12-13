@@ -17,10 +17,16 @@
 package com.davils.katalog.files.internal.jdk
 
 import com.davils.katalog.files.DosAttribute
+import com.davils.katalog.files.FileKey
 import com.davils.katalog.files.FileType
 import com.davils.katalog.files.PosixPermission
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.nio.file.attribute.PosixFilePermission
+
+private const val KEY: String = "(dev=1,ino=2)"
+private const val OWNER: String = "ada"
+private const val GROUP: String = "staff"
 
 class JdkAttributesTest : FunSpec({
     context("reading the attributes of DOS") {
@@ -48,6 +54,24 @@ class JdkAttributesTest : FunSpec({
             attributes.permissions shouldBe setOf(PosixPermission.OwnerRead)
             attributes.dosAttributes shouldBe null
             attributes.type shouldBe FileType.RegularFile
+        }
+
+        test("takes the key, the owner and the group the system names") {
+            val attributes = JdkAttributes.of(PosixFacts(key = KEY, owner = OWNER, group = GROUP))
+
+            attributes.key shouldBe FileKey(KEY)
+            attributes.owner shouldBe OWNER
+            attributes.group shouldBe GROUP
+        }
+    }
+
+    context("handing permissions to a new entry") {
+        test("hands over the permissions it is given and nothing without them") {
+            val [attribute] = JdkAttributes.attributeOf(setOf(PosixPermission.OwnerRead)).toList()
+
+            attribute.name() shouldBe "posix:permissions"
+            attribute.value() shouldBe setOf(PosixFilePermission.OWNER_READ)
+            JdkAttributes.attributeOf(null).toList() shouldBe emptyList()
         }
     }
 })

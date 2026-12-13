@@ -23,6 +23,7 @@ import com.davils.katalog.files.internal.disk.FakeDirectory
 import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.altered
 import com.davils.katalog.files.internal.disk.attributesOf
+import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
 import io.kotest.core.spec.style.FunSpec
@@ -121,6 +122,43 @@ class DiskFakeTest : FunSpec({
 
             val file = posixDisk(directory).file(LINK)
             failing(FileError.Unsupported) { file.setReadOnly(true) }
+        }
+
+        test("takes the write permissions from everyone and gives the owner its own back") {
+            val granted = setOf(PosixPermission.OwnerRead, PosixPermission.GroupRead, PosixPermission.GroupWrite)
+            val directory = FakeDirectory(found = Raw.Ok(attributesOf(permissions = granted)), permitted = done)
+            val file = posixDisk(directory).file(LINK)
+
+            file.setReadOnly(true)
+            file.setReadOnly(false)
+
+            directory.permissionChanges shouldBe listOf(
+                setOf(PosixPermission.OwnerRead, PosixPermission.GroupRead),
+                granted + PosixPermission.OwnerWrite,
+            )
+        }
+
+        test("keeps the permissions of the file a write replaces") {
+            local.scratch { directory ->
+                val kept = setOf(PosixPermission.OwnerRead, PosixPermission.OwnerWrite, PosixPermission.GroupRead)
+                val changes = ArrayList<Set<PosixPermission>>()
+                val alteration = Alteration(
+                    attributes = { _, found -> found.map { attributes -> attributes.altered(permissions = kept) } },
+                    setPermissions = { _, permissions, _ ->
+                        changes.add(permissions)
+                        done
+                    },
+                )
+                val disk = local.altered(alteration)
+                val existing = disk.file(directory.written("a").path)
+                val fresh = disk.file(directory.path.resolve("b"))
+
+                existing.write("replaced")
+                fresh.write("new")
+
+                changes shouldBe listOf(kept)
+                existing.readText() shouldBe "replaced"
+            }
         }
     }
 
