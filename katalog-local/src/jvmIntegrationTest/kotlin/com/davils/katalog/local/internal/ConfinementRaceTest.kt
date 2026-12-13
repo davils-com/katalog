@@ -39,6 +39,7 @@ private const val INSIDE: String = "inside"
 private const val SWAPPED: String = "a"
 private const val FILE: String = "f"
 private const val ROUNDS: Int = 2_000
+private const val MAX_ROUNDS: Int = 20_000
 
 private val ownerOnly: FilePermissions = FilePermissions.of(listOf(FilePermission.OwnerRead, FilePermission.OwnerWrite))
 
@@ -67,6 +68,20 @@ private suspend fun LocalProvider.operate(round: Int): String? {
     return text
 }
 
+private fun List<String?>.isRacing(): Boolean {
+    val isShort = size < ROUNDS
+    val isStarved = INSIDE !in this && size < MAX_ROUNDS
+    return isShort || isStarved
+}
+
+private suspend fun LocalProvider.raced(): List<String?> {
+    val texts = ArrayList<String?>()
+    while (texts.isRacing()) {
+        texts.add(operate(texts.size))
+    }
+    return texts
+}
+
 class ConfinementRaceTest : FunSpec({
     context("a directory swapped for a link while operations run").config(enabledIf = { Disks.isConfined }) {
         listOf(SymbolicLinkPolicy.FollowInsideRoot, SymbolicLinkPolicy.DoNotFollow).forEach { policy ->
@@ -80,7 +95,7 @@ class ConfinementRaceTest : FunSpec({
                 val provider = Disks.provider(root) { symbolicLinks = policy }
                 val swapper = Swapper(root, outside, SWAPPED)
 
-                val texts = List(ROUNDS) { round -> provider.operate(round) }
+                val texts = provider.raced()
                 val swaps = swapper.stop()
 
                 texts.count { text -> text == SECRET } shouldBe 0
