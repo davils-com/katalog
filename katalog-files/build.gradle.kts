@@ -36,9 +36,7 @@ val nativePlatforms: List<String> = listOf(
     "linux-x86_64",
     "linux-aarch64",
     "macos-aarch64",
-    "macos-x86_64",
     "windows-x86_64",
-    "windows-aarch64",
 )
 
 val nativeLibraries: NamedDomainObjectProvider<Configuration> = configurations.register("nativeLibraries") {

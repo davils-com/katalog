@@ -67,8 +67,8 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   creation (`isConfined`) inside `confined { }`, has POSIX or DOS attributes and watches natively. On the JVM, `NativeUse.Prefer` falls back to the JDK where the library does not
   load, `NativeUse.Require` refuses that and `NativeUse.Never` always runs on the JDK.
 - `katalog-files`: the native library is published as `katalog-files-linux-x86_64`, `katalog-files-linux-aarch64`,
-  `katalog-files-macos-aarch64`, `katalog-files-macos-x86_64`, `katalog-files-windows-x86_64` and
-  `katalog-files-windows-aarch64`; the JVM publication of `katalog-files` names all of them as runtime dependencies,
+  `katalog-files-macos-aarch64` and `katalog-files-windows-x86_64`, so macOS on Intel and Windows on ARM run on the JDK
+  backend; the JVM publication of `katalog-files` names all of them as runtime dependencies,
   and the BOM lists them.
 - `katalog-directories`: `HostPath.toFilePath()` hands a host path to `katalog-files`.
 - `katalog-core`: `FileSystemBuilder.logging` and `logging { }` take a `FileSystemLogging`, built by

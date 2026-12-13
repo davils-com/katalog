@@ -20,7 +20,7 @@ with security first.
 | `katalog-archive` | `com.davils:katalog-archive` | ZIP and JAR archives as read-only mounts, read by an own reader and inflater in common code, without staging on a disk |
 | `katalog-web` | `com.davils:katalog-web` | The storage of the browser: the origin private file system as a provider and Web Storage as key-value areas with a prefix; on the JVM and Kotlin/Native every binding answers that the browser is unavailable |
 | `katalog-testing` | `com.davils:katalog-testing` | Test support: the contract every provider passes, the fixture of the memory provider, a fake of the watch capability, the `FilesContract` and `FilesScratch` every backend of `katalog-files` passes (JVM and Kotlin/Native) and a writer of valid and hostile ZIP archives |
-| `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module and of the six `katalog-files-<platform>` artifacts |
+| `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module and of the four `katalog-files-<platform>` artifacts |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `katalog.kotlin-library` for a multiplatform module, `katalog.kotlin-jni-library` for `katalog-files`, `katalog.host-library` for `katalog-local`, `katalog.bom` for the BOM and `katalog.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 `katalog-files` builds on `kore-core`, `knot-platform`, `kotlinx-coroutines-core` and `kotlinx-io-core` and on no
@@ -42,7 +42,7 @@ and exports only packages with public API, never an `internal` package. A new pu
 `kore-testing` is an automatic module. The loader of the native library, which Kreate generates into
 `com.davils.katalogfiles.jni`, is never exported and is left out of the API dump and of coverage. The published
 metadata of `katalog-files` names the native artifact of every platform (`linux-x86_64`, `linux-aarch64`,
-`macos-aarch64`, `macos-x86_64`, `windows-x86_64`, `windows-aarch64`) as a runtime dependency of the JVM, through the
+`macos-aarch64`, `windows-x86_64`) as a runtime dependency of the JVM, through the
 configuration `nativeLibraries` that its published runtime elements extend, so a consumer never declares one;
 `katalog-local` has no native code and no native artifact of its own.
 
@@ -311,7 +311,7 @@ attacker, as may everything a caller declares. Katalog is built so that a mistak
 - A new module is added to `settings.gradle.kts`, to the members of `katalog.assurance`, to the constraints of
   `katalog-bom` and to `.github/kotlin-workflow.yml`: its reproducible tasks and artifacts, `publish.tasks`,
   `release.publications.list` and `attest.subjects`. A module missing from the release list is silently left out of
-  a release. The six platforms of the native library are listed in four places that change together: `katalog.jni`,
+  a release. The four platforms of the native library are listed in four places that change together: `katalog.jni`,
   `nativePlatforms` in `katalog-files/build.gradle.kts`, the constraints of `katalog-bom` and `native.runners` with
   `release.publications.list` of `.github/kotlin-workflow.yml`.
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains, Kore, Knot, konfetti and kollect
@@ -401,8 +401,8 @@ to `https://repo.davils.com/releases`, and never to Maven Central. The pipeline 
 `DAVILS_MAVEN_NAME` and `DAVILS_MAVEN_SECRET`, as kotlin-workflow hands them to Gradle, and the signing key in
 `ORG_GRADLE_PROJECT_signingInMemoryKey`, `…KeyId` and `…KeyPassword`; a release without a signing key fails. The
 native libraries of `katalog-files` are built by `kreateJniStage` on a runner per platform (`ubuntu-22.04` and
-`ubuntu-22.04-arm` for Linux, `macos-latest` and `macos-15-intel` for macOS, `windows-latest` and `windows-11-arm`
-for Windows) and published as `katalog-files-<platform>` before the JVM publication of `katalog-files`, which names
+`ubuntu-22.04-arm` for Linux, `macos-latest` for macOS on Apple silicon, `windows-latest` for Windows on x86_64; macOS on
+Intel and Windows on ARM are not supported) and published as `katalog-files-<platform>` before the JVM publication of `katalog-files`, which names
 them; kotlin-workflow v2.0.3 runs the pipeline. The GitHub release is
 titled with a `v`, such as `v1.0.0`, and carries the section of `CHANGELOG.md` as its notes. A release of Katalog
 needs released versions of Kore, Knot, konfetti, kollect and kontinuity.

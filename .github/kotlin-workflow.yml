@@ -37,9 +37,7 @@ native:
     - { platform: linux-x86_64, runs-on: ubuntu-22.04 }
     - { platform: linux-aarch64, runs-on: ubuntu-22.04-arm }
     - { platform: macos-aarch64, runs-on: macos-latest }
-    - { platform: macos-x86_64, runs-on: macos-15-intel }
     - { platform: windows-x86_64, runs-on: windows-latest }
-    - { platform: windows-aarch64, runs-on: windows-11-arm, jdk: { distribution: microsoft } }
 
 check:
   tasks: [check]
@@ -127,15 +125,9 @@ release:
       - path: com/davils/katalog-files-macos-aarch64
         artifact: katalog-files-macos-aarch64
         task: ":katalog-files:publishKreateNativeMacosAarch64PublicationToDavilsRepository"
-      - path: com/davils/katalog-files-macos-x86_64
-        artifact: katalog-files-macos-x86_64
-        task: ":katalog-files:publishKreateNativeMacosX86_64PublicationToDavilsRepository"
       - path: com/davils/katalog-files-windows-x86_64
         artifact: katalog-files-windows-x86_64
         task: ":katalog-files:publishKreateNativeWindowsX86_64PublicationToDavilsRepository"
-      - path: com/davils/katalog-files-windows-aarch64
-        artifact: katalog-files-windows-aarch64
-        task: ":katalog-files:publishKreateNativeWindowsAarch64PublicationToDavilsRepository"
       - path: com/davils/katalog-files-jvm
         artifact: katalog-files-jvm
         task: ":katalog-files:publishJvmPublicationToDavilsRepository"

@@ -76,8 +76,9 @@ dependencies {
 ```
 
 On the JVM `katalog-files` loads its native library `katalog_files` from an artifact per platform:
-`katalog-files-linux-x86_64`, `-linux-aarch64`, `-macos-aarch64`, `-macos-x86_64`, `-windows-x86_64` and
-`-windows-aarch64`. Gradle brings all of them to the runtime class path with `katalog-files-jvm`, and `katalog-local`
+`katalog-files-linux-x86_64`, `-linux-aarch64`, `-macos-aarch64` and `-windows-x86_64`; macOS on Intel and Windows on
+ARM have no native library and run on the JDK, where `katalog-local` refuses to run on Windows on ARM as on every
+Windows without the native library. Gradle brings all of them to the runtime class path with `katalog-files-jvm`, and `katalog-local`
 brings them through `katalog-files`; nobody declares them. The `katalog-local-<platform>` artifacts of 1.x are gone: a
 build that declared one drops that line.
 
