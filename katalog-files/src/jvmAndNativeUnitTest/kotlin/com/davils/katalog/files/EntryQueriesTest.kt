@@ -205,8 +205,9 @@ class EntryQueriesTest : FunSpec({
                     val file = directory.written(FILE_NAME)
                     val found = file.info()
 
+                    val unknown = FileError.NotFound.takeIf { disk.capabilities.hasPosixAttributes }
                     found.owner?.let { owner -> file.setOwner(owner = owner, group = found.group) }
-                    failing(FileError.NotFound) { file.setOwner(owner = "no-such-user-of-katalog") }
+                    failing(unknown ?: FileError.Unsupported) { file.setOwner(owner = "no-such-user-of-katalog") }
                 }
             }
 

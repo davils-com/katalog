@@ -124,8 +124,7 @@ internal class JdkDirectory(private val stream: SecureDirectoryStream<Path>?, va
         }
 
     override fun setOwner(name: String, owner: String?, group: String?, isFollowingLinks: Boolean): Raw<Unit> {
-        val isGroupUnsupported = group != null && !views.isPosix
-        if (isGroupUnsupported) return FileError.Unsupported.failed()
+        if (!views.isPosix) return FileError.Unsupported.failed()
         return views.owned(target = pathOf(name), owner = owner, group = group, isFollowingLinks = isFollowingLinks)
     }
 
