@@ -186,11 +186,11 @@ class LocalProviderWritesTest : FunSpec({
 
         test("removes its staging file when the content fails or is cancelled") {
             written { written ->
-                val broken = flow<ByteString> {
+                val broken = flow {
                     emit("partial".encodeToByteString())
                     error("broken")
                 }
-                val cancelled = flow<ByteString> {
+                val cancelled = flow {
                     emit("partial".encodeToByteString())
                     throw CancellationException("cancelled")
                 }

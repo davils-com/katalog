@@ -27,7 +27,7 @@ internal object PathAlgebra {
 
     fun relativeNames(from: List<String>, to: List<String>): List<String>? {
         val pairs = from.zip(to)
-        val common = pairs.takeWhile { pair -> pair.first == pair.second }.size
+        val common = pairs.takeWhile { [left, right] -> left == right }.size
         val climbs = from.subList(fromIndex = common, toIndex = from.size)
         if (climbs.any(PathNames::isParent)) return null
         return List(climbs.size) { PARENT } + to.subList(fromIndex = common, toIndex = to.size)

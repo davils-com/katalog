@@ -29,7 +29,7 @@ internal object DirectoryCreation {
         val isFollowing = !locator.isConfined
         val missing = ArrayList<FilePath>()
         var current: FilePath? = target
-        while (current != null && current.name != null && !isDirectoryNow(locator, current, isFollowing)) {
+        while (current?.name != null && !isDirectoryNow(locator, current, isFollowing)) {
             missing.add(current)
             current = current.parent
         }

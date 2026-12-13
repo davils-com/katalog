@@ -57,7 +57,7 @@ class NtErrorsTest : FunSpec({
                 UNKNOWN to FileError.Failed,
             )
 
-            expected.forEach { (code, error) -> NtErrors.errorOf(code) shouldBe error }
+            expected.forEach { [code, error] -> NtErrors.errorOf(code) shouldBe error }
         }
     }
 

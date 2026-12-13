@@ -94,9 +94,9 @@ class NtDirectoryChangesTest : FunSpec({
             val record = fixture.api.writtenRecords.single()
             record[RELATIVE_FLAG_OFFSET].toInt() shouldBe NtConstants.SYMLINK_FLAG_RELATIVE
             ReparsePoints.target(record, record.size).ok() shouldBe FILE
-            val request = fixture.api.requests.last()
-            request.options and NtConstants.FILE_NON_DIRECTORY_FILE shouldBe NtConstants.FILE_NON_DIRECTORY_FILE
-            request.disposition shouldBe NtConstants.FILE_CREATE
+            val [_, disposition, options] = fixture.api.requests.last()
+            options and NtConstants.FILE_NON_DIRECTORY_FILE shouldBe NtConstants.FILE_NON_DIRECTORY_FILE
+            disposition shouldBe NtConstants.FILE_CREATE
             val link = fixture.data.children
                 .getValue("link")
                 .shouldBeInstanceOf<NtNode.Link>()

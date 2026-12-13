@@ -375,7 +375,7 @@ class FilePathTest : FunSpec({
             posix("a").hashCode() shouldBe posix("a").hashCode()
             posix("a").compareTo(posix("b")) shouldBeLessThan 0
             windows("a").compareTo(posix("b")) shouldBeGreaterThan 0
-            (posix("a") as Any).equals(DOCS) shouldBe false
+            (posix("a") as Any == DOCS) shouldBe false
         }
     }
 

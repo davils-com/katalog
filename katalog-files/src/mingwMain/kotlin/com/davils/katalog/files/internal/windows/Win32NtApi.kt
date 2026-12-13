@@ -14,13 +14,12 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalForeignApi::class, DavilsInternal::class)
+@file:OptIn(DavilsInternal::class)
 
 package com.davils.katalog.files.internal.windows
 
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
-import kotlinx.cinterop.ExperimentalForeignApi
 
 @DavilsPlatformBinding
 internal object Win32NtApi :

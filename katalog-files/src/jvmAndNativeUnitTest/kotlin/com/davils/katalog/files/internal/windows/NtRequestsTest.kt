@@ -41,29 +41,29 @@ class NtRequestsTest : FunSpec({
         }
 
         test("writes with every right of writing and creates when asked to") {
-            val request = requestOf(OpenOption.Write, OpenOption.Create, OpenOption.Truncate)
+            val [access, disposition, options] = requestOf(OpenOption.Write, OpenOption.Create, OpenOption.Truncate)
 
-            request.access shouldBe (
+            access shouldBe (
                 READ_ATTRIBUTES or NtConstants.FILE_WRITE_DATA or NtConstants.FILE_APPEND_DATA or
                     NtConstants.FILE_WRITE_ATTRIBUTES
                 )
-            request.disposition shouldBe NtConstants.FILE_OPEN_IF
-            request.options shouldBe FILE
+            disposition shouldBe NtConstants.FILE_OPEN_IF
+            options shouldBe FILE
         }
 
         test("appends without the right to write elsewhere") {
-            val request = requestOf(OpenOption.Append, OpenOption.DataSync)
+            val [access, _, options] = requestOf(OpenOption.Append, OpenOption.DataSync)
 
-            request.access shouldBe
+            access shouldBe
                 (READ_ATTRIBUTES or NtConstants.FILE_APPEND_DATA or NtConstants.FILE_WRITE_ATTRIBUTES)
-            request.options shouldBe (FILE or NtConstants.FILE_WRITE_THROUGH)
+            options shouldBe (FILE or NtConstants.FILE_WRITE_THROUGH)
         }
 
         test("creates a new file exclusively, never through a link") {
-            val request = requestOf(OpenOption.Write, OpenOption.CreateNew)
+            val [_, disposition, options] = requestOf(OpenOption.Write, OpenOption.CreateNew)
 
-            request.disposition shouldBe NtConstants.FILE_CREATE
-            request.options shouldBe (FILE or NtConstants.FILE_OPEN_REPARSE_POINT)
+            disposition shouldBe NtConstants.FILE_CREATE
+            options shouldBe (FILE or NtConstants.FILE_OPEN_REPARSE_POINT)
         }
     }
 

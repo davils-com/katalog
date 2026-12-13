@@ -76,8 +76,7 @@ internal open class NtTree {
     }
 
     protected fun checked(operation: String, action: () -> Long): Long {
-        val failure = failures.remove(operation) ?: return action()
-        val [remaining, code] = failure
+        val [remaining, code] = failures.remove(operation) ?: return action()
         if (remaining > 0) failures[operation] = remaining - 1 to code
         return code.takeIf { remaining == 0 } ?: action()
     }

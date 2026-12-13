@@ -68,16 +68,16 @@ internal object Win32Handles : NtHandleApi {
     private const val SDDL_REVISION: UInt = 1u
     private const val MAX_NAME_CHARACTERS: Int = 32_767
 
-    private val shareAll: UInt = (FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE).toUInt()
+    private const val SHARE_ALL: UInt = (FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE).toUInt()
 
-    private val rootAccess: UInt =
+    private const val ROOT_ACCESS: UInt =
         (FILE_LIST_DIRECTORY or FILE_TRAVERSE or FILE_READ_ATTRIBUTES or SYNCHRONIZE).toUInt()
 
     override fun openRoot(path: String): Long {
         val handle = CreateFileW(
             WindowsPaths.extended(path),
-            rootAccess,
-            shareAll,
+            ROOT_ACCESS,
+            SHARE_ALL,
             null,
             OPEN_EXISTING.toUInt(),
             FILE_FLAG_BACKUP_SEMANTICS.toUInt(),
@@ -147,7 +147,7 @@ internal object Win32Handles : NtHandleApi {
             status,
             null,
             FILE_ATTRIBUTE_NORMAL.toUInt(),
-            shareAll,
+            SHARE_ALL,
             request.disposition.toUInt(),
             request.options.toUInt(),
             null,

@@ -76,7 +76,12 @@ internal class PolledWatch private constructor(
         val moved = moves.map { [from, to] -> WatchEvent.Moved(from = from, path = to) }
         val changed = current.filter { [path, state] -> previous[path]?.let { before -> before != state } == true }
         val modified = changed.keys.sorted().map { path -> WatchEvent.Modified(path) }
-        val events = created + deleted + moved + modified
+        val events = buildList {
+            addAll(created)
+            addAll(deleted)
+            addAll(moved)
+            addAll(modified)
+        }
         val isOverflowing = events.size > limits.capacity
         return listOf(WatchEvent.Overflow(root)).takeIf { isOverflowing } ?: events
     }

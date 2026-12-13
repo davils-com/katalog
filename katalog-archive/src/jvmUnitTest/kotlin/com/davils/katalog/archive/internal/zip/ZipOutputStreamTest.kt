@@ -54,8 +54,8 @@ private fun ZipOutputStream.deflated(name: String, data: ByteArray) {
     closeEntry()
 }
 
-private fun ZipOutputStream.stored(name: String, data: ByteArray) {
-    val entry = JdkZipEntry(name)
+private fun ZipOutputStream.stored(data: ByteArray) {
+    val entry = JdkZipEntry(STORED)
     val crc = CRC32()
     crc.update(data)
     entry.method = JdkZipEntry.STORED
@@ -76,7 +76,7 @@ class ZipOutputStreamTest : FunSpec({
                         putNextEntry(JdkZipEntry("docs/"))
                         closeEntry()
                         deflated(README, data)
-                        stored(STORED, data)
+                        stored(data)
                         setComment("a comment")
                     },
                 )

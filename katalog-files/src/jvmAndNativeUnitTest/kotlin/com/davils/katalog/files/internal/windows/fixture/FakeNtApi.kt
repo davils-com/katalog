@@ -83,7 +83,10 @@ internal class FakeNtApi : NtTree(), NtApi {
     }
 
     override fun finalPath(handle: Long, target: ByteArray): Long = checked("finalPath") {
-        withNode(handle, right = 0) { opened -> written(target, finalPathOverride ?: EXTENDED + pathOf(opened.node)) }
+        withNode(handle, right = 0) { opened ->
+            val extended = EXTENDED + pathOf(opened.node)
+            written(target, finalPathOverride ?: extended)
+        }
     }
 
     override fun currentUserSid(target: ByteArray): Long = checked("currentUserSid") { written(target, sid) }

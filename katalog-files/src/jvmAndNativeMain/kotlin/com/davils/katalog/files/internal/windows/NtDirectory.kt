@@ -183,12 +183,12 @@ internal class NtDirectory(private val calls: NtCalls, private val handle: Long)
         val destination = (target as? NtDirectory)?.liveHandle() ?: FileError.CrossDevice.failed()
         val moved = NtNames.changed(targetName)
         val prepared = destination.then { parent -> moved.map { checked -> parent to checked } }
-        return prepared.then { place ->
+        return prepared.then { [parent, checked] ->
             withEntry(NtNames.changed(name), NtRequests.removal) { entry ->
                 val result = api.rename(
                     handle = entry,
-                    targetParent = place.first,
-                    name = place.second,
+                    targetParent = parent,
+                    name = checked,
                     isReplacing = isReplacing,
                 )
                 NtErrors.unit(result)

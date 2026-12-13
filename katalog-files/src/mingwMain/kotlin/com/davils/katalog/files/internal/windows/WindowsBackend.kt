@@ -56,6 +56,7 @@ import platform.windows._ULARGE_INTEGER
 private const val DRIVE_COUNT: Int = 26
 private const val VOLUME_TEXT: Int = 261
 private const val UTF16_UNITS: Int = 2
+private const val PATH_UNITS: Int = FileLimits.MAX_PATH_LENGTH * UTF16_UNITS
 private const val SEPARATOR: Char = '\\'
 
 @DavilsPlatformBinding
@@ -72,8 +73,6 @@ internal object WindowsBackend : FileBackend {
 
     private val disk: NtDisk = NtDisk(Win32NtApi)
 
-    private val pathUnits: Int = FileLimits.MAX_PATH_LENGTH * UTF16_UNITS
-
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = absolute(path).then(disk::openDirectory)
 
     override fun absolute(path: FilePath): Raw<FilePath> = currentDirectory().map { current -> current.resolve(path) }
@@ -81,18 +80,18 @@ internal object WindowsBackend : FileBackend {
     override fun realPath(path: FilePath): Raw<FilePath> = absolute(path).then(disk::realPath)
 
     override fun temporaryDirectory(): Raw<FilePath> = memScoped {
-        val buffer = allocArray<UShortVar>(pathUnits)
-        val length = GetTempPathW(pathUnits.toUInt(), buffer).toInt()
+        val buffer = allocArray<UShortVar>(PATH_UNITS)
+        val length = GetTempPathW(PATH_UNITS.toUInt(), buffer).toInt()
         WindowsErrors
             .checked(
-                length in 1 until pathUnits,
+                length in 1 until PATH_UNITS,
             ) { rootKept(buffer.toKStringFromUtf16()) }
             .then(WindowsPaths::parsed)
     }
 
     override fun store(path: FilePath): Raw<FileStore> = memScoped {
-        val root = allocArray<UShortVar>(pathUnits)
-        val isFound = GetVolumePathNameW(WindowsPaths.extended(path.toString()), root, pathUnits.toUInt()) != 0
+        val root = allocArray<UShortVar>(PATH_UNITS)
+        val isFound = GetVolumePathNameW(WindowsPaths.extended(path.toString()), root, PATH_UNITS.toUInt()) != 0
         WindowsErrors.checked(isFound) { root.toKStringFromUtf16() }.then(::storeAt)
     }
 
@@ -112,9 +111,9 @@ internal object WindowsBackend : FileBackend {
         ) { millis -> Sleep(millis.toUInt()) }
 
     private fun currentDirectory(): Raw<FilePath> = memScoped {
-        val buffer = allocArray<UShortVar>(pathUnits)
-        val length = GetCurrentDirectoryW(pathUnits.toUInt(), buffer).toInt()
-        WindowsErrors.checked(length in 1 until pathUnits) { buffer.toKStringFromUtf16() }.then(WindowsPaths::parsed)
+        val buffer = allocArray<UShortVar>(PATH_UNITS)
+        val length = GetCurrentDirectoryW(PATH_UNITS.toUInt(), buffer).toInt()
+        WindowsErrors.checked(length in 1 until PATH_UNITS) { buffer.toKStringFromUtf16() }.then(WindowsPaths::parsed)
     }
 
     private fun storeAt(root: String): Raw<FileStore> = memScoped {

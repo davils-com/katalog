@@ -63,7 +63,8 @@ internal object NtLinkRecord {
 
     private fun ntFormOf(target: String): String {
         val isUnc = target.startsWith(UNC_PREFIX)
-        return (NT_UNC_PREFIX + target.removePrefix(UNC_PREFIX)).takeIf { isUnc } ?: NT_PREFIX + target
+        val local = NT_PREFIX + target
+        return (NT_UNC_PREFIX + target.removePrefix(UNC_PREFIX)).takeIf { isUnc } ?: local
     }
 
     private fun put(bytes: ByteArray, offset: Int, value: Int, width: Int) {

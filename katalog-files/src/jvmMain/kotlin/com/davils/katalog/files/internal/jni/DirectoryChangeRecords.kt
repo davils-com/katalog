@@ -47,10 +47,11 @@ internal class DirectoryChangeRecords(private val root: FilePath, private val is
 
     private fun paired(decoded: List<Pair<Int, WatchEvent?>>): List<WatchEvent> {
         val events = ArrayList<WatchEvent>()
+        val missing: Pair<Int, WatchEvent?> = NONE to null
         var index = 0
         while (index < decoded.size) {
             val [action, event] = decoded[index]
-            val [nextAction, next] = decoded.getOrNull(index + 1) ?: NONE to null
+            val [nextAction, next] = decoded.getOrNull(index + 1) ?: missing
             val isMove = action == RENAMED_OLD && nextAction == RENAMED_NEW && event != null && next != null
             when (isMove) {
                 true -> events.add(WatchEvent.Moved(from = event.path, path = next.path))

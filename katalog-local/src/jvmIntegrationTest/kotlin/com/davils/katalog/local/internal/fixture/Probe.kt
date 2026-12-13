@@ -23,6 +23,7 @@ import com.davils.katalog.local.internal.fixture.Disks.written
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.io.bytestring.ByteString
 import java.nio.file.Files
 import java.nio.file.Path
@@ -51,7 +52,7 @@ internal object Probe {
     private suspend fun staged(provider: LocalProvider, name: String, marker: Path) {
         val content = flow {
             emit(ByteString(ByteArray(CONTENT_BYTES) { 'N'.code.toByte() }))
-            Files.writeString(marker, "staged")
+            mark(marker, "staged")
             awaitCancellation()
         }
         provider.write(
@@ -67,7 +68,7 @@ internal object Probe {
         while (round >= 0) {
             val letter = 'B'.takeIf { round % 2 == 1 } ?: 'A'
             provider.written(name, letter.toString().repeat(CONTENT_BYTES))
-            if (round == 0) Files.writeString(marker, "rewriting")
+            if (round == 0) mark(marker, "rewriting")
             round += 1
         }
     }
@@ -75,7 +76,11 @@ internal object Probe {
     private suspend fun locked(provider: LocalProvider, name: String, marker: Path) {
         provider.written(name, "lock")
         provider.lock(RelativePath.parse(name), isShared = false, timeout = 5.seconds)
-        Files.writeString(marker, "locked")
+        mark(marker, "locked")
         awaitCancellation()
+    }
+
+    private suspend fun mark(marker: Path, text: String) {
+        runInterruptible { Files.writeString(marker, text) }
     }
 }

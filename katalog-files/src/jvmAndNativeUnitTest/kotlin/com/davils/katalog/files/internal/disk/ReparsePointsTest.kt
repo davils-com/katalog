@@ -134,7 +134,11 @@ private fun reparseData(tag: Long, fixed: Int, substitute: String, printed: Stri
     repeat(fixed - SYMLINK_FIXED + Int.SIZE_BYTES) { body += 0 }
     body += substituteBytes
     body += printedBytes
-    val header = int32(tag) + short(body.size) + short(0)
+    val header = buildList {
+        addAll(int32(tag))
+        addAll(short(body.size))
+        addAll(short(0))
+    }
     return (header + body).toByteArray()
 }
 

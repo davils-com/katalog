@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.katalog.files.internal.jni
 
 import com.davils.katalog.files.FilesBackend
@@ -24,7 +22,6 @@ import com.davils.katalog.files.internal.jdk.JdkBackend
 import com.davils.katalog.files.internal.posix.PosixApi
 import com.davils.katalog.files.internal.posix.PosixBackend
 import com.davils.knot.platform.HostSystem
-import com.davils.kore.core.annotation.DavilsInternal
 
 internal object NativeBackends {
     fun of(system: HostSystem, isLoaded: () -> Boolean): FileBackend {

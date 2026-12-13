@@ -100,11 +100,8 @@ internal class RefreshRun(
         is FileResult.Success -> {
             val facts = changes.listed(path = path, entries = listing.value, isIgnored = isIgnored, sink = events)
             val children = facts.getOrNull().orEmpty()
-            val directories = children.filter { child ->
-                child.attributes.isDirectory &&
-                    !isIgnored(
-                        child.path.segments,
-                    )
+            val directories = children.filter { [_, childPath, attributes] ->
+                attributes.isDirectory && !isIgnored(childPath.segments)
             }
             directories.map { child -> child.path }
         }

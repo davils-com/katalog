@@ -78,7 +78,8 @@ internal class NtStat(
     fun attributesChanged(attribute: DosAttribute, isEnabled: Boolean): Int {
         val bit = dosBits.getValue(attribute)
         val settable = attributes and SETTABLE
-        val changed = (settable or bit).takeIf { isEnabled } ?: settable and bit.inv()
+        val cleared = settable and bit.inv()
+        val changed = (settable or bit).takeIf { isEnabled } ?: cleared
         return changed.takeUnless { bits -> bits == 0 } ?: NtConstants.ATTRIBUTE_NORMAL
     }
 }

@@ -70,7 +70,8 @@ internal class Resolver(
     }
 
     private suspend fun walked(names: List<String>, hops: Int, isFollowingLeaf: Boolean): Location {
-        val last = names.lastIndex.takeIf { isFollowingLeaf } ?: names.lastIndex - 1
+        val beforeLeaf = names.lastIndex - 1
+        val last = names.lastIndex.takeIf { isFollowingLeaf } ?: beforeLeaf
         val link = firstLink(names = names, index = 0, last = last) ?: return Location(root, names)
         val target = rebased(names = names, index = link, hops = hops)
         return target.outside ?: walked(target.names, hops = hops + 1, isFollowingLeaf = isFollowingLeaf)
@@ -86,11 +87,11 @@ internal class Resolver(
     private suspend fun rebased(names: List<String>, index: Int, hops: Int): Target {
         if (hops >= LocalLimits.MAX_LINK_HOPS) throw Refused(ProviderFailures.loop)
         val stored = Location(root, names.take(index + 1)).target()
-        val target = LinkTargets.parse(stored.toString(), style, driveText = rootPath.rootText)
+        val [targetRoot, targetNames] = LinkTargets.parse(stored.toString(), style, driveText = rootPath.rootText)
             ?: throw Refused(FileFailure.ConfinementBreach)
-        val base = (rootPath.names + names.take(index)).takeIf { target.rootText == null }.orEmpty()
-        val combined = LinkTargets.combine(base = base, names = target.names) + names.drop(index + 1)
-        return anchored(rootText = target.rootText ?: rootPath.rootText, names = combined)
+        val base = (rootPath.names + names.take(index)).takeIf { targetRoot == null }.orEmpty()
+        val combined = LinkTargets.combine(base = base, names = targetNames) + names.drop(index + 1)
+        return anchored(rootText = targetRoot ?: rootPath.rootText, names = combined)
     }
 
     private fun anchored(rootText: String, names: List<String>): Target {

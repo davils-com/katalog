@@ -80,7 +80,7 @@ internal class JdkViews(private val directory: Path) {
                 StandardOpenOption.DSYNC to request.isDataSyncing,
                 LinkOption.NOFOLLOW_LINKS to !request.isFollowingLinks,
             )
-            return candidates.mapNotNullTo(LinkedHashSet()) { candidate -> candidate.first.takeIf { candidate.second } }
+            return candidates.mapNotNullTo(LinkedHashSet()) { [option, isWanted] -> option.takeIf { isWanted } }
         }
 
         fun namesUpTo(entries: Iterator<Path>, count: Int): List<String> {

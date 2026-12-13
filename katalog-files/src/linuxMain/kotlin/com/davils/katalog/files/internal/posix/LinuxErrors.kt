@@ -35,7 +35,6 @@ import platform.posix.ENOSPC
 import platform.posix.ENOSYS
 import platform.posix.ENOTDIR
 import platform.posix.ENOTEMPTY
-import platform.posix.ENOTSUP
 import platform.posix.EOPNOTSUPP
 import platform.posix.EPERM
 import platform.posix.EROFS
@@ -66,7 +65,6 @@ internal object LinuxErrors {
         ENAMETOOLONG to FileError.NameTooLong,
         EBADF to FileError.Closed,
         ENOSYS to FileError.Unsupported,
-        ENOTSUP to FileError.Unsupported,
         EOPNOTSUPP to FileError.Unsupported,
         EINVAL to FileError.InvalidPath,
     )

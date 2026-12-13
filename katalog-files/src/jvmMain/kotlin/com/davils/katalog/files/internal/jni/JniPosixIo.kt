@@ -147,7 +147,7 @@ internal class JniPosixIo(private val platform: PosixPlatform) : PosixIo {
         }
     }
 
-    private fun chunked(source: ByteArray, offset: Int, length: Int, call: (ByteBuffer, Int, Int) -> Long,): Raw<Int> {
+    private fun chunked(source: ByteArray, offset: Int, length: Int, call: (ByteBuffer, Int, Int) -> Long): Raw<Int> {
         var written = 0
         var result = 0L
         var isShort = false
