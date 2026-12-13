@@ -148,6 +148,21 @@ class LocalProviderTest : FunSpec({
             }
         }
 
+        test("sweeps a stale staging file of the directory it lists") {
+            scratch { root ->
+                val directory = root.directory("dir")
+                directory.ensureExists()
+                directory.file(STALE).write(HELLO)
+                val provider = Platforms.provider(root) { stagingGrace = Duration.ZERO }
+
+                val listed = provider.list(RelativePath.parse("dir")).valueOf()
+
+                listed shouldBe emptyList()
+                directory.file(STALE).infoOrNull() shouldBe null
+                provider.close()
+            }
+        }
+
         test("keeps a stale staging file it cannot remove").config(enabledIf = { isPosix }) {
             scratch { root ->
                 val locked = root.directory("locked")

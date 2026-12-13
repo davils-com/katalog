@@ -18,6 +18,7 @@ package com.davils.katalog.local
 
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderHint
+import com.davils.katalog.core.provider.ReservedNames
 import com.davils.katalog.files.write
 import com.davils.katalog.local.fixture.HELLO
 import com.davils.katalog.local.fixture.awaiting
@@ -71,6 +72,33 @@ class LocalProviderWatchTest : FunSpec({
                 val hint = hints.awaiting({ hint -> hint == whole }) { hostile.write(HELLO) }
 
                 hint shouldBe whole
+            }
+        }
+
+        test("asks for a resync of the root for a name that is no relative path") {
+            written(configure = { watcher = WatcherPreference.Native }) { written ->
+                val hints = written.provider.watch().valueOf()
+                val unnamed = written.root.file("bad!")
+
+                val hint = hints.awaiting({ hint -> hint == whole }) { unnamed.write(HELLO) }
+
+                hint shouldBe whole
+            }
+        }
+
+        test("never reports the staging file of its own write") {
+            written(configure = { watcher = WatcherPreference.Native }) { written ->
+                val hints = written.provider.watch().valueOf()
+                val seen = ArrayList<ProviderHint>()
+                val after = ProviderHint.Touched(RelativePath.parse("after.md"))
+
+                hints.awaiting({ hint -> seen.add(hint) && hint == after }) {
+                    written.write("own.md").valueOf()
+                    written.root.file("after.md").write(HELLO)
+                }
+
+                val touched = seen.filterIsInstance<ProviderHint.Touched>()
+                touched.filter { hint -> hint.path.name?.let(ReservedNames::isStaging) == true } shouldBe emptyList()
             }
         }
 

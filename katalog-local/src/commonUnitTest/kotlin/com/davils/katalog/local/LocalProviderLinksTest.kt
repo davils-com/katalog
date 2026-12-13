@@ -22,6 +22,7 @@ import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.files.DiskDirectory
 import com.davils.katalog.files.ensureExists
+import com.davils.katalog.files.infoOrNull
 import com.davils.katalog.files.permissions
 import com.davils.katalog.files.setPermissions
 import com.davils.katalog.files.write
@@ -123,6 +124,23 @@ class LocalProviderLinksTest : FunSpec({
                     provider.list(RelativePath.parse(ALIAS)).failureOf() shouldBe
                         FileFailure.WrongKind(expected = FileKind.Directory, actual = FileKind.SymbolicLink)
                     provider.readLink(RelativePath.parse(ALIAS)).valueOf() shouldBe "dir"
+                }
+            }
+        }
+    }
+
+    context("a linked directory on the way") {
+        test("is followed to describe and delete the entry behind it") {
+            linkedTree { root, _ ->
+                root.linked(name = ALIAS, target = "dir")
+
+                withProvider(root) { provider ->
+                    val found = provider.attributes(RelativePath.parse(ALIAS_FILE)).valueOf()
+                    provider.delete(RelativePath.parse(ALIAS_FILE)).valueOf()
+
+                    found.kind shouldBe FileKind.File
+                    found.size shouldBe INSIDE.length.toLong()
+                    root.file(DIR_FILE).infoOrNull() shouldBe null
                 }
             }
         }
