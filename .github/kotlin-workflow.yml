@@ -39,6 +39,12 @@ native:
     - { platform: macos-aarch64, runs-on: macos-latest }
     - { platform: windows-x86_64, runs-on: windows-latest }
 
+# The whole check, with its native tests, runs past the default timeout of a check leg on Windows and macOS.
+timeout:
+  check-os:
+    windows-latest: 75
+    macos-latest: 120
+
 check:
   tasks: [check]
   # The C++ of katalog-files is built with MSVC and clang-tidy on Windows and with the toolchain of every runner, so
