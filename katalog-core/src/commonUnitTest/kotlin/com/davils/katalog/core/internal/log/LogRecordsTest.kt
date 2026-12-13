@@ -57,6 +57,7 @@ private const val WARNINGS: Int = 3
 private const val GAVE_UP_INDEX: Int = 3
 private const val FOURTH: Long = 4L
 private const val EIGHTH: Long = 8L
+private const val LOSSES: Int = 5
 private const val CLOSED_MESSAGE: String = "A file system was closed"
 private const val EVENT_FAILED_MESSAGE: String =
     "The event bus failed to take an event; later failures of the event bus are not logged"
@@ -157,6 +158,17 @@ class LogRecordsTest : FunSpec({
             records[1].text(CAUSE_KEY) shouldBe UNAVAILABLE
             records[1].elapsed(DELAY_KEY) shouldBe 2.seconds
             records[GAVE_UP_INDEX].text(CAUSE_KEY) shouldBe UNAVAILABLE
+        }
+
+        test("tell a lost track of changes at its first, second and fourth occurrence, only while logging") {
+            val notes = LogNotes()
+            val records = recorded {
+                repeat(LOSSES) { watchers.lostTrack(scheme = MEMORY, cause = TrackLoss.Backlog, notes = notes) }
+                watchers.lostTrack(scheme = MEMORY, cause = TrackLoss.Provider, notes = null)
+            }
+            records.map { record -> record.number(OCCURRENCES_KEY) } shouldBe listOf(1L, 2L, FOURTH)
+            records.forEach { record -> record.shouldBeAbout(LogLevel.Warn, WATCHERS) }
+            records.first().text(CAUSE_KEY) shouldBe "Backlog"
         }
     }
 

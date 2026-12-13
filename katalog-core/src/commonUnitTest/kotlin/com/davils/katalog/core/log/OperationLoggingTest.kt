@@ -38,8 +38,10 @@ import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.memory.memory
 import com.davils.katalog.core.mount.WatcherState
 import com.davils.katalog.core.path.Path
+import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.provider.DirectoryEntry
+import com.davils.katalog.core.provider.ProviderHint
 import com.davils.katalog.core.writeText
 import com.davils.katalog.testing.FakeWatchProvider
 import com.davils.kore.core.principal.principal
@@ -50,14 +52,18 @@ import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val SCHEME: String = "katalog.scheme"
+private const val CAUSE: String = "katalog.watcher.cause"
 private const val DENIED: String = "An operation was denied"
 private const val EXCEEDED: String = "An operation broke a limit"
 private const val BREACHED: String = "An operation tried to leave its mount"
+private const val LOST_TRACK: String = "A watcher lost track of changes and its mount is resynchronized"
 private const val NAMES_REFUSED: String = "A listing held names that were refused"
 private const val WATCHING: String = "A watcher is watching its mount"
 private const val WATCHER_FAILED: String = "A watcher failed and is restarted"
@@ -78,6 +84,9 @@ private const val BREACHES: Int = 5
 private const val FAULTS: Int = 16
 private const val SUCCESSES: Int = 49
 private const val ATTEMPTS: Int = 2
+private const val BACKLOG: Int = 8
+private val PATIENCE: Duration = 30.seconds
+private val TICK: Duration = 10.milliseconds
 private const val KEEP: Long = 5L
 private const val UNAVAILABLE: String = "unavailable"
 
@@ -158,8 +167,28 @@ class OperationLoggingTest : FunSpec({
             failed.level shouldBe LogLevel.Warn
             failed.text(SCHEME) shouldBe "memory"
             failed.number("katalog.watcher.attempt") shouldBe 1L
-            failed.text("katalog.watcher.cause") shouldBe UNAVAILABLE
+            failed.text(CAUSE) shouldBe UNAVAILABLE
             checkNotNull(failed.elapsed("katalog.watcher.delay")) shouldBeGreaterThan Duration.ZERO
+        }
+
+        test("tells that the provider lost track of changes and that a backlog was folded into a resynchronisation") {
+            val logger = RecordingLogger()
+            val fake = FakeWatchProvider()
+            usingFiles(block = {
+                watched(fake)
+                hintCapacity = 1
+                logging = loggingTo(logger)
+            }) { files ->
+                files.mount(MEMORY)?.watcherState?.first { state -> state == WatcherState.Watching && fake.isWatching }
+                fake.emit(ProviderHint.Resync(RelativePath.EMPTY, isRecursive = true))
+                repeat(BACKLOG) { index -> fake.emit(ProviderHint.Touched(RelativePath.parse("f$index"))) }
+                withTimeout(PATIENCE) {
+                    while (logger.records.count { record -> record.message == LOST_TRACK } < 2) delay(TICK)
+                }
+            }
+            val lost = logger.records.filter { record -> record.message == LOST_TRACK }
+            lost.map { record -> record.text(CAUSE) }.toSet() shouldBe setOf("Provider", "Backlog")
+            lost.forEach { record -> record.level shouldBe LogLevel.Warn }
         }
 
         test("tells that it gave up") {
@@ -174,7 +203,7 @@ class OperationLoggingTest : FunSpec({
             }
             val gaveUp = logger.single(GAVE_UP)
             gaveUp.level shouldBe LogLevel.Error
-            gaveUp.text("katalog.watcher.cause") shouldBe UNAVAILABLE
+            gaveUp.text(CAUSE) shouldBe UNAVAILABLE
         }
     }
 

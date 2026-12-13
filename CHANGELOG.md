@@ -78,7 +78,10 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   and detached, watchers watching, failed, recovered, given up and stopped, rotations and failed rotations, the edges
   of its health, and the results it used to drop: a provider, an archive or an appender that fails to close, a lock
   that fails to release, a timed flush that fails and an event bus that throws. Denials, broken limits and refused
-  names are logged at the debug level, breaches of the confinement at their occurrences that are a power of two.
+  names are logged at the debug level, breaches of the confinement at their occurrences that are a power of two, and
+  so is a watcher that lost track of changes, because its provider asked for a resynchronisation or more changes
+  arrived than it holds, as a warning with `katalog.watcher.cause` `Provider` or `Backlog`
+  ([#1](https://github.com/davils-com/katalog/issues/1)).
 - `katalog-core`: the file system hands its logger to the kontinuity environment of its mounts, so their bulkheads and
   timeouts write to the child `resilience`.
 - `katalog-core`: `FileSystem.loggingFailures` counts how often the logger threw; a logger that throws, even a

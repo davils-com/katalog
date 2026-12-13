@@ -32,6 +32,7 @@ internal const val ARCHIVE_CLOSE_NOTE: Int = 16
 internal class LogNotes {
     private val written: AtomicInt = AtomicInt(0)
     private val breaches: AtomicLong = AtomicLong(0L)
+    private val losses: AtomicLong = AtomicLong(0L)
 
     fun claim(note: Int): Boolean {
         var seen = written.load()
@@ -43,4 +44,6 @@ internal class LogNotes {
     }
 
     fun nextBreach(): Long = breaches.incrementAndFetch()
+
+    fun nextLoss(): Long = losses.incrementAndFetch()
 }

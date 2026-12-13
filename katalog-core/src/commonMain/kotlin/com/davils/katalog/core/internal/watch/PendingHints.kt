@@ -22,7 +22,12 @@ import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderHint
 
-internal class PendingHints(private val root: Path, private val maxDepth: Int, private val maxPending: Int) {
+internal class PendingHints(
+    private val root: Path,
+    private val maxDepth: Int,
+    private val maxPending: Int,
+    private val onBacklog: () -> Unit = {},
+) {
     private val pending: LinkedHashMap<RelativePath, Boolean> = LinkedHashMap()
 
     fun fold(hint: ProviderHint) {
@@ -45,6 +50,7 @@ internal class PendingHints(private val root: Path, private val maxDepth: Int, p
     fun overflowed() {
         pending.clear()
         pending[RelativePath.EMPTY] = true
+        onBacklog()
     }
 
     fun drain(): List<RefreshRequest> {

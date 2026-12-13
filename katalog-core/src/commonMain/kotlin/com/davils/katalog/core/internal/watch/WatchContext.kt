@@ -16,6 +16,7 @@
 
 package com.davils.katalog.core.internal.watch
 
+import com.davils.katalog.core.internal.log.LogNotes
 import com.davils.katalog.core.internal.refresh.RefreshRequest
 import com.davils.katalog.core.internal.telemetry.FileSystemTelemetry
 import kotlin.time.TimeSource
@@ -25,6 +26,7 @@ internal data class WatchContext(
     val window: HintWindow,
     val timeSource: TimeSource.WithComparableMarks,
     val telemetry: FileSystemTelemetry,
+    val notes: LogNotes?,
     val submit: (RefreshRequest) -> Unit,
     val onState: () -> Unit,
 )

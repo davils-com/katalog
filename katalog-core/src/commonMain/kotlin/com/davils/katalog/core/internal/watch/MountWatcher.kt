@@ -18,6 +18,7 @@
 
 package com.davils.katalog.core.internal.watch
 
+import com.davils.katalog.core.internal.log.TrackLoss
 import com.davils.katalog.core.internal.runtime.Resilience
 import com.davils.katalog.core.internal.telemetry.FileSystemTelemetry
 import com.davils.katalog.core.internal.telemetry.Outcome
@@ -74,7 +75,11 @@ internal class MountWatcher(
 
     private suspend fun supervise() = coroutineScope {
         val hints = Channel<ProviderHint>(window.capacity)
-        val pending = PendingHints(root = root, maxDepth = window.maxDepth, maxPending = window.capacity)
+        val pending = PendingHints(
+            root = root,
+            maxDepth = window.maxDepth,
+            maxPending = window.capacity,
+        ) { lost(TrackLoss.Backlog) }
         val collector = HintCollector(
             hints = hints,
             overflow = overflow,
@@ -115,7 +120,7 @@ internal class MountWatcher(
     }
 
     private suspend fun pumped(flow: Flow<ProviderHint>, hints: Channel<ProviderHint>): String {
-        val collected = attempted { flow.collect { hint -> offer(hints, hint) } }
+        val collected = attempted { flow.collect { hint -> pumpedHint(hints, hint) } }
         return collected.exceptionOrNull()?.let { cause -> Outcome.label(cause::class.simpleName.orEmpty()) } ?: ENDED
     }
 
@@ -130,6 +135,15 @@ internal class MountWatcher(
     private fun givenUp(cause: String) {
         moved(WatcherState.Failed(cause))
         telemetry.watcherGivenUp(root.scheme, cause)
+    }
+
+    private fun pumpedHint(hints: Channel<ProviderHint>, hint: ProviderHint) {
+        if (hint is ProviderHint.Resync) lost(TrackLoss.Provider)
+        offer(hints, hint)
+    }
+
+    private fun lost(cause: TrackLoss) {
+        telemetry.log.watchers.lostTrack(scheme = root.scheme, cause = cause, notes = context.notes)
     }
 
     private fun offer(hints: Channel<ProviderHint>, hint: ProviderHint) {

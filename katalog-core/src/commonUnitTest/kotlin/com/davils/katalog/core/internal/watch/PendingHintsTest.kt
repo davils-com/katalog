@@ -58,9 +58,11 @@ class PendingHintsTest : FunSpec({
         }
 
         test("falls back to one recursive refresh of the root past its capacity") {
-            val pending = PendingHints(root = ROOT, maxDepth = DEPTH, maxPending = CAPACITY)
+            val backlogs = ArrayList<Unit>()
+            val pending = PendingHints(root = ROOT, maxDepth = DEPTH, maxPending = CAPACITY) { backlogs.add(Unit) }
             repeat(CAPACITY + 1) { index -> pending.fold(ProviderHint.Touched(relative("f$index"))) }
             pending.drain().single().isRecursive shouldBe true
+            backlogs.size shouldBe 1
         }
 
         test("drops a hint whose path is too long for the root") {

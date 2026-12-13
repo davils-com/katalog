@@ -26,6 +26,7 @@ private const val FAILED: String = "A watcher failed and is restarted"
 private const val RECOVERED: String = "A watcher recovered"
 private const val GAVE_UP: String = "A watcher gave up and its mount is no longer watched"
 private const val STOPPED: String = "A watcher was stopped"
+private const val LOST_TRACK: String = "A watcher lost track of changes and its mount is resynchronized"
 
 internal class WatcherLog(private val writer: LogWriter) {
     private val watchers: Logger = writer.child("watchers")
@@ -59,6 +60,17 @@ internal class WatcherLog(private val writer: LogWriter) {
             scheme(scheme)
             field(name = CAUSE_KEY, value = writer.bounded(cause))
             GAVE_UP
+        }
+    }
+
+    fun lostTrack(scheme: Scheme, cause: TrackLoss, notes: LogNotes?) {
+        val count = notes?.nextLoss() ?: return
+        if (!isDue(count)) return
+        writer.writeAbout(scheme, watchers, LogLevel.Warn) {
+            scheme(scheme)
+            field(name = CAUSE_KEY, value = cause.name)
+            field(name = OCCURRENCES_KEY, value = count)
+            LOST_TRACK
         }
     }
 

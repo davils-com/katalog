@@ -301,6 +301,7 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
             window = window,
             timeSource = configuration.timeSource,
             telemetry = telemetry,
+            notes = mount.notes,
             submit = { request -> coordinator.submit(request) },
             onState = { watchersChanged() },
         )
