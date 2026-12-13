@@ -60,6 +60,28 @@ class WalkerTest : FunSpec({
             }
         }
 
+        test("refuses a link back to a directory on its branch by the backend when there are no keys") {
+            local.scratch { directory ->
+                val tree = directory.created("tree")
+                tree.link("loop").create(tree.path)
+                val asked = ArrayList<FilePath>()
+                val comparing = Alteration(
+                    attributes = withoutKeys.attributes,
+                    sameFile = { first, second, _ ->
+                        asked.add(second)
+                        Raw.Ok(second.name == "loop" && first == tree.path)
+                    },
+                )
+
+                val keyless = altered(comparing).directory(tree.path)
+
+                failing(FileError.LinkLoop) { keyless.walk { followLinks = true }.toList() }
+                asked.isEmpty() shouldBe false
+                val unfollowed = altered(withoutKeys).directory(tree.path)
+                unfollowed.walk().toList().size shouldBe 2
+            }
+        }
+
         test("skips an entry that vanished while the walk ran and passes on other failures") {
             local.scratch { directory ->
                 directory.written(GONE)
@@ -84,6 +106,7 @@ class WalkerTest : FunSpec({
                     isFollowingLinks = false,
                     maxDepth = DiskLimits.DEFAULT_MAX_WALK_DEPTH,
                     isPruned = { relative, _ -> relative.name == "b" },
+                    isSameDirectory = { _, _ -> false },
                 )
                 val start = FilePath.parse("", local.style)
                 val parent = local.backend.openDirectory(directory.path.parent ?: directory.path)
@@ -115,6 +138,7 @@ class WalkerTest : FunSpec({
                     isFollowingLinks = false,
                     maxDepth = DiskLimits.DEFAULT_MAX_WALK_DEPTH,
                     isPruned = { _, _ -> false },
+                    isSameDirectory = { _, _ -> false },
                 )
                 val parent = local.backend.openDirectory(directory.path)
                 parent.shouldBeInstanceOf<Raw.Ok<DirectoryHandle>>()

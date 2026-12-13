@@ -146,7 +146,8 @@ public suspend fun DiskFile.writeIfAbsent(bytes: ByteArray): Boolean {
  * @return the new text.
  * @throws FileException if the file is missing, with [FileError.NotFound], another holder kept the lock for the
  * timeout, with [FileError.Timeout], the file is longer than [DiskLimits.maxReadSize], or the text is no valid UTF-8,
- * all with [FileOperation.Update]; [transform] throws what it throws.
+ * all with [FileOperation.Update], and with [FileError.Unsupported] on the JDK on Windows, which cannot replace a file
+ * it holds open; [transform] throws what it throws.
  * @since 2.0.0
  */
 public suspend fun DiskFile.update(transform: (String) -> String): String {

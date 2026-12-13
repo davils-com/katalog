@@ -89,7 +89,7 @@ class FollowTest : FunSpec({
                 }
             }
 
-            test("follows a file replaced under its name and waits for a deleted one") {
+            test("follows a replaced file and waits for a deleted one").config(enabledIf = { disk.hasKeys }) {
                 disk.scratch { directory ->
                     val file = directory.written(LOG, text = "first\n")
 

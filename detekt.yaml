@@ -292,6 +292,7 @@ complexity:
     active: true
     excludes:
       - '**/katalog/files/internal/disk/DirectoryHandle.kt'
+      - '**/katalog/files/internal/disk/FileBackend.kt'
       - '**/katalog/files/internal/posix/PosixEntries.kt'
       - '**/katalog/files/internal/posix/PosixSystem.kt'
   # Value types such as a parameter violation or a snippet carry many properties, each a named constructor parameter.

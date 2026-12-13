@@ -44,7 +44,8 @@ public fun DiskFile.changes(): Flow<Change> = ChangeFeed.changes(spot, isRecursi
  *
  * The file is checked every [interval] for new lines. A file that shrinks was truncated and is read again from its
  * start; a file replaced by another under the same path, as a rotation of logs does, is followed from the start of the
- * new file. A line is emitted once its line break was written.
+ * new file. A replaced file is recognised by its [FileKey]: on a backend without one, the JDK on Windows, it is
+ * recognised only once it is shorter than what was read. A line is emitted once its line break was written.
  *
  * @param fromStart whether the lines already in the file are emitted first.
  * @param interval how long to wait between two checks.

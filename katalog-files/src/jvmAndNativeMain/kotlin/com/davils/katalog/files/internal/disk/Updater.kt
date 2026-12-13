@@ -27,7 +27,12 @@ internal class Updater(private val limit: Int, private val transform: (String) -
     )
     private val whole = LockRange(position = 0, size = Long.MAX_VALUE, isShared = false)
 
-    fun attempted(spot: Spot): Raw<String?> = spot.located { parent, name ->
+    fun attempted(spot: Spot): Raw<String?> {
+        if (!spot.backend.isReplacingOpenFiles) return FileError.Unsupported.failed()
+        return locked(spot)
+    }
+
+    private fun locked(spot: Spot): Raw<String?> = spot.located { parent, name ->
         parent.openFile(name, request).then { handle ->
             handle.using { opened ->
                 opened.attributes().then { found ->

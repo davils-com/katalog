@@ -28,6 +28,8 @@ internal interface FileBackend {
 
     val fallback: FileBackend? get() = null
 
+    val isReplacingOpenFiles: Boolean get() = true
+
     fun openDirectory(path: FilePath): Raw<DirectoryHandle>
 
     fun absolute(path: FilePath): Raw<FilePath>
@@ -41,4 +43,6 @@ internal interface FileBackend {
     fun roots(): Raw<List<FilePath>>
 
     fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle>
+
+    fun isSameFile(first: FilePath, second: FilePath): Raw<Boolean> = Raw.Ok(false)
 }

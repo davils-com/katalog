@@ -38,6 +38,7 @@ internal object Walking {
             isFollowingLinks = options.followLinks,
             maxDepth = maxDepth,
             isPruned = isPruned,
+            isSameDirectory = { first, second -> isSameDirectory(spot = spot, first = first, second = second) },
         )
         val start = FilePath.parse(text = "", style = spot.path.style)
         try {
@@ -52,6 +53,11 @@ internal object Walking {
         } finally {
             walker.close()
         }
+    }
+
+    private fun isSameDirectory(spot: Spot, first: FilePath, second: FilePath): Boolean {
+        val same = Inspections.isSame(first = spot.child(first), second = spot.child(second), isFollowing = true)
+        return same.valueOrNull() == true
     }
 
     private fun isIncluded(included: List<Glob>, relative: FilePath): Boolean =

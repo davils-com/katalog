@@ -75,6 +75,28 @@ class DiskFakeTest : FunSpec({
                 disk.file(first.path).isSameAs(disk.file(second.path)) shouldBe false
             }
         }
+
+        test("asks the backend about two files without keys and never about two links") {
+            local.scratch { directory ->
+                val first = directory.written("a")
+                val second = directory.written("b")
+                val asked = ArrayList<FilePath>()
+                val answering = Alteration(
+                    attributes = withoutKeys.attributes,
+                    sameFile = { path, _, _ ->
+                        asked.add(path)
+                        Raw.Ok(true)
+                    },
+                )
+
+                val disk = altered(answering)
+
+                disk.file(first.path).isSameAs(disk.file(second.path)) shouldBe true
+                asked shouldContainExactly listOf(first.path)
+                disk.link(first.path).isSameAs(disk.link(second.path)) shouldBe false
+                asked shouldContainExactly listOf(first.path)
+            }
+        }
     }
 
     context("asking for an entry") {

@@ -16,6 +16,8 @@
 
 package com.davils.katalog.files
 
+import com.davils.katalog.files.internal.disk.Alteration
+import com.davils.katalog.files.internal.disk.altered
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.core.size.bytes
 import io.kotest.assertions.throwables.shouldThrow
@@ -279,7 +281,9 @@ class DiskFileContentTest : FunSpec({
         }
 
         context("updating") {
-            test("reads, changes and replaces the text") {
+            val isUpdating = disk.backend.isReplacingOpenFiles
+
+            test("reads, changes and replaces the text").config(enabledIf = { isUpdating }) {
                 disk.scratch { directory ->
                     val file = directory.written(FILE_NAME, text = "a-a")
 
@@ -289,7 +293,7 @@ class DiskFileContentTest : FunSpec({
                 }
             }
 
-            test("times out while another holder keeps the lock") {
+            test("times out while another holder keeps the lock").config(enabledIf = { isUpdating }) {
                 disk.scratch { directory ->
                     val file = directory.written(FILE_NAME)
 
@@ -302,11 +306,23 @@ class DiskFileContentTest : FunSpec({
                 }
             }
 
-            test("reports a missing file and refuses text it cannot write") {
+            test("reports a missing file and refuses text it cannot write").config(enabledIf = { isUpdating }) {
                 disk.scratch { directory ->
                     failing(FileError.NotFound) { directory.file(MISSING).update { old -> old } }
                     val file = directory.written(FILE_NAME)
                     failing(FileError.MalformedText) { file.update { UNPAIRED } }
+                    file.readText() shouldBe CONTENT
+                }
+            }
+
+            test("refuses an update where the backend cannot replace a file it holds open") {
+                disk.scratch { directory ->
+                    val file = directory.written(FILE_NAME)
+                    val holding = disk.altered(Alteration(isReplacingOpenFiles = false)).file(file.path)
+
+                    val failure = failing(FileError.Unsupported) { holding.update { old -> old + OTHER_CONTENT } }
+
+                    failure.operation shouldBe FileOperation.Update
                     file.readText() shouldBe CONTENT
                 }
             }

@@ -27,6 +27,7 @@ internal class Walker(
     private val isFollowingLinks: Boolean,
     private val maxDepth: Int,
     private val isPruned: (FilePath, FileAttributes) -> Boolean,
+    private val isSameDirectory: (FilePath, FilePath) -> Boolean,
 ) {
     private val frames = ArrayList<Frame>()
     private val found = ArrayList<Visit>()
@@ -97,10 +98,14 @@ internal class Walker(
     }
 
     private fun descended(parent: DirectoryHandle, name: String, relative: FilePath, key: FileKey?): Raw<Unit> {
-        val isLoop = key != null && frames.any { frame -> frame.key == key }
-        if (isLoop) return FileError.LinkLoop.failed()
+        val isKnown = key != null && frames.any { frame -> frame.key == key }
+        val isRevisited = key == null && isFollowingLinks && isOnBranch(relative)
+        if (isKnown || isRevisited) return FileError.LinkLoop.failed()
         return parent.openDirectory(name, isFollowingLinks).then { directory -> listed(directory, relative, key) }
     }
+
+    private fun isOnBranch(relative: FilePath): Boolean =
+        frames.any { frame -> isSameDirectory(frame.relative, relative) }
 
     private fun listed(directory: DirectoryHandle, relative: FilePath, key: FileKey?): Raw<Unit> {
         val names = directory.names(limits.maxListEntries)

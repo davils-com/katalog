@@ -51,8 +51,18 @@ internal object Inspections {
     fun isSame(first: Spot, second: Spot, isFollowing: Boolean): Raw<Boolean> {
         if (first == second) return Raw.Ok(true)
         return attributes(first, isFollowing).then { found ->
-            attributes(second, isFollowing).map { other -> found.key != null && found.key == other.key }
+            attributes(second, isFollowing).then { other ->
+                val isKeyed = found.key != null || other.key != null
+                when (isKeyed || !isFollowing) {
+                    true -> Raw.Ok(found.key != null && found.key == other.key)
+                    false -> isSameFile(first, second)
+                }
+            }
         }
+    }
+
+    private fun isSameFile(first: Spot, second: Spot): Raw<Boolean> = first.absolute().then { path ->
+        second.absolute().then { other -> first.backend.isSameFile(first = path, second = other) }
     }
 
     fun realPath(spot: Spot): Raw<FilePath> = spot.absolute().then { absolute -> spot.backend.realPath(absolute) }

@@ -23,8 +23,13 @@ internal class AlteredBackend(
     private val delegate: FileBackend,
     private val alteration: Alteration,
 ) : FileBackend by delegate {
+    override val isReplacingOpenFiles: Boolean get() = alteration.isReplacingOpenFiles && delegate.isReplacingOpenFiles
+
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> =
         delegate.openDirectory(path).map { opened -> AlteredDirectory(opened, alteration) }
+
+    override fun isSameFile(first: FilePath, second: FilePath): Raw<Boolean> =
+        alteration.sameFile(first, second) { delegate.isSameFile(first = first, second = second) }
 }
 
 internal fun Disk.altered(alteration: Alteration): Disk =

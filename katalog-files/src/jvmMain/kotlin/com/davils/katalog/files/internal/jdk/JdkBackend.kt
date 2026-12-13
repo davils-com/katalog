@@ -57,6 +57,8 @@ internal object JdkBackend : FileBackend {
         )
     }
 
+    override val isReplacingOpenFiles: Boolean get() = JdkViews.isDefaultPosix
+
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = JdkFailures.attempted {
         val nio = path.toNioPath()
         val stream = Files.newDirectoryStream(nio)
@@ -68,6 +70,10 @@ internal object JdkBackend : FileBackend {
     override fun absolute(path: FilePath): Raw<FilePath> = JdkFailures.attempted {
         val nio = path.toNioPath()
         nio.toAbsolutePath().toFilePath()
+    }
+
+    override fun isSameFile(first: FilePath, second: FilePath): Raw<Boolean> = JdkFailures.attempted {
+        Files.isSameFile(first.toNioPath(), second.toNioPath())
     }
 
     override fun realPath(path: FilePath): Raw<FilePath> = JdkFailures.attempted {

@@ -76,3 +76,6 @@ internal val Disk.foreignPath: FilePath
         PathStyle.Posix -> FilePath.parse("C:\\a", PathStyle.Windows)
         PathStyle.Windows -> FilePath.parse("/a", PathStyle.Posix)
     }
+
+internal val Disk.hasKeys: Boolean
+    get() = capabilities.backend != FilesBackend.Jdk || style == PathStyle.Posix
