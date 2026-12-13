@@ -40,11 +40,11 @@ class PosixPlatformTest : FunSpec({
 
     context("choosing the platform") {
         test("knows the traits of Linux and macOS") {
-            linux.isRenameFallback shouldBe true
+            linux.renameRefusals shouldBe setOf(LinuxErrnos.EINVAL, LinuxErrnos.ENOSYS)
             linux.isInotify shouldBe true
             linux.isFullSync shouldBe false
             linux.isFsEvents shouldBe false
-            macos.isRenameFallback shouldBe false
+            macos.renameRefusals shouldBe emptySet()
             macos.isInotify shouldBe false
             macos.isFullSync shouldBe true
             macos.isFsEvents shouldBe true

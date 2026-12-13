@@ -32,6 +32,7 @@ internal class LocalPlatform(
     val diskOf: (CoroutineContext, NativeUse) -> Disk,
     val changesOf: (DiskDirectory) -> Flow<Change>,
     val isNativeWatch: (Disk) -> Boolean,
+    val isAccessConfined: (Disk) -> Boolean,
 ) {
     companion object {
         val current: LocalPlatform = LocalPlatform(
@@ -39,6 +40,7 @@ internal class LocalPlatform(
             diskOf = ::diskOf,
             changesOf = { directory -> directory.changes(recursive = true) },
             isNativeWatch = { disk -> disk.capabilities.isNativeWatch },
+            isAccessConfined = { disk -> disk.capabilities.isAccessConfined },
         )
 
         fun diskOf(context: CoroutineContext, native: NativeUse): Disk = Disk(context) {

@@ -179,15 +179,13 @@ internal class JdkDirectory(private val stream: SecureDirectoryStream<Path>?, va
 
     override fun rename(name: String, target: DirectoryHandle, targetName: String, isReplacing: Boolean): Raw<Unit> {
         val destination = target as JdkDirectory
-        val existing = destination.attributes(targetName, isFollowingLinks = false)
-        val isOccupied = !isReplacing && existing is Raw.Ok
-        if (isOccupied) return FileError.AlreadyExists.failed()
-        return JdkFailures.attempted { moved(name, destination, targetName) }
+        if (isReplacing) return JdkFailures.attempted { moved(name, destination, targetName) }
+        return JdkRenames.placed(source = this, name = name, destination = destination, targetName = targetName)
     }
 
     fun pathOf(name: String): Path = path.resolve(name)
 
-    private fun moved(name: String, destination: JdkDirectory, targetName: String) {
+    fun moved(name: String, destination: JdkDirectory, targetName: String) {
         val secure = stream
         val targetStream = destination.stream
         if (secure != null && targetStream != null) {

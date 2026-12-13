@@ -107,14 +107,14 @@ public class DiskLink internal constructor(spot: Spot) : Entry(spot) {
     }
 
     /**
-     * Moves the link itself to [target] with one atomic rename.
+     * Moves the link itself to [target] atomically, as [MoveOptions] describes.
      *
      * @param target where the link goes.
      * @param options declares whether an existing target is replaced, whether a move across file stores may copy and
      * whether missing parents are created.
      * @return [target].
-     * @throws FileException if the link is missing, the target exists without `overwrite()`, or the move fails, with
-     * [FileOperation.Move].
+     * @throws FileException if the link is missing, the target exists without `overwrite()`, the backend cannot move a
+     * link without replacing, with [FileError.Unsupported], or the move fails, with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun moveTo(target: DiskLink, options: MoveOptions.() -> Unit = {}): DiskLink {
@@ -124,12 +124,14 @@ public class DiskLink internal constructor(spot: Spot) : Entry(spot) {
     }
 
     /**
-     * Renames the link within its directory, atomically and without replacing an existing entry.
+     * Renames the link within its directory, atomically and without replacing an existing entry, as
+     * [MoveOptions] describes for a move without `overwrite()`.
      *
      * @param name the new name, a single name without a separator.
      * @return the handle of the renamed link.
      * @throws FileException if [name] is no valid name, with [FileError.InvalidPath], if an entry of that name exists,
-     * with [FileError.AlreadyExists], or if the rename fails, all with [FileOperation.Move].
+     * with [FileError.AlreadyExists], if the file system cannot rename it without replacing, with
+     * [FileError.Unsupported], or if the rename fails, all with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun renameTo(name: String): DiskLink = DiskLink(spot.renamedTo(name))

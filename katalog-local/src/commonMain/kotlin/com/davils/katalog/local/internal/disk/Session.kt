@@ -32,6 +32,7 @@ import com.davils.katalog.files.info
 import com.davils.katalog.files.list
 import com.davils.katalog.files.realPath
 import com.davils.katalog.local.LocalProviderConfiguration
+import com.davils.katalog.local.internal.log.LocalLog
 import com.davils.katalog.local.internal.provider.LocalPlatform
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.sync.Mutex
@@ -44,6 +45,7 @@ internal class Session(
     private val configuration: LocalProviderConfiguration,
     private val platform: LocalPlatform,
     private val staging: Staging,
+    private val log: LocalLog,
 ) {
     private val mutex = Mutex()
     private val closed = AtomicBoolean(false)
@@ -55,7 +57,7 @@ internal class Session(
         operation: FileOperation,
         block: suspend (Resolver) -> ProviderResult<T>
     ): ProviderResult<T> = try {
-        val root = root()
+        val root = root(operation)
         root.directory.confined { confined ->
             verified(confined, root.key)
             val resolver = Resolver(
@@ -74,13 +76,20 @@ internal class Session(
 
     fun close(): Boolean = closed.compareAndSet(expectedValue = false, newValue = true)
 
-    private suspend fun root(): Root {
+    private suspend fun root(operation: FileOperation): Root {
         if (closed.load()) throw Refused(ProviderFailures.closed)
-        return mutex.withLock { opened ?: open().also { found -> opened = found } }
+        val found = mutex.withLock { opened ?: open()?.also { root -> opened = root } }
+        return found ?: refused(operation)
     }
 
-    private suspend fun open(): Root {
+    private fun refused(operation: FileOperation): Nothing {
+        log.unconfinedDisk(platform.system)
+        throw Refused(FileFailure.Unsupported(operation))
+    }
+
+    private suspend fun open(): Root? {
         val disk: Disk = platform.diskOf(configuration.context, NativeUse.Prefer)
+        if (!platform.isAccessConfined(disk)) return null
         val declared = disk.directory(rootPath.toFilePath())
         if (configuration.isRootCreated) declared.ensureExists { if (configuration.isOwnerOnly) ownerOnly() }
         val real = disk.directory(declared.realPath())

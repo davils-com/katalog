@@ -63,8 +63,8 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
 - `katalog-files`: the backends `FilesBackend.Jdk` (`java.nio`), `JdkWithNative` (the JVM on the native library
   `katalog_files`: POSIX `*at` calls and locks of an open file description on Linux and macOS, the native API of
   Windows), `Posix` (Kotlin/Native on Linux and macOS) and `Windows` (`mingwX64`, through `ntdll` and `advapi32`
-  from `System32`). `disk.capabilities` tells the backend and whether it confines creation, has POSIX or DOS
-  attributes and watches natively. On the JVM, `NativeUse.Prefer` falls back to the JDK where the library does not
+  from `System32`). `disk.capabilities` tells the backend, whether it confines access (`isAccessConfined`) and
+  creation (`isConfined`) inside `confined { }`, has POSIX or DOS attributes and watches natively. On the JVM, `NativeUse.Prefer` falls back to the JDK where the library does not
   load, `NativeUse.Require` refuses that and `NativeUse.Never` always runs on the JDK.
 - `katalog-files`: the native library is published as `katalog-files-linux-x86_64`, `katalog-files-linux-aarch64`,
   `katalog-files-macos-aarch64`, `katalog-files-macos-x86_64`, `katalog-files-windows-x86_64` and
@@ -169,6 +169,22 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
 - Where the native library does not load, the JVM runs on `java.nio` of the JDK, which creates directories and links
   by path and, on Windows, resolves every path as text and reports no identity of a file. `SECURITY.md` lists what
   that weakens; `NativeUse.Require` refuses to run without the library.
+- `katalog-local` refuses a disk whose backend does not confine access below its root, as katalog 1.x did: under the
+  JDK on Windows without the native library of `katalog-files`, every operation fails with `FileFailure.Unsupported`
+  and the provider logs that once at the warn level, instead of resolving every path as text. The new
+  `FilesCapabilities.isAccessConfined` tells whether opening, reading, writing, renaming, deleting and inspecting
+  inside `confined { }` work relative to the open directory; the JDK has it where it hands out a
+  `SecureDirectoryStream`, on Linux and macOS.
+- A move without `overwrite()`, `writeIfAbsent`, `Existing.Fail` and `WriteMode.CreateNew` of `katalog-local` never
+  replace an entry that appears at their target while they run. Where no rename without replacing exists, on a Linux
+  file system that refuses `RENAME_NOREPLACE` and under the JDK on Linux and macOS, a regular file is hard linked at
+  its target, which fails atomically on an existing entry, and its old name is removed, instead of checking the target
+  before a rename that replaces; a file system without hard links fails with `FileError.Unsupported`, and so do a
+  directory and a link on such a Linux file system. Under the JDK, Windows renames every kind of entry with
+  `MoveFileEx` without `MOVEFILE_REPLACE_EXISTING`; on Linux and macOS a directory reserves its target with an
+  exclusive `mkdir` and is renamed over that empty reservation, which is removed again on failure only while it is
+  empty and keeps its `FileKey`, so a concurrent actor can at worst lose an empty directory of their own, and a link is
+  created anew at its target before the old one is removed.
 
 ### Migration
 
@@ -185,7 +201,8 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
 - `katalog-local` keeps its DSL. Expect these differences: it runs on Kotlin/Native as well; `WatcherPreference.Jdk`
   answers unavailable on Kotlin/Native; where no watcher of the operating system exists the disk is polled instead of
   watched by the JDK, and the log record of that fallback and the values of `katalog.host.failure` changed; a root that
-  another directory replaces is refused with `ConfinementBreach`; `LocalLimits.WATCH_BUFFER_BYTES` has no effect.
+  another directory replaces is refused with `ConfinementBreach`; `LocalLimits.WATCH_BUFFER_BYTES` has no effect;
+  on Windows the JVM needs the native library of `katalog-files`, as 1.x needed its own.
 - `katalog-files` is new in 2.0.0; nothing of it was released before, so there is no older API of it to migrate from.
 
 ## 1.1.0 - 2026-12-02

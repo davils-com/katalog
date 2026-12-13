@@ -101,4 +101,30 @@ class JdkViewsTest : FunSpec({
             }
         }
     }
+
+    context("probing for a secure directory stream") {
+        test("answers what the default file system hands out for the first directory that opens") {
+            local.scratch { directory ->
+                val opened = directory.path.toNioPath()
+                val missing = opened.resolve(ENTRY)
+
+                JdkViews.hasSecureStreams(listOf(missing, opened)) shouldBe JdkViews.isDefaultPosix
+                JdkViews.isSecureStream(missing).errorOrNull() shouldBe FileError.NotFound
+            }
+        }
+
+        test("answers no when no directory opens") {
+            local.scratch { directory ->
+                JdkViews.hasSecureStreams(emptyList()) shouldBe false
+                JdkViews.hasSecureStreams(listOf(directory.path.toNioPath().resolve(ENTRY))) shouldBe false
+            }
+        }
+
+        test("answers no for a file system without secure streams") {
+            local.scratch { directory ->
+                zipped(directory.path.toNioPath()) { zip -> JdkViews.hasSecureStreams(listOf(zip.getPath("/"))) }
+                    .shouldBe(false)
+            }
+        }
+    }
 })

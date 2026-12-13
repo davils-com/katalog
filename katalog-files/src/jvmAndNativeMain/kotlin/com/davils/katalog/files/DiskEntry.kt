@@ -126,14 +126,14 @@ public class DiskEntry internal constructor(internal val spot: Spot) {
     public suspend fun deleteRecursively(): Int = spot.run(FileOperation.Delete) { Trees.deleted(spot) }
 
     /**
-     * Moves the entry, whatever its type, to [target] with one atomic rename.
+     * Moves the entry, whatever its type, to [target] atomically, as [MoveOptions] describes.
      *
      * @param target where the entry goes.
      * @param options declares whether an existing target is replaced, whether a move across file stores may copy and
      * whether missing parents are created.
      * @return the handle of the entry at [target].
-     * @throws FileException if the entry is missing, the target exists without `overwrite()`, or the move fails, with
-     * [FileOperation.Move].
+     * @throws FileException if the entry is missing, the target exists without `overwrite()`, the backend cannot move
+     * it without replacing, with [FileError.Unsupported], or the move fails, with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun moveTo(target: DiskEntry, options: MoveOptions.() -> Unit = {}): DiskEntry {
@@ -143,12 +143,14 @@ public class DiskEntry internal constructor(internal val spot: Spot) {
     }
 
     /**
-     * Renames the entry within its directory, atomically and without replacing an existing entry.
+     * Renames the entry within its directory, atomically and without replacing an existing entry, as
+     * [MoveOptions] describes for a move without `overwrite()`.
      *
      * @param name the new name, a single name without a separator.
      * @return the handle of the renamed entry.
      * @throws FileException if [name] is no valid name, with [FileError.InvalidPath], if an entry of that name exists,
-     * with [FileError.AlreadyExists], or if the rename fails, all with [FileOperation.Move].
+     * with [FileError.AlreadyExists], if the file system cannot rename it without replacing, with
+     * [FileError.Unsupported], or if the rename fails, all with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun renameTo(name: String): DiskEntry = DiskEntry(spot.renamedTo(name))

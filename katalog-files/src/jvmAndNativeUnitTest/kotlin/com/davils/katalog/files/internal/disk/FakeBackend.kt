@@ -30,9 +30,11 @@ internal class FakeBackend(
     backend: FilesBackend = FilesBackend.Windows,
     override val fallback: FileBackend? = null,
     private val watched: Raw<WatchHandle> = FileError.Unsupported.failed(),
+    isAccessConfined: Boolean = false,
 ) : FileBackend {
     override val capabilities: FilesCapabilities = FilesCapabilities(
         backend = backend,
+        isAccessConfined = isAccessConfined,
         isConfined = false,
         hasPosixAttributes = false,
         hasDosAttributes = true,

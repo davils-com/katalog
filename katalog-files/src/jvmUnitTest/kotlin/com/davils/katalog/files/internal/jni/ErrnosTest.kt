@@ -58,6 +58,7 @@ class ErrnosTest : FunSpec({
             errnos.denied shouldBe LinuxErrnos.EACCES
             errnos.badDescriptor shouldBe LinuxErrnos.EBADF
             errnos.readOnly shouldBe LinuxErrnos.EROFS
+            errnos.linkRefusals shouldBe setOf(LinuxErrnos.EPERM, LinuxErrnos.EOPNOTSUPP, LinuxErrnos.EXDEV)
         }
     }
 
@@ -93,6 +94,8 @@ class ErrnosTest : FunSpec({
             errnos.again shouldBe MacosErrnos.EAGAIN
             errnos.noCall shouldBe MacosErrnos.ENOSYS
             errnos.interrupted shouldBe MacosErrnos.EINTR
+            errnos.linkRefusals shouldBe
+                setOf(MacosErrnos.EPERM, MacosErrnos.ENOTSUP, MacosErrnos.EOPNOTSUPP, MacosErrnos.EXDEV)
             errnos.errorOf(LinuxErrnos.ENOTEMPTY) shouldBe FileError.Failed
             LinuxErrnos.errnos.errorOf(MacosErrnos.ENOTEMPTY) shouldBe FileError.Failed
         }

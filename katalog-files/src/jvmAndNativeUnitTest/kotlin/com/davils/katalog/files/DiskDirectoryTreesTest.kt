@@ -315,6 +315,7 @@ class DiskDirectoryTreesTest : FunSpec({
                 val capabilities = disk.capabilities
 
                 capabilities.hasPosixAttributes shouldBe (disk.style == PathStyle.Posix)
+                capabilities.isAccessConfined shouldBe (capabilities.isConfined || disk.style == PathStyle.Posix)
                 capabilities shouldBe disk.capabilities
                 capabilities.toString() shouldStartWith "FilesCapabilities("
                 disk.toString() shouldStartWith "Disk("

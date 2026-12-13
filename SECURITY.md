@@ -107,19 +107,34 @@ older than the baseline, `NativeUse.Prefer`, the default, falls back to `java.ni
 - `katalog-local` runs every operation inside `confined { }` below its root. It resolves the root to its real path
   once, remembers its `FileKey` and refuses every later operation with `ConfinementBreach` when the directory it
   opens is no longer that one, so a root that another process replaces, or whose ancestor it swaps, is never served.
+- `katalog-local` runs only on a disk whose backend confines access below the root
+  (`FilesCapabilities.isAccessConfined`). Where it does not, under the JDK on Windows without the native library of
+  `katalog-files`, every operation fails with `FileFailure.Unsupported` and the provider logs that once, as katalog
+  1.x refused to run without a confined disk.
 
 ## Known Limitations
 
-- Under the fallback to `java.nio` of the JDK, `isConfined` is `false`. On Linux and macOS the JDK opens entries
-  relative to the open directory through `SecureDirectoryStream`, but creates directories and links by path. On
-  Windows the JDK has no `SecureDirectoryStream` and works by path throughout, and it reports no identity of a file, so
-  the root check of `katalog-local` cannot tell a replaced root there. A concurrent change of the disk can redirect
-  such an operation. The native library is a runtime dependency of `katalog-files-jvm`; an application that must not
-  run without it declares `NativeUse.Require` on its own disk.
-- `WriteMode.CreateNew` of `katalog-local` and `writeIfAbsent` of `katalog-files` stage the content and rename it
-  without replacing: atomically through `renameat2` with `RENAME_NOREPLACE` on Linux, `renameatx_np` with
-  `RENAME_EXCL` on macOS and the native API on Windows. Where a Linux file system refuses that flag, and under the JDK
-  fallback, the target is checked before the rename, and a file created in between is replaced.
+- Under the fallback to `java.nio` of the JDK, `isConfined` is `false`. On Linux and macOS the JDK opens, reads,
+  writes, renames, deletes and inspects entries relative to the open directory through `SecureDirectoryStream`
+  (`isAccessConfined` is `true`), but creates directories and links, reads the target of a link, checks access, reads
+  the attributes of an open file and changes an owner by path. On Windows the JDK has no `SecureDirectoryStream` and
+  works by path throughout (`isAccessConfined` is `false`), so a concurrent change of the disk can redirect any
+  operation inside `confined { }`; `katalog-local` refuses to run there. The native library is a runtime dependency
+  of `katalog-files-jvm`; an application that must not run without it declares `NativeUse.Require` on its own disk.
+- A move without `overwrite()`, `WriteMode.CreateNew` of `katalog-local` and `writeIfAbsent` of `katalog-files` never
+  replace their target: they rename without replacing, atomically through `renameat2` with `RENAME_NOREPLACE` on
+  Linux, `renameatx_np` with `RENAME_EXCL` on macOS and the native API on Windows. Where a Linux file system refuses
+  that flag, a regular file is hard linked at its target, which fails atomically on an existing entry, and its old
+  name is removed; a file system without hard links, a directory and a link fail there with `Unsupported`, instead of
+  a check followed by a rename that could replace an entry created in between. Under the JDK fallback every step goes
+  by path. On Windows the JDK renames with `MoveFileEx` without `MOVEFILE_REPLACE_EXISTING`, which refuses an existing
+  entry atomically, for every kind of entry. On Linux and macOS a regular file is hard linked as above; a directory
+  reserves its target with an exclusive `mkdir` and is renamed over that empty reservation, which `rename(2)` can only
+  do to an empty directory, so a concurrent actor can at worst have an empty directory of their own replaced that took
+  the place of the reservation, never a directory with entries, a file or a link; a failed rename removes the
+  reservation only while it is still empty and has the `FileKey` it was created with. A symbolic link is created anew
+  at its target, which fails atomically on an existing entry, and the old link is removed; if that fails, the new link
+  is removed again while it keeps its `FileKey`.
 - Locks of the operating system are advisory on POSIX: a process that does not take them is not stopped. One table of
   locks is kept per process in `katalog-files`, because POSIX drops every lock of a file when any channel of the
   process on it closes.

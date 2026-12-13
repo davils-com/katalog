@@ -103,12 +103,14 @@ public suspend fun DiskFile.writeLines(lines: List<String>, options: WriteOption
 }
 
 /**
- * Writes [text] only if nothing exists at the path yet, atomically: the check and the write are one rename of the
- * operating system, so that two writers never both win.
+ * Writes [text] only if nothing exists at the path yet, atomically: the check and the write are one call of the
+ * operating system that refuses an existing entry, a rename without replacing or, where the file system has none, a
+ * hard link, as [MoveOptions] describes, so that two writers never both win.
  *
  * @param text the text.
  * @return whether the text was written; `false` when an entry existed.
- * @throws FileException as `write(text)` does.
+ * @throws FileException as `write(text)` does, and with [FileError.Unsupported] where the file system can neither
+ * rename without replacing nor link.
  * @since 2.0.0
  */
 public suspend fun DiskFile.writeIfAbsent(text: String): Boolean {

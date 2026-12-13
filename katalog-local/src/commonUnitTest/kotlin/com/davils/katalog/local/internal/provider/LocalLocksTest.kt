@@ -49,13 +49,15 @@ class LocalLocksTest : FunSpec({
                 builder.root = root.hostPath
                 val configuration = builder.build()
                 val staging = Staging(uuids = UuidV7Generator, clock = Clock.System, grace = 1.hours)
+                val log = LocalLog(loggingTo(RecordingLogger()))
                 val session = Session(
                     rootPath = root.hostPath,
                     configuration = configuration,
                     platform = LocalPlatform.current,
                     staging = staging,
+                    log = log,
                 )
-                val locks = LocalLocks(LocalLog(loggingTo(RecordingLogger())), limit = 1)
+                val locks = LocalLocks(log, limit = 1)
                 val lock: suspend () -> ProviderResult<ProviderLock> = {
                     session.within(FileOperation.Lock) { resolver ->
                         locks.locked(resolver = resolver, names = listOf(NOTES), isShared = true, timeout = 1.seconds)

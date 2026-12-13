@@ -689,6 +689,8 @@ final class com.davils.katalog.files/FilesCapabilities { // com.davils.katalog.f
         final fun <get-hasDosAttributes>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.hasDosAttributes.<get-hasDosAttributes>|<get-hasDosAttributes>(){}[0]
     final val hasPosixAttributes // com.davils.katalog.files/FilesCapabilities.hasPosixAttributes|{}hasPosixAttributes[0]
         final fun <get-hasPosixAttributes>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.hasPosixAttributes.<get-hasPosixAttributes>|<get-hasPosixAttributes>(){}[0]
+    final val isAccessConfined // com.davils.katalog.files/FilesCapabilities.isAccessConfined|{}isAccessConfined[0]
+        final fun <get-isAccessConfined>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.isAccessConfined.<get-isAccessConfined>|<get-isAccessConfined>(){}[0]
     final val isConfined // com.davils.katalog.files/FilesCapabilities.isConfined|{}isConfined[0]
         final fun <get-isConfined>(): kotlin/Boolean // com.davils.katalog.files/FilesCapabilities.isConfined.<get-isConfined>|<get-isConfined>(){}[0]
     final val isNativeWatch // com.davils.katalog.files/FilesCapabilities.isNativeWatch|{}isNativeWatch[0]

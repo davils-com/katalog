@@ -342,6 +342,36 @@ class DiskEntriesTest : FunSpec({
                 }
             }
 
+            test("never replaces an existing target when it moves a file, a directory or a link") {
+                disk.scratch { directory ->
+                    val file = directory.written(FILE_NAME)
+                    val folder = directory.created("d")
+                    folder.written(FILE_NAME)
+                    val link = directory.link(LINK_NAME).create(file.path)
+                    val kept = directory.written(COPY_NAME, text = OTHER_CONTENT)
+                    val full = directory.created("e")
+                    full.written(FILE_NAME, text = OTHER_CONTENT)
+                    val empty = directory.created("f")
+                    val sources = listOf(file, folder, link).map { source -> directory.entry(source.name) }
+                    val targets = listOf(kept, full, empty, link, file).map { target -> directory.entry(target.name) }
+
+                    sources.forEach { source ->
+                        targets.filterNot { target -> target.path == source.path }.forEach { target ->
+                            failing(FileError.AlreadyExists) { source.moveTo(target) }
+                        }
+                    }
+                    kept.readText() shouldBe OTHER_CONTENT
+                    full.file(FILE_NAME).readText() shouldBe OTHER_CONTENT
+                    empty.isEmpty() shouldBe true
+                    link.target() shouldBe file.path
+                    folder.file(FILE_NAME).readText() shouldBe CONTENT
+                    link.renameTo(MISSING).target() shouldBe file.path
+                    kept.delete()
+                    file.moveTo(kept).readText() shouldBe CONTENT
+                    file.exists() shouldBe false
+                }
+            }
+
             test("renames within the directory and refuses a name that is no name") {
                 disk.scratch { directory ->
                     val file = directory.written(FILE_NAME)
@@ -354,8 +384,8 @@ class DiskEntriesTest : FunSpec({
                     failing(FileError.InvalidPath) { disk.roots.first().renameTo("x") }
                     directory.written(FILE_NAME)
                     failing(FileError.AlreadyExists) { renamed.renameTo(FILE_NAME) }
-                    val renamedDirectory = directory.created("d").renameTo("e")
-                    renamedDirectory.exists() shouldBe true
+                    val created = directory.created("d")
+                    created.renameTo("e").exists() shouldBe true
                 }
             }
         }

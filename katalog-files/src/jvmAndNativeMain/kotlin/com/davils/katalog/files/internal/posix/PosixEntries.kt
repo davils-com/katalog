@@ -22,6 +22,10 @@ import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.TimesChange
 
 internal interface PosixEntries {
+    val renameRefusals: Set<Int>
+
+    val linkRefusals: Set<Int>
+
     fun openDirectory(path: String): Raw<Int>
 
     fun openDirectoryAt(directory: Int, name: String, isFollowingLinks: Boolean): Raw<Int>

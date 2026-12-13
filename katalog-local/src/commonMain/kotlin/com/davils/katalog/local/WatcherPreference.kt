@@ -27,10 +27,11 @@ package com.davils.katalog.local
  */
 public enum class WatcherPreference {
     /**
-     * The watcher of the operating system through `DiskDirectory.changes` of `katalog-files`: inotify on Linux,
-     * FSEvents on macOS and `ReadDirectoryChangesW` on Windows, natively and on the JVM through the native library of
-     * `katalog-files`. Where the backend has no watcher of the operating system, such as Kotlin/Native on macOS, the
-     * disk is polled, and the provider logs that fallback once. The default.
+     * The watcher of the backend of the disk through `DiskDirectory.changes` of `katalog-files`. On the JVM with the
+     * native library of `katalog-files` it is inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on
+     * Windows; on the JVM without it, the watch service of the JDK on Linux and polling on macOS, while on Windows the
+     * provider refuses to run without the native library at all. On Kotlin/Native it is inotify on Linux, and the disk
+     * is polled on macOS and Windows. Wherever the disk is polled, the provider logs that fallback once. The default.
      *
      * @since 1.0.0
      */
@@ -38,8 +39,10 @@ public enum class WatcherPreference {
 
     /**
      * The watch service of the JDK through the backend of `katalog-files` that runs on `java.nio` alone, which polls
-     * on systems without a native service. It exists on the JVM only: on Kotlin/Native no watch starts, and
-     * [LocalProvider.watch] answers that it is unavailable.
+     * on systems without a native service, such as macOS. It exists on the JVM only: on Kotlin/Native no watch
+     * starts, and [LocalProvider.watch] answers that it is unavailable. It changes only the watcher: the operations of
+     * the provider still need a disk that confines access, so on Windows the provider needs the native library of
+     * `katalog-files` with this watcher too.
      *
      * @since 1.0.0
      */

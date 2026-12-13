@@ -18,6 +18,7 @@ package com.davils.katalog.local
 
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileKind
+import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.file.FilePermission
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ReservedNames
@@ -96,6 +97,21 @@ class LocalProviderTest : FunSpec({
                 shared.info().isDirectory shouldBe true
                 sharing.close()
                 owning.close()
+            }
+        }
+
+        test("refuses every operation on a disk that does not confine access below the root") {
+            scratch { base ->
+                val root = base.directory("unconfined")
+                val unconfined = Platforms.of(isAccessConfined = { false })
+                val provider = Platforms.provider(root = root, platform = unconfined) { isRootCreated = true }
+
+                provider.attributes(A).failureOf() shouldBe FileFailure.Unsupported(FileOperation.Read)
+                provider.list(RelativePath.EMPTY).failureOf() shouldBe FileFailure.Unsupported(FileOperation.List)
+                provider.createDirectory(ONE).failureOf() shouldBe FileFailure.Unsupported(FileOperation.Create)
+                provider.watch().failureOf() shouldBe FileFailure.Unsupported(FileOperation.Watch)
+                root.infoOrNull() shouldBe null
+                provider.close()
             }
         }
 

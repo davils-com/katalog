@@ -27,6 +27,7 @@ internal class Errnos(
     val denied: Int,
     val badDescriptor: Int,
     val readOnly: Int,
+    val linkRefusals: Set<Int>,
     private val errors: Map<Int, FileError>,
 ) {
     fun errorOf(code: Int): FileError = errors[code] ?: FileError.Failed

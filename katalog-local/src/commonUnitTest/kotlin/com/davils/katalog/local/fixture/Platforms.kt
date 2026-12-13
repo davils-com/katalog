@@ -38,11 +38,13 @@ internal object Platforms {
         diskOf: (CoroutineContext, NativeUse) -> Disk = current.diskOf,
         changesOf: (DiskDirectory) -> Flow<Change> = current.changesOf,
         isNativeWatch: (Disk) -> Boolean = current.isNativeWatch,
+        isAccessConfined: (Disk) -> Boolean = current.isAccessConfined,
     ): LocalPlatform = LocalPlatform(
         system = system,
         diskOf = diskOf,
         changesOf = changesOf,
         isNativeWatch = isNativeWatch,
+        isAccessConfined = isAccessConfined,
     )
 
     fun refusingJdk(failure: FileException): LocalPlatform = of(

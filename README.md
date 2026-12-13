@@ -125,13 +125,13 @@ is a deprecated alias of it.
 
 `disk.capabilities` tells which backend a disk runs on and what it guarantees:
 
-| Where | `capabilities.backend` | `isConfined` | `isNativeWatch` |
-|---|---|---|---|
-| JVM with the native library | `JdkWithNative` | `true`: POSIX `*at` calls on Linux and macOS, the native API of Windows | `true`: inotify, FSEvents, `ReadDirectoryChangesW` |
-| JVM without it | `Jdk` (`java.nio`) | `false` | `true`, except on macOS, where the JDK polls |
-| `linuxX64` | `Posix` | `true` | `true`: inotify |
-| `macosArm64` | `Posix` | `true` | `false`: polled |
-| `mingwX64` | `Windows` | `true` | `false`: polled |
+| Where | `capabilities.backend` | `isAccessConfined` | `isConfined` | `isNativeWatch` |
+|---|---|---|---|---|
+| JVM with the native library | `JdkWithNative` | `true` | `true`: POSIX `*at` calls on Linux and macOS, the native API of Windows | `true`: inotify, FSEvents, `ReadDirectoryChangesW` |
+| JVM without it | `Jdk` (`java.nio`) | `true` on Linux and macOS (`SecureDirectoryStream`), `false` on Windows | `false` | `true`, except on macOS, where the JDK polls |
+| `linuxX64` | `Posix` | `true` | `true` | `true`: inotify |
+| `macosArm64` | `Posix` | `true` | `true` | `false`: polled |
+| `mingwX64` | `Windows` | `true` | `true` | `false`: polled |
 
 On the JVM, `native = NativeUse.Prefer`, the default, runs on the native library where it loads and falls back to
 `java.nio` of the JDK where it does not, such as on a platform without an artifact or a Linux older than the glibc and
@@ -139,7 +139,13 @@ libstdc++ of Ubuntu 22.04, which the Linux libraries are built on. The fallback 
 `disk.capabilities.backend` to see it, or declare `native = NativeUse.Require` to refuse it with a `FileException`
 (`FileError.Unsupported`). `NativeUse.Never` runs on the JDK even where the library loads. Under the JDK,
 `confined { }` opens entries relative to the open directory through `SecureDirectoryStream` where the JDK has one, on
-Linux and macOS, but creates directories and links by path; on Windows it works by path throughout.
+Linux and macOS (`isAccessConfined`), but creates directories and links by path; on Windows it works by path
+throughout. A move without `overwrite()` never replaces its target: it is one rename that refuses an existing entry.
+On a Linux file system without `RENAME_NOREPLACE` a regular file is linked into place and its old name removed, while
+a directory or a link fails with `FileError.Unsupported`. Under the JDK, Windows renames without replacing for every
+kind of entry; on Linux and macOS a file is linked into place, a directory is renamed over an empty directory it
+reserved at its target, and a link is created anew there before the old one is removed, so a concurrent actor can at
+worst lose an empty directory of their own, never a file, a link or a directory with entries.
 
 ## Storage directories
 
@@ -201,13 +207,16 @@ falls behind gets `Resynchronized`, and every call of a provider runs with a tim
   `katalog-files` alone. It opens its root on the first call, resolves it to its real path, remembers it by its
   `FileKey` and refuses every later operation with `ConfinementBreach` once another directory has taken its place.
   Every operation runs in `confined { }` below the root, so replacing a directory with a link never redirects it on
-  a confined backend; under the JDK fallback the limits of [Backends](#backends) apply. Links are followed only inside
-  the root, or not at all. A whole file is written to a staging file created with
-  owner-only permissions, flushed, renamed over its target and the directory flushed; `CreateNew` claims its name
-  first. Locks are locks of the operating system, taken by the identity of a file with a timeout. Appends go through a
-  channel opened for appending, `O_APPEND` on POSIX and `FILE_APPEND_DATA` on Windows. Changes come from the watchers of
+  a confined backend; under the JDK fallback the limits of [Backends](#backends) apply, and on Windows, where the JDK
+  resolves every path as text, the provider refuses every operation with `Unsupported` without the native library of
+  `katalog-files` and logs that once. Links are followed only inside the root, or not at all. A whole file is
+  written to a staging file created with owner-only permissions, flushed, renamed over its target and the directory
+  flushed; `CreateNew` puts it into place without replacing, as a move without `overwrite()` does. Locks are locks
+  of the operating system, taken by the identity of a file with a timeout. Appends go through a channel opened for
+  appending, `O_APPEND` on POSIX and `FILE_APPEND_DATA` on Windows. Changes come from the watchers of
   `katalog-files`: inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows on the JVM with the
-  native library, inotify on `linuxX64`, and polling where the backend has no watcher of the operating system.
+  native library, the watch service of the JDK on Linux without it, inotify on `linuxX64`, and polling where the
+  backend has no watcher of the operating system: on macOS under the JDK, on `macosArm64` and on `mingwX64`.
 - **Archives** (`katalog-archive`): ZIP and JAR archives are read by an own reader and inflater in common code,
   on every target, through the provider the archive lies on and never staged on a disk. The central directory is
   checked against every local header, every entry against its CRC-32, and entries, sizes, the compression ratio and the
@@ -281,7 +290,7 @@ Records go to children of the logger, so each category gets its own level in the
 | `<logger>.appends` | Rotations (Info), failed rotations (Warn), the first appender of a mount that fails to close and the first failed timed flush (Warn, once) |
 | `<logger>.health` | Degraded (Warn) and recovered (Info), the first failure of the event bus (Warn, once), rejected events (Debug, at powers of two) |
 | `<logger>.resilience` | The bulkheads and timeouts of kontinuity behind every call of a provider |
-| `<logger>.local` | The provider of the local disk: the first fallback from the native watcher to polling, watchers refused or stopped (Warn), watchers opened and the close of the provider (Debug), the first lock that fails to release (Warn, once) |
+| `<logger>.local` | The provider of the local disk: the first fallback from the native watcher to polling, watchers refused or stopped (Warn), watchers opened and the close of the provider (Debug), the first lock that fails to release (Warn, once), the first refusal of a disk that does not confine access (Warn, once) |
 
 Messages are constant sentences; the details are fields. Failures follow OpenTelemetry with `error.type`; the rest start
 with `katalog.`, such as `katalog.scheme`, `katalog.operation`, `katalog.failure` and `katalog.watcher.attempt`. A

@@ -17,6 +17,7 @@
 package com.davils.katalog.local
 
 import com.davils.katalog.core.file.FileFailure
+import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderHint
@@ -69,6 +70,9 @@ private const val OPENED: String = "A watcher of the disk was opened"
 private const val REFUSED: String = "A watcher of the disk could not be opened"
 private const val STOPPED: String = "A watcher of the disk failed and stopped reporting changes"
 private const val CLOSED: String = "A provider of the local disk was closed"
+private const val UNCONFINED: String =
+    "The disk does not confine access below the root, so every operation of this provider is refused; later " +
+        "refusals are not logged"
 
 private val A: RelativePath = RelativePath.parse(NOTES)
 
@@ -195,6 +199,22 @@ class LocalLoggingTest : FunSpec({
 
             logger.single(CLOSED).level shouldBe LogLevel.Debug
             logger.made shouldBe listOf(LOGGER)
+        }
+
+        test("tells once that it refuses a disk that does not confine access") {
+            val logger = RecordingLogger()
+            val unconfined = Platforms.of(system = HostSystem.Windows, isAccessConfined = { false })
+
+            written(platform = unconfined, configure = { logging = loggingTo(logger) }) { written ->
+                written.provider.attributes(A).failureOf() shouldBe FileFailure.Unsupported(FileOperation.Read)
+                written.write(NOTES).failureOf() shouldBe FileFailure.Unsupported(FileOperation.Write)
+                written.content(NOTES) shouldBe HELLO
+            }
+
+            val refused = logger.single(UNCONFINED)
+            refused.level shouldBe LogLevel.Warn
+            refused.logger shouldBe LOGGER
+            refused.text(SYSTEM_KEY) shouldBe "Windows"
         }
 
         test("makes no logger and writes nothing without a logging") {

@@ -45,6 +45,10 @@ internal class JniPosixEntries(private val platform: PosixPlatform) : PosixEntri
     )
     private val deniedAccess: Set<Int> = setOf(platform.errnos.denied, platform.errnos.readOnly)
 
+    override val renameRefusals: Set<Int> = platform.renameRefusals
+
+    override val linkRefusals: Set<Int> = platform.errnos.linkRefusals
+
     override fun openDirectory(path: String): Raw<Int> {
         val text = DirectText.utf8(path)
         return platform.handle { PosixEntriesNative.openDirectory(text.buffer, text.length) }
@@ -148,35 +152,19 @@ internal class JniPosixEntries(private val platform: PosixPlatform) : PosixEntri
         targetName: String,
         isReplacing: Boolean,
     ): Raw<Unit> {
-        val renamed = renamed(
-            directory = directory,
-            name = name,
-            targetDirectory = targetDirectory,
-            targetName = targetName,
-            isExclusive = !isReplacing,
-        )
-        val code = (renamed as? Raw.Failed)?.code
-        val isUnsupported = code == platform.errnos.invalid || code == platform.errnos.noCall
-        val isFallback = isUnsupported && !isReplacing && platform.isRenameFallback
-        if (!isFallback) return renamed
-        return checkedRename(
-            directory = directory,
-            name = name,
-            targetDirectory = targetDirectory,
-            targetName = targetName,
-        )
-    }
-
-    private fun checkedRename(directory: Int, name: String, targetDirectory: Int, targetName: String): Raw<Unit> {
-        val existing = statAt(targetDirectory, targetName, isFollowingLinks = false)
-        if (existing is Raw.Ok) return FileError.AlreadyExists.failed()
-        return renamed(
-            directory = directory,
-            name = name,
-            targetDirectory = targetDirectory,
-            targetName = targetName,
-            isExclusive = false,
-        )
+        val source = DirectText.utf8(name)
+        val target = DirectText.utf8(targetName)
+        return platform.unit {
+            PosixEntriesNative.renameAt(
+                directory = directory.toLong(),
+                name = source.buffer,
+                nameLength = source.length,
+                targetDirectory = targetDirectory.toLong(),
+                targetName = target.buffer,
+                targetLength = target.length,
+                isExclusive = !isReplacing,
+            )
+        }
     }
 
     override fun names(directory: Int, limit: Int): Raw<List<String>> = platform
@@ -277,28 +265,6 @@ internal class JniPosixEntries(private val platform: PosixPlatform) : PosixEntri
                 nameLength = text.length,
                 flags = flags,
                 mode = mode,
-            )
-        }
-    }
-
-    private fun renamed(
-        directory: Int,
-        name: String,
-        targetDirectory: Int,
-        targetName: String,
-        isExclusive: Boolean,
-    ): Raw<Unit> {
-        val source = DirectText.utf8(name)
-        val target = DirectText.utf8(targetName)
-        return platform.unit {
-            PosixEntriesNative.renameAt(
-                directory = directory.toLong(),
-                name = source.buffer,
-                nameLength = source.length,
-                targetDirectory = targetDirectory.toLong(),
-                targetName = target.buffer,
-                targetLength = target.length,
-                isExclusive = isExclusive,
             )
         }
     }

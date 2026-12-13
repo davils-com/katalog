@@ -64,14 +64,15 @@ public class DiskFile internal constructor(spot: Spot) : Entry(spot) {
     }
 
     /**
-     * Moves the file to [target] with one atomic rename: `moveTo(target) { overwrite() }`.
+     * Moves the file to [target] atomically, as [MoveOptions] describes: `moveTo(target) { overwrite() }`.
      *
      * @param target where the file goes.
      * @param options declares whether an existing target is replaced, whether a move across file stores may copy
      * and whether missing parents are created.
      * @return [target].
      * @throws FileException if the file is missing, the target exists without `overwrite()`, the target lies on another
-     * file store without `allowCopy()`, or the move fails, with [FileOperation.Move].
+     * file store without `allowCopy()`, the file system cannot move it without replacing, with
+     * [FileError.Unsupported], or the move fails, with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun moveTo(target: DiskFile, options: MoveOptions.() -> Unit = {}): DiskFile {
@@ -81,12 +82,14 @@ public class DiskFile internal constructor(spot: Spot) : Entry(spot) {
     }
 
     /**
-     * Renames the file within its directory, atomically and without replacing an existing entry.
+     * Renames the file within its directory, atomically and without replacing an existing entry, as
+     * [MoveOptions] describes for a move without `overwrite()`.
      *
      * @param name the new name, a single name without a separator.
      * @return the handle of the renamed file.
      * @throws FileException if [name] is no valid name, with [FileError.InvalidPath], if an entry of that name exists,
-     * with [FileError.AlreadyExists], or if the rename fails, all with [FileOperation.Move].
+     * with [FileError.AlreadyExists], if the file system cannot rename it without replacing, with
+     * [FileError.Unsupported], or if the rename fails, all with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun renameTo(name: String): DiskFile = DiskFile(spot.renamedTo(name))

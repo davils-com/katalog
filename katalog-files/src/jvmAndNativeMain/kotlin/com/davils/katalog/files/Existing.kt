@@ -30,8 +30,10 @@ public enum class Existing {
     Replace,
 
     /**
-     * Fail with [FileError.AlreadyExists] and leave the file as it is; the check and the write are one rename of the
-     * operating system, so no other writer slips in between.
+     * Fail with [FileError.AlreadyExists] and leave the file as it is; the check and the write are one call of the
+     * operating system that refuses an existing entry, a rename without replacing or a hard link as [MoveOptions]
+     * describes, so no other writer slips in between. Where the file system can do neither, the write fails with
+     * [FileError.Unsupported].
      *
      * @since 2.0.0
      */

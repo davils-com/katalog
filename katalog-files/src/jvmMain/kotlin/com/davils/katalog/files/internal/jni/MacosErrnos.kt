@@ -51,6 +51,7 @@ internal object MacosErrnos {
         denied = EACCES,
         badDescriptor = EBADF,
         readOnly = EROFS,
+        linkRefusals = setOf(EPERM, ENOTSUP, EOPNOTSUPP, EXDEV),
         errors = mapOf(
             ENOENT to FileError.NotFound,
             EEXIST to FileError.AlreadyExists,

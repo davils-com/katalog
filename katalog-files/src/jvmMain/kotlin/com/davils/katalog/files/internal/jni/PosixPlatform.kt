@@ -22,7 +22,9 @@ import com.davils.knot.platform.HostSystem
 private const val MAX_RETRIES: Int = 64
 
 internal class PosixPlatform(val errnos: Errnos, system: HostSystem) {
-    val isRenameFallback: Boolean = system == HostSystem.Linux
+    private val refusedFlags: Set<Int> = setOf(errnos.invalid, errnos.noCall)
+
+    val renameRefusals: Set<Int> = refusedFlags.takeIf { system == HostSystem.Linux }.orEmpty()
 
     val isFullSync: Boolean = system == HostSystem.MacOs
 

@@ -646,6 +646,7 @@ public final class com/davils/katalog/files/FilesCapabilities {
 	public final fun getHasDosAttributes ()Z
 	public final fun getHasPosixAttributes ()Z
 	public fun hashCode ()I
+	public final fun isAccessConfined ()Z
 	public final fun isConfined ()Z
 	public final fun isNativeWatch ()Z
 	public fun toString ()Ljava/lang/String;

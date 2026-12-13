@@ -43,7 +43,11 @@ import platform.posix.AT_REMOVEDIR
 import platform.posix.AT_SYMLINK_NOFOLLOW
 import platform.posix.EACCES
 import platform.posix.EINVAL
+import platform.posix.ENOTSUP
+import platform.posix.EOPNOTSUPP
+import platform.posix.EPERM
 import platform.posix.EROFS
+import platform.posix.EXDEV
 import platform.posix.F_OK
 import platform.posix.O_APPEND
 import platform.posix.O_CLOEXEC
@@ -95,6 +99,10 @@ internal object MacosEntries : PosixEntries {
     )
 
     private val deniedAccess: Set<Int> = setOf(EACCES, EROFS)
+
+    override val renameRefusals: Set<Int> = emptySet()
+
+    override val linkRefusals: Set<Int> = setOf(EPERM, ENOTSUP, EOPNOTSUPP, EXDEV)
 
     override fun openDirectory(path: String): Raw<Int> = opened(AT_FDCWD, path, DIRECTORY_FLAGS, mode = 0)
 

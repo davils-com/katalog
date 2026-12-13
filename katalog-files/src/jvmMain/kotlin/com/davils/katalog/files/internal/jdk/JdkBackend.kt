@@ -28,6 +28,7 @@ import com.davils.katalog.files.internal.disk.FileBackend
 import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.WatchHandle
 import com.davils.katalog.files.internal.disk.WatchLimits
+import com.davils.katalog.files.internal.disk.valueOrNull
 import com.davils.katalog.files.toFilePath
 import com.davils.katalog.files.toNioPath
 import com.davils.knot.platform.Host
@@ -45,13 +46,16 @@ private const val TEMPORARY_PROPERTY: String = "java.io.tmpdir"
 internal object JdkBackend : FileBackend {
     override val style: PathStyle = PathStyle.Windows.takeUnless { JdkViews.isDefaultPosix } ?: PathStyle.Posix
 
-    override val capabilities: FilesCapabilities = FilesCapabilities(
-        backend = FilesBackend.Jdk,
-        isConfined = false,
-        hasPosixAttributes = JdkViews.isDefaultPosix,
-        hasDosAttributes = !JdkViews.isDefaultPosix,
-        isNativeWatch = Host.current.system != HostSystem.MacOs,
-    )
+    override val capabilities: FilesCapabilities by lazy {
+        FilesCapabilities(
+            backend = FilesBackend.Jdk,
+            isAccessConfined = JdkViews.hasSecureStreams(probes()),
+            isConfined = false,
+            hasPosixAttributes = JdkViews.isDefaultPosix,
+            hasDosAttributes = !JdkViews.isDefaultPosix,
+            isNativeWatch = Host.current.system != HostSystem.MacOs,
+        )
+    }
 
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = JdkFailures.attempted {
         val nio = path.toNioPath()
@@ -94,4 +98,10 @@ internal object JdkBackend : FileBackend {
 
     override fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> =
         JdkFailures.attemptedRaw { JdkWatch.opened(path.toNioPath(), isRecursive, limits) }
+
+    private fun probes(): List<Path> {
+        val temporary = listOfNotNull(System.getProperty(TEMPORARY_PROPERTY))
+        val parsed = temporary.mapNotNull { text -> JdkFailures.attempted { Path.of(text) }.valueOrNull() }
+        return parsed + FileSystems.getDefault().rootDirectories
+    }
 }

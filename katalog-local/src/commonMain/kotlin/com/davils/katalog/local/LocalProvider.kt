@@ -62,10 +62,17 @@ import kotlin.time.Duration
  * relative to an open handle of the root and a directory swapped for a link while an operation runs never redirects
  * it. A link is followed only as [SymbolicLinkPolicy] allows: the provider reads it, resolves its target itself
  * against the root and refuses one that leaves the root with [FileFailure.ConfinementBreach]; every error of that
- * check refuses the operation. How far the backend of the disk confines the creation of entries tells
- * [FilesCapabilities.isConfined][com.davils.katalog.files.FilesCapabilities.isConfined]: the backends of POSIX and
- * Windows, natively and on the JVM with the native library of `katalog-files`, do; `java.nio` of the JDK, which
- * the JVM falls back to without that library, resolves paths as texts.
+ * check refuses the operation. The provider runs only on a disk whose backend confines access below the root,
+ * [FilesCapabilities.isAccessConfined][com.davils.katalog.files.FilesCapabilities.isAccessConfined]: the backends of
+ * POSIX and Windows, natively and on the JVM with the native library of `katalog-files`, and `java.nio` of the JDK,
+ * which the JVM falls back to without that library, on Linux and macOS through its `SecureDirectoryStream`. On
+ * Windows the JDK resolves every path as text, so without the native library the provider refuses every operation
+ * there with [FileFailure.Unsupported] and logs that once, as katalog 1.x did. How far the backend confines the
+ * creation of entries as well tells
+ * [FilesCapabilities.isConfined][com.davils.katalog.files.FilesCapabilities.isConfined]: under the JDK, directories
+ * and links are created by path, and so are the steps of a move that does not overwrite, which links a file into place,
+ * reserves the target of a directory before it renames the directory over it and creates a link anew, as `MoveOptions`
+ * of `katalog-files` describes.
  *
  * A write of a whole file is staged next to its target in a file named by `ReservedNames.staging`, created for its
  * owner only on POSIX, flushed, renamed over the target and, under [Durability.Durable], followed by a flush of the
@@ -86,9 +93,10 @@ import kotlin.time.Duration
  *
  * The provider logs to the child `local` of the logger of [LocalProviderConfiguration.logging]: the first fallback from
  * the native watcher to polling, a watcher that is opened, refused or stops, the first lock of the operating system
- * that fails to release and the close of the provider. It never logs a path or a name of a file, and it never logs
- * under a lock; a logger that throws is contained and counted in [loggingFailures], but a `VirtualMachineError` or a
- * cancellation of the logger is not contained, and a lock is always released before its failure is logged.
+ * that fails to release, the first refusal of a disk that does not confine access and the close of the provider. It
+ * never logs a path or a name of a file, and it never logs under a lock; a logger that throws is contained and counted
+ * in [loggingFailures], but a `VirtualMachineError` or a cancellation of the logger is not contained, and a lock is
+ * always released before its failure is logged.
  *
  * Paths of a `file:` scheme carry the drive or the share as their first name; a local provider serves the names
  * below its own root only, so a mount of the whole disk is a provider rooted at `/` on POSIX and one provider per
@@ -119,6 +127,7 @@ public class LocalProvider internal constructor(
         configuration = configuration,
         platform = platform,
         staging = staging,
+        log = log,
     )
     private val streams = OpenResources(LocalLimits.MAX_OPEN_STREAMS)
     private val locks = LocalLocks(log)

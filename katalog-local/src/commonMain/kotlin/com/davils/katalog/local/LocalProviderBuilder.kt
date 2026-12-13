@@ -62,7 +62,9 @@ public class LocalProviderBuilder internal constructor() : ValidatingBuilder<Loc
     public var durability: Durability = Durability.Durable
 
     /**
-     * Which watcher reports the changes below the root; [WatcherPreference.Native] by default.
+     * Which watcher reports the changes below the root; [WatcherPreference.Native] by default. No watcher lets the
+     * provider run on a disk that does not confine access: on Windows it needs the native library of `katalog-files`
+     * on the JVM whatever this says.
      *
      * @since 1.0.0
      */

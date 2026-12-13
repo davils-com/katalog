@@ -189,7 +189,8 @@ public suspend fun Disk.copy(from: FilePath, to: FilePath, options: CopyOptions.
 }
 
 /**
- * Moves the entry at [from] to [to] with one atomic rename, whatever its type: `disk.move(from, to) { overwrite() }`.
+ * Moves the entry at [from] to [to] with one atomic rename, whatever its type, as [MoveOptions] describes:
+ * `disk.move(from, to) { overwrite() }`.
  *
  * @param from the source.
  * @param to the target.

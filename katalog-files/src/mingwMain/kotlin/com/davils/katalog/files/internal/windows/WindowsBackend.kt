@@ -65,6 +65,7 @@ internal object WindowsBackend : FileBackend {
 
     override val capabilities: FilesCapabilities = FilesCapabilities(
         backend = FilesBackend.Windows,
+        isAccessConfined = true,
         isConfined = true,
         hasPosixAttributes = false,
         hasDosAttributes = true,

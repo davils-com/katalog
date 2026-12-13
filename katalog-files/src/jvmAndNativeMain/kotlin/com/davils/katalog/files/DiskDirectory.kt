@@ -121,14 +121,15 @@ public open class DiskDirectory internal constructor(spot: Spot) : Entry(spot) {
     }
 
     /**
-     * Moves the directory to [target] with one atomic rename: `moveTo(target) { allowCopy() }`.
+     * Moves the directory to [target] atomically, as [MoveOptions] describes: `moveTo(target) { allowCopy() }`.
      *
      * @param target where the directory goes.
      * @param options declares whether an existing empty target is replaced, whether a move across file stores may copy
      * and whether missing parents are created.
      * @return [target].
      * @throws FileException if the directory is missing, the target exists without `overwrite()` or is not empty, the
-     * target lies on another file store without `allowCopy()`, or the move fails, with [FileOperation.Move].
+     * target lies on another file store without `allowCopy()`, the backend cannot move a directory without replacing,
+     * with [FileError.Unsupported], or the move fails, with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun moveTo(target: DiskDirectory, options: MoveOptions.() -> Unit = {}): DiskDirectory {
@@ -138,12 +139,14 @@ public open class DiskDirectory internal constructor(spot: Spot) : Entry(spot) {
     }
 
     /**
-     * Renames the directory within its parent, atomically and without replacing an existing entry.
+     * Renames the directory within its parent, atomically and without replacing an existing entry, as
+     * [MoveOptions] describes for a move without `overwrite()`.
      *
      * @param name the new name, a single name without a separator.
      * @return the handle of the renamed directory.
      * @throws FileException if [name] is no valid name, with [FileError.InvalidPath], if an entry of that name exists,
-     * with [FileError.AlreadyExists], or if the rename fails, all with [FileOperation.Move].
+     * with [FileError.AlreadyExists], if the file system cannot rename it without replacing, with
+     * [FileError.Unsupported], or if the rename fails, all with [FileOperation.Move].
      * @since 2.0.0
      */
     public suspend fun renameTo(name: String): DiskDirectory = DiskDirectory(spot.renamedTo(name))
@@ -174,8 +177,10 @@ public open class DiskDirectory internal constructor(spot: Spot) : Entry(spot) {
      * Inside, a path with `..`, an absolute path and a symbolic link on the way fail with
      * [FileError.ConfinementBreach] or [FileError.LinkLoop], and reads do not follow a link at the last name either.
      * The directory itself is opened without following a link at its last name. [Disk.capabilities] tells with
-     * [FilesCapabilities.isConfined] whether the backend creates entries relative to the open directory too. The
-     * handles of the block fail with [FileError.Closed] once it returns.
+     * [FilesCapabilities.isAccessConfined] whether the backend resolves relative to the open directory at all, which
+     * the JDK on Windows does not: it resolves every path inside the block as text. [FilesCapabilities.isConfined]
+     * tells whether it creates entries relative to the open directory too. The handles of the block fail with
+     * [FileError.Closed] once it returns.
      *
      * ```kotlin
      * uploads.confined { root ->

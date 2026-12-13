@@ -42,8 +42,9 @@ private fun storeNamed(name: String): FileStore = FileStore(
     unallocatedSpace = FREE,
 )
 
-private fun capabilities(isConfined: Boolean): FilesCapabilities = FilesCapabilities(
+private fun capabilities(isConfined: Boolean, isAccessConfined: Boolean = true): FilesCapabilities = FilesCapabilities(
     backend = FilesBackend.Jdk,
+    isAccessConfined = isAccessConfined,
     isConfined = isConfined,
     hasPosixAttributes = true,
     hasDosAttributes = false,
@@ -87,6 +88,8 @@ class ValueEqualityTest : FunSpec({
             capabilities(isConfined = true) shouldBe capabilities(isConfined = true)
             capabilities(isConfined = true).hashCode() shouldBe capabilities(isConfined = true).hashCode()
             capabilities(isConfined = true) shouldNotBe capabilities(isConfined = false)
+            capabilities(isConfined = false) shouldNotBe capabilities(isConfined = false, isAccessConfined = false)
+            capabilities(isConfined = false, isAccessConfined = false).toString() shouldContain "isAccessConfined=false"
             capabilities(isConfined = true).equals(TEXT) shouldBe false
         }
     }

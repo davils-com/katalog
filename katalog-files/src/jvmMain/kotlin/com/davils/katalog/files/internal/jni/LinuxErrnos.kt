@@ -50,6 +50,7 @@ internal object LinuxErrnos {
         denied = EACCES,
         badDescriptor = EBADF,
         readOnly = EROFS,
+        linkRefusals = setOf(EPERM, EOPNOTSUPP, EXDEV),
         errors = mapOf(
             ENOENT to FileError.NotFound,
             EEXIST to FileError.AlreadyExists,

@@ -18,6 +18,7 @@ package com.davils.katalog.files.internal.jdk
 
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.internal.disk.Raw
+import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import java.io.IOException
 import java.nio.channels.ClosedChannelException
@@ -79,6 +80,35 @@ internal object JdkFailures {
         "Operation not permitted" to FileError.AccessDenied,
         "Directory not empty" to FileError.NotEmpty,
     )
+
+    private val linkFailures: Set<FileError> = setOf(
+        FileError.AlreadyExists,
+        FileError.NotFound,
+        FileError.NotDirectory,
+        FileError.CrossDevice,
+        FileError.NoSpace,
+        FileError.ReadOnlyStore,
+        FileError.NameTooLong,
+        FileError.LinkLoop,
+        FileError.Busy,
+    )
+
+    fun linkFailureOf(exception: Exception): FileError {
+        val error = of(exception)
+        val isKept = error in linkFailures || exception is AccessDeniedException || exception is SecurityException
+        return error.takeIf { isKept } ?: FileError.Unsupported
+    }
+
+    fun linked(action: () -> Unit): Raw<Unit> = try {
+        action()
+        done
+    } catch (expected: IOException) {
+        linkFailureOf(expected).failed()
+    } catch (expected: SecurityException) {
+        linkFailureOf(expected).failed()
+    } catch (expected: UnsupportedOperationException) {
+        linkFailureOf(expected).failed()
+    }
 
     fun of(exception: Exception): FileError {
         val reason = (exception as? FileSystemException)?.reason

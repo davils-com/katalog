@@ -43,7 +43,10 @@ import kotlinx.cinterop.toKString
 import platform.posix.EACCES
 import platform.posix.EINVAL
 import platform.posix.ENOSYS
+import platform.posix.EOPNOTSUPP
+import platform.posix.EPERM
 import platform.posix.EROFS
+import platform.posix.EXDEV
 import platform.posix.F_OK
 import platform.posix.O_APPEND
 import platform.posix.O_CLOEXEC
@@ -85,6 +88,10 @@ internal object LinuxEntries : PosixEntries {
         AccessMode.Execute to X_OK,
     )
     private val deniedAccess: Set<Int> = setOf(EACCES, EROFS)
+
+    override val renameRefusals: Set<Int> = setOf(EINVAL, ENOSYS)
+
+    override val linkRefusals: Set<Int> = setOf(EPERM, EOPNOTSUPP, EXDEV)
 
     override fun openDirectory(path: String): Raw<Int> = opened(LinuxCalls.AT_FDCWD, path, DIRECTORY_FLAGS, mode = 0)
 
@@ -150,10 +157,7 @@ internal object LinuxEntries : PosixEntries {
         isReplacing: Boolean
     ): Raw<Unit> {
         val flags = LinuxCalls.RENAME_NOREPLACE.takeUnless { isReplacing } ?: LinuxCalls.NONE
-        val renamed = renamed(directory, name, targetDirectory, targetName, flags)
-        val isUnsupported = renamed is Raw.Failed && (renamed.code == EINVAL || renamed.code == ENOSYS) && !isReplacing
-        if (!isUnsupported) return renamed
-        return checkedRename(directory, name, targetDirectory, targetName)
+        return renamed(directory, name, targetDirectory, targetName, flags)
     }
 
     override fun names(directory: Int, limit: Int): Raw<List<String>> {
@@ -257,12 +261,6 @@ internal object LinuxEntries : PosixEntries {
                 flags,
             )
         }) { }
-    }
-
-    private fun checkedRename(directory: Int, name: String, targetDirectory: Int, targetName: String): Raw<Unit> {
-        val existing = statAt(targetDirectory, targetName, isFollowingLinks = false)
-        if (existing is Raw.Ok) return FileError.AlreadyExists.failed()
-        return renamed(directory, name, targetDirectory, targetName, LinuxCalls.NONE)
     }
 
     private fun changedWithoutFlags(directory: Int, name: String, mode: Int, isFollowingLinks: Boolean): Raw<Unit> {

@@ -35,11 +35,15 @@ private const val STOPPED: String = "A watcher of the disk failed and stopped re
 private const val LOCK_RELEASE_FAILED: String =
     "A lock of the disk could not be released; later failures of locks of this provider are not logged"
 private const val CLOSED: String = "A provider of the local disk was closed"
+private const val UNCONFINED: String =
+    "The disk does not confine access below the root, so every operation of this provider is refused; later " +
+        "refusals are not logged"
 
 internal class LocalLog(settings: FileSystemLogging) {
     private val writer: LogWriter = LogWriter(settings)
     private val lockRelease: AtomicBoolean? = writer.onceOrNull()
     private val fallback: AtomicBoolean? = writer.onceOrNull()
+    private val unconfined: AtomicBoolean? = writer.onceOrNull()
 
     val failureCount: Long get() = writer.failureCount
 
@@ -78,6 +82,13 @@ internal class LocalLog(settings: FileSystemLogging) {
         writer.writeOnce(lockRelease, LogLevel.Warn) {
             field(name = HOST_FAILURE_KEY, value = failure.name)
             LOCK_RELEASE_FAILED
+        }
+    }
+
+    fun unconfinedDisk(system: HostSystem) {
+        writer.writeOnce(unconfined, LogLevel.Warn) {
+            field(name = SYSTEM_KEY, value = system.name)
+            UNCONFINED
         }
     }
 

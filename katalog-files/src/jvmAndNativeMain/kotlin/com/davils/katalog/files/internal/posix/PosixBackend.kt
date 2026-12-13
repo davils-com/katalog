@@ -48,6 +48,7 @@ internal class PosixBackend(
 
     override val capabilities: FilesCapabilities = FilesCapabilities(
         backend = kind,
+        isAccessConfined = true,
         isConfined = true,
         hasPosixAttributes = true,
         hasDosAttributes = false,

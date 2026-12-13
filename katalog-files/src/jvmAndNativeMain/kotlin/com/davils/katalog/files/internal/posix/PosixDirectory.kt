@@ -132,7 +132,7 @@ internal class PosixDirectory(private val api: PosixApi, val descriptor: Int) : 
     override fun delete(name: String, isDirectory: Boolean): Raw<Unit> = entries.unlinkAt(descriptor, name, isDirectory)
 
     override fun rename(name: String, target: DirectoryHandle, targetName: String, isReplacing: Boolean): Raw<Unit> =
-        entries.renameAt(
+        PosixRenames(entries).renamed(
             directory = descriptor,
             name = name,
             targetDirectory = (target as PosixDirectory).descriptor,

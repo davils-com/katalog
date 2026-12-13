@@ -17,8 +17,12 @@
 package com.davils.katalog.files.internal.jdk
 
 import com.davils.katalog.files.FileError
+import com.davils.katalog.files.internal.disk.errorOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.io.IOException
+import java.nio.file.AccessDeniedException
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.FileSystemException
 import java.nio.file.NoSuchFileException
 
@@ -47,6 +51,28 @@ class JdkFailuresTest : FunSpec({
 
         test("falls back to a generic failure for an unknown type") {
             JdkFailures.of(IllegalStateException(FILE)) shouldBe FileError.Failed
+        }
+    }
+
+    context("mapping the failure of a hard link") {
+        test("keeps what tells about the target and refuses what tells that links are not possible") {
+            JdkFailures.linkFailureOf(FileAlreadyExistsException(FILE)) shouldBe FileError.AlreadyExists
+            JdkFailures.linkFailureOf(NoSuchFileException(FILE)) shouldBe FileError.NotFound
+            JdkFailures.linkFailureOf(AccessDeniedException(FILE)) shouldBe FileError.AccessDenied
+            JdkFailures.linkFailureOf(SecurityException(FILE)) shouldBe FileError.AccessDenied
+            JdkFailures.linkFailureOf(reasoned("Invalid cross-device link")) shouldBe FileError.CrossDevice
+            JdkFailures.linkFailureOf(reasoned("Operation not permitted")) shouldBe FileError.Unsupported
+            JdkFailures.linkFailureOf(reasoned("Too many links")) shouldBe FileError.Unsupported
+            JdkFailures.linkFailureOf(UnsupportedOperationException(FILE)) shouldBe FileError.Unsupported
+        }
+
+        test("links once and turns every thrown failure into its error") {
+            JdkFailures.linked { }.errorOrNull() shouldBe null
+            JdkFailures.linked { throw FileAlreadyExistsException(FILE) }.errorOrNull() shouldBe FileError.AlreadyExists
+            JdkFailures.linked { throw IOException(FILE) }.errorOrNull() shouldBe FileError.Unsupported
+            JdkFailures.linked { throw SecurityException(FILE) }.errorOrNull() shouldBe FileError.AccessDenied
+            JdkFailures.linked { throw UnsupportedOperationException(FILE) }.errorOrNull() shouldBe
+                FileError.Unsupported
         }
     }
 })

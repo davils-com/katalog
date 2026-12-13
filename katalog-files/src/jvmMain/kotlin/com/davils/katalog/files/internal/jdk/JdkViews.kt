@@ -18,12 +18,14 @@ package com.davils.katalog.files.internal.jdk
 
 import com.davils.katalog.files.internal.disk.OpenRequest
 import com.davils.katalog.files.internal.disk.Raw
+import com.davils.katalog.files.internal.disk.valueOrNull
 import java.nio.file.CopyOption
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.OpenOption
 import java.nio.file.Path
+import java.nio.file.SecureDirectoryStream
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.BasicFileAttributes
@@ -63,6 +65,13 @@ internal class JdkViews(private val directory: Path) {
         private val FOLLOW: Array<LinkOption> = emptyArray()
 
         val isDefaultPosix: Boolean get() = POSIX_VIEW in FileSystems.getDefault().supportedFileAttributeViews()
+
+        fun hasSecureStreams(candidates: List<Path>): Boolean =
+            candidates.firstNotNullOfOrNull { candidate -> isSecureStream(candidate).valueOrNull() } == true
+
+        fun isSecureStream(directory: Path): Raw<Boolean> = JdkFailures.attempted {
+            Files.newDirectoryStream(directory).use { stream -> stream is SecureDirectoryStream<*> }
+        }
 
         fun linkOptions(isFollowingLinks: Boolean): Array<LinkOption> = FOLLOW.takeIf { isFollowingLinks } ?: NOFOLLOW
 

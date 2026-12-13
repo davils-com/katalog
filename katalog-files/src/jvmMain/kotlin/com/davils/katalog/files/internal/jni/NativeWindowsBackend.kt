@@ -42,6 +42,7 @@ internal object NativeWindowsBackend : FileBackend {
 
     override val capabilities: FilesCapabilities = FilesCapabilities(
         backend = FilesBackend.JdkWithNative,
+        isAccessConfined = true,
         isConfined = true,
         hasPosixAttributes = false,
         hasDosAttributes = true,
