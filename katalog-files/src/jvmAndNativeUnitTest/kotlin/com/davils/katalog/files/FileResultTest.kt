@@ -48,6 +48,20 @@ class FileResultTest : FunSpec({
             failure().message.orEmpty() shouldStartWith "Read failed with NotFound."
         }
 
+        test("shows the code of the operating system only for a failure of another kind") {
+            val failed = failure(FileError.Failed)
+            val failedWithout = FileException(
+                error = FileError.Failed,
+                path = null,
+                operation = FileOperation.Read,
+                systemCode = null,
+            )
+
+            failed.message.orEmpty() shouldStartWith "Read failed with Failed (system code 2)."
+            failedWithout.message.orEmpty() shouldStartWith "Read failed with Failed."
+            failure().message.orEmpty() shouldNotContain "system code"
+        }
+
         test("has a remedy for every error during every operation") {
             FileError.entries.forEach { error ->
                 FileOperation.entries.forEach { operation ->

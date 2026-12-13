@@ -27,8 +27,8 @@ import com.davils.kore.core.text.SafeText
  *
  * Every operation of a [Disk] and its handles throws it, except for a cancellation of the calling coroutine and an
  * argument a caller got wrong, such as a range outside an array. The message names the operation, the error and the
- * path, which it shows escaped and shortened through `SafeText` of Kore, followed by the [remedy]; it never shows
- * content. Code that prefers results wraps the call in [attempt].
+ * path, which it shows escaped and shortened through `SafeText` of Kore, and for [FileError.Failed] the
+ * [systemCode], followed by the [remedy]; it never shows content. Code that prefers results wraps the call in [attempt].
  *
  * @property error why the operation failed; a `when` over it is exhaustive.
  * @property path the path the failure belongs to, or `null` when it belongs to no single path.
@@ -42,7 +42,7 @@ public class FileException internal constructor(
     public val path: FilePath?,
     public val operation: FileOperation,
     public val systemCode: Int?,
-) : Exception(messageOf(error = error, path = path, operation = operation)) {
+) : Exception(messageOf(error = error, path = path, operation = operation, systemCode = systemCode)) {
     /**
      * What a caller can do about the failure: one constant English sentence for each error and operation.
      *
@@ -54,7 +54,9 @@ public class FileException internal constructor(
     public val remedy: String get() = Remedies.of(error = error, operation = operation)
 }
 
-private fun messageOf(error: FileError, path: FilePath?, operation: FileOperation): String {
+private fun messageOf(error: FileError, path: FilePath?, operation: FileOperation, systemCode: Int?): String {
     val shownPath = path?.let { found -> " of ${SafeText.quoted(found.toString())}" }.orEmpty()
-    return "$operation$shownPath failed with $error. ${Remedies.of(error = error, operation = operation)}"
+    val failedCode = systemCode?.takeIf { error == FileError.Failed }
+    val shownCode = failedCode?.let { code -> " (system code $code)" }.orEmpty()
+    return "$operation$shownPath failed with $error$shownCode. ${Remedies.of(error = error, operation = operation)}"
 }
