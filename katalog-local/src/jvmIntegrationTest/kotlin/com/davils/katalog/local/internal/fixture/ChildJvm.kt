@@ -20,15 +20,23 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.exists
+import kotlin.io.path.readText
 
 private const val POLL_MILLIS: Long = 20
 private const val WAIT_MILLIS: Long = 30_000
+private const val OUTPUT: String = "output"
 
 internal class ChildJvm(private val process: Process, private val marker: Path) : AutoCloseable {
     fun awaitMarker(): Boolean {
         val deadline = System.currentTimeMillis() + WAIT_MILLIS
         while (!marker.exists() && process.isAlive && System.currentTimeMillis() < deadline) Thread.sleep(POLL_MILLIS)
         return marker.exists()
+    }
+
+    fun output(): String {
+        val output = marker.resolveSibling(OUTPUT)
+        if (!output.exists()) return ""
+        return output.readText()
     }
 
     fun kill() {
@@ -56,7 +64,7 @@ internal class ChildJvm(private val process: Process, private val marker: Path) 
             )
             val builder = ProcessBuilder(command)
             builder.redirectErrorStream(true)
-            builder.redirectOutput(marker.resolveSibling("output").toFile())
+            builder.redirectOutput(marker.resolveSibling(OUTPUT).toFile())
             return ChildJvm(builder.start(), marker)
         }
     }

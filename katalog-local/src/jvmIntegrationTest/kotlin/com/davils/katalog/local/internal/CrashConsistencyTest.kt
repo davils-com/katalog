@@ -20,6 +20,7 @@ import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.local.internal.fixture.ChildJvm
 import com.davils.katalog.local.internal.fixture.Disks
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -41,7 +42,7 @@ class CrashConsistencyTest : FunSpec({
             root.resolve(NAME).writeText(OLD)
 
             ChildJvm.start("staged", root, NAME).use { child ->
-                child.awaitMarker() shouldBe true
+                withClue({ child.output() }) { child.awaitMarker() shouldBe true }
                 child.kill()
             }
 
@@ -59,7 +60,7 @@ class CrashConsistencyTest : FunSpec({
 
             repeat(KILLS) {
                 ChildJvm.start("rewriting", root, NAME).use { child ->
-                    child.awaitMarker() shouldBe true
+                    withClue({ child.output() }) { child.awaitMarker() shouldBe true }
                     delay(150.milliseconds)
                     child.kill()
                 }

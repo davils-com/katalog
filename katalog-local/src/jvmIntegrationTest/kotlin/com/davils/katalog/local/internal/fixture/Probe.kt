@@ -18,6 +18,7 @@ package com.davils.katalog.local.internal.fixture
 
 import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.local.LocalProvider
 import com.davils.katalog.local.internal.fixture.Disks.written
 import kotlinx.coroutines.awaitCancellation
@@ -55,29 +56,34 @@ internal object Probe {
             mark(marker, "staged")
             awaitCancellation()
         }
-        provider.write(
+        val written = provider.write(
             path = RelativePath.parse(name),
             chunks = content,
             mode = WriteMode.Replace,
             maxSize = CONTENT_BYTES.toLong(),
         )
+        succeeded(written, "the staged write")
     }
 
     private suspend fun rewriting(provider: LocalProvider, name: String, marker: Path) {
         var round = 0
         while (round >= 0) {
             val letter = 'B'.takeIf { round % 2 == 1 } ?: 'A'
-            provider.written(name, letter.toString().repeat(CONTENT_BYTES))
+            succeeded(provider.written(name, letter.toString().repeat(CONTENT_BYTES)), "a rewrite")
             if (round == 0) mark(marker, "rewriting")
             round += 1
         }
     }
 
     private suspend fun locked(provider: LocalProvider, name: String, marker: Path) {
-        provider.written(name, "lock")
-        provider.lock(RelativePath.parse(name), isShared = false, timeout = 5.seconds)
+        succeeded(provider.written(name, "lock"), "the write of the lock")
+        succeeded(provider.lock(RelativePath.parse(name), isShared = false, timeout = 5.seconds), "the lock")
         mark(marker, "locked")
         awaitCancellation()
+    }
+
+    private fun succeeded(result: ProviderResult<*>, what: String) {
+        check(result is ProviderResult.Success) { "$what failed with $result" }
     }
 
     private suspend fun mark(marker: Path, text: String) {

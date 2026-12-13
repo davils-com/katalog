@@ -22,6 +22,7 @@ import com.davils.katalog.core.provider.ProviderLock
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.local.internal.fixture.ChildJvm
 import com.davils.katalog.local.internal.fixture.Disks
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -39,7 +40,7 @@ class ProcessLockTest : FunSpec({
             val provider = Disks.provider(root)
 
             ChildJvm.start("locked", root, NAME).use { child ->
-                child.awaitMarker() shouldBe true
+                withClue({ child.output() }) { child.awaitMarker() shouldBe true }
 
                 provider.lock(path, isShared = false, timeout = 300.milliseconds) shouldBe
                     ProviderResult.Failure(FileFailure.Locked)
