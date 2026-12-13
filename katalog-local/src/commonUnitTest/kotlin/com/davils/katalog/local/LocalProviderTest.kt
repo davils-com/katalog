@@ -27,6 +27,7 @@ import com.davils.katalog.files.info
 import com.davils.katalog.files.infoOrNull
 import com.davils.katalog.files.permissions
 import com.davils.katalog.files.setPermissions
+import com.davils.katalog.files.setReadOnly
 import com.davils.katalog.files.write
 import com.davils.katalog.local.fixture.HELLO
 import com.davils.katalog.local.fixture.NOTES
@@ -47,6 +48,7 @@ private val ONE: RelativePath = RelativePath.parse("one")
 private const val OWNER_READ_EXECUTE: Int = 0x140
 private const val OWNER_ALL: Int = 0x1C0
 
+private const val LOCKED: String = "locked"
 private val STALE: String = ReservedNames.staging("0123456789abcdef0123456789abcdef")
 
 class LocalProviderTest : FunSpec({
@@ -165,18 +167,39 @@ class LocalProviderTest : FunSpec({
 
         test("keeps a stale staging file it cannot remove").config(enabledIf = { isPosix }) {
             scratch { root ->
-                val locked = root.directory("locked")
+                val locked = root.directory(LOCKED)
                 locked.ensureExists()
                 locked.file(STALE).write(HELLO)
                 locked.setPermissions(permissions(OWNER_READ_EXECUTE))
                 val provider = Platforms.provider(root) { stagingGrace = Duration.ZERO }
 
-                val listed = provider.list(RelativePath.parse("locked")).valueOf()
+                val listed = provider.list(RelativePath.parse(LOCKED)).valueOf()
 
                 locked.setPermissions(permissions(OWNER_ALL))
                 listed shouldBe emptyList()
                 locked.file(STALE).infoOrNull() shouldNotBe null
                 provider.close()
+            }
+        }
+
+        test("keeps a stale staging file Windows refuses to delete while it is read-only").config(
+            enabledIf = { !isPosix },
+        ) {
+            scratch { root ->
+                val directory = root.directory(LOCKED)
+                directory.ensureExists()
+                val staged = directory.file(STALE)
+                staged.write(HELLO)
+                staged.setReadOnly(true)
+                val provider = Platforms.provider(root) { stagingGrace = Duration.ZERO }
+
+                val listed = provider.list(RelativePath.parse(LOCKED)).valueOf()
+                val kept = staged.infoOrNull()
+
+                staged.setReadOnly(false)
+                provider.close()
+                listed shouldBe emptyList()
+                kept shouldNotBe null
             }
         }
 
