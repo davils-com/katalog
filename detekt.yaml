@@ -125,7 +125,8 @@ potential-bugs:
   # Tests keep handlers and installations open on purpose, to inspect them after the act. In katalog-files a channel
   # returns the FileLock it takes to the caller, withTempDirectory deletes its directory with the suspending
   # deleteRecursively instead of close, and read { } and write { } hand a buffered wrapper of the handle to `use`
-  # through a named value, which ChainedCallLimit asks for and this rule does not follow.
+  # through a named value, which ChainedCallLimit asks for and this rule does not follow. The locks of katalog-local
+  # keep the channel and the FileLock of a lock open until the caller releases the ProviderLock that owns them.
   MissingUseCall:
     active: true
     excludes:
@@ -149,6 +150,7 @@ potential-bugs:
       - '**/katalog/files/DiskFileReads.kt'
       - '**/katalog/files/DiskFileWrites.kt'
       - '**/katalog/files/FileChannel.kt'
+      - '**/katalog/local/internal/provider/LocalLocks.kt'
   # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
   DontDowncastCollectionTypes:
     active: true

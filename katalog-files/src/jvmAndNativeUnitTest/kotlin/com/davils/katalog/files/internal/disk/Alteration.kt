@@ -23,4 +23,5 @@ internal class Alteration(
     val readSymbolicLink: (String, Raw<String>) -> Raw<String> = { _, read -> read },
     val rename: (String, () -> Raw<Unit>) -> Raw<Unit> = { _, renamed -> renamed() },
     val delete: (String, () -> Raw<Unit>) -> Raw<Unit> = { _, deleted -> deleted() },
+    val sync: (() -> Raw<Unit>) -> Raw<Unit> = { synced -> synced() },
 )

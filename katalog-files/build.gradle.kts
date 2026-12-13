@@ -58,3 +58,9 @@ val publishedRuntime: String = "jvmRuntimeElements-published"
 configurations.matching { configuration -> configuration.name == publishedRuntime }.configureEach {
     extendsFrom(nativeLibraries.get())
 }
+
+val testConfigurations: Set<String> = setOf("jvmAndNativeUnitTestImplementation", "nativeTestImplementation")
+
+configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
+    dependencies.add(project.dependencies.project(":katalog-testing"))
+}

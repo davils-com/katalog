@@ -20,7 +20,7 @@ version: 1
 gradle:
   args: ["--stacktrace"]
 
-# The C++ of katalog-local is configured with CMake and Ninja on every runner and compiled with MSVC and
+# The C++ of katalog-files is configured with CMake and Ninja on every runner and compiled with MSVC and
 # clang-tidy on Windows, in the check as well as on the native runners.
 tools:
   cmake: true
@@ -51,7 +51,7 @@ check:
     tasks:
       - ":katalog-directories:jvmJar"
       - ":katalog-core:jvmJar"
-      - ":katalog-local:jar"
+      - ":katalog-local:jvmJar"
       - ":katalog-archive:jvmJar"
       - ":katalog-web:jvmJar"
       - ":katalog-testing:jvmJar"
@@ -124,21 +124,12 @@ release:
       - path: com/davils/katalog-core
         artifact: katalog-core
         task: ":katalog-core:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/katalog-local-macos-aarch64
-        artifact: katalog-local-macos-aarch64
-        task: ":katalog-local:publishKreateNativeMacosAarch64PublicationToDavilsRepository"
-      - path: com/davils/katalog-local-macos-x86_64
-        artifact: katalog-local-macos-x86_64
-        task: ":katalog-local:publishKreateNativeMacosX86_64PublicationToDavilsRepository"
-      - path: com/davils/katalog-local-windows-x86_64
-        artifact: katalog-local-windows-x86_64
-        task: ":katalog-local:publishKreateNativeWindowsX86_64PublicationToDavilsRepository"
-      - path: com/davils/katalog-local-windows-aarch64
-        artifact: katalog-local-windows-aarch64
-        task: ":katalog-local:publishKreateNativeWindowsAarch64PublicationToDavilsRepository"
+      - path: com/davils/katalog-local-jvm
+        artifact: katalog-local-jvm
+        task: ":katalog-local:publishJvmPublicationToDavilsRepository"
       - path: com/davils/katalog-local
         artifact: katalog-local
-        task: ":katalog-local:publishMavenPublicationToDavilsRepository"
+        task: ":katalog-local:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/katalog-archive-jvm
         artifact: katalog-archive-jvm
         task: ":katalog-archive:publishJvmPublicationToDavilsRepository"
@@ -176,6 +167,7 @@ release:
       - "katalog-core/build/libs/*.jar"
       - "katalog-core/build/libs/*.klib"
       - "katalog-local/build/libs/*.jar"
+      - "katalog-local/build/libs/*.klib"
       - "katalog-archive/build/libs/*.jar"
       - "katalog-archive/build/libs/*.klib"
       - "katalog-web/build/libs/*.jar"

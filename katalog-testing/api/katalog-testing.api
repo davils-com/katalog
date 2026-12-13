@@ -21,6 +21,15 @@ public final class com/davils/katalog/testing/FakeWatchProvider : com/davils/kat
 	public fun watch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/davils/katalog/testing/FilesContract {
+	public fun <init> (Lcom/davils/katalog/testing/FilesScratch;)V
+	public final fun checks ()Ljava/util/List;
+}
+
+public abstract interface class com/davils/katalog/testing/FilesScratch {
+	public abstract fun within (Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/davils/katalog/testing/MemoryProviderFixture : com/davils/katalog/testing/ProviderFixture {
 	public static final field INSTANCE Lcom/davils/katalog/testing/MemoryProviderFixture;
 	public fun provider (Lcom/davils/katalog/testing/ProviderSeed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

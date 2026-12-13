@@ -21,12 +21,14 @@ plugins {
 kreate {
     project {
         description = "Test support for the file system of Katalog: the contract every provider passes, a fake of the " +
-            "watch capability, a writer of valid and hostile ZIP archives and seeds of test data."
+            "watch capability, the contract of the disk of katalog-files, a writer of valid and hostile ZIP archives " +
+            "and seeds of test data."
     }
 }
 
 dependencies {
     commonMainApi(project(":katalog-core"))
     commonMainApi(project(":katalog-archive"))
+    commonMainApi(project(":katalog-files"))
     commonMainApi(libs.kore.testing)
 }

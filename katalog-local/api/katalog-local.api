@@ -20,7 +20,7 @@ public final class com/davils/katalog/local/LocalLimits {
 	public static final field WATCH_BUFFER_BYTES I
 }
 
-public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/core/provider/WritableProvider, com/davils/katalog/core/provider/AppendableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/LinkProvider {
+public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/core/provider/AppendableProvider, com/davils/katalog/core/provider/LinkProvider, com/davils/katalog/core/provider/LockableProvider, com/davils/katalog/core/provider/MovableProvider, com/davils/katalog/core/provider/PermissionProvider, com/davils/katalog/core/provider/WatchableProvider, com/davils/katalog/core/provider/WritableProvider {
 	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createDirectory (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -44,7 +44,6 @@ public final class com/davils/katalog/local/LocalProvider : com/davils/katalog/c
 }
 
 public final class com/davils/katalog/local/LocalProviderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
-	protected fun assemble ()Lcom/davils/katalog/local/LocalProviderConfiguration;
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;

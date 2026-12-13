@@ -1,5 +1,6 @@
 // Klib ABI Dump
 // Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Alias: native => [linuxX64, macosArm64, mingwX64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -285,3 +286,15 @@ final object com.davils.katalog.testing/MemoryProviderFixture : com.davils.katal
 
 final fun com.davils.katalog.testing.archive/zipArchive(kotlin/Function1<com.davils.katalog.testing.archive/ZipArchiveBuilder, kotlin/Unit>): kotlinx.io.bytestring/ByteString // com.davils.katalog.testing.archive/zipArchive|zipArchive(kotlin.Function1<com.davils.katalog.testing.archive.ZipArchiveBuilder,kotlin.Unit>){}[0]
 final suspend fun (com.davils.katalog.core.provider/WritableProvider).com.davils.katalog.testing/seed(com.davils.katalog.testing/ProviderSeed) // com.davils.katalog.testing/seed|seed@com.davils.katalog.core.provider.WritableProvider(com.davils.katalog.testing.ProviderSeed){}[0]
+
+// Targets: [native]
+abstract fun interface com.davils.katalog.testing/FilesScratch { // com.davils.katalog.testing/FilesScratch|null[0]
+    abstract suspend fun within(kotlin.coroutines/SuspendFunction1<com.davils.katalog.files/DiskDirectory, kotlin/Unit>) // com.davils.katalog.testing/FilesScratch.within|within(kotlin.coroutines.SuspendFunction1<com.davils.katalog.files.DiskDirectory,kotlin.Unit>){}[0]
+}
+
+// Targets: [native]
+final class com.davils.katalog.testing/FilesContract { // com.davils.katalog.testing/FilesContract|null[0]
+    constructor <init>(com.davils.katalog.testing/FilesScratch) // com.davils.katalog.testing/FilesContract.<init>|<init>(com.davils.katalog.testing.FilesScratch){}[0]
+
+    final fun checks(): kotlin.collections/List<com.davils.katalog.testing/ProviderCheck> // com.davils.katalog.testing/FilesContract.checks|checks(){}[0]
+}

@@ -42,5 +42,7 @@ internal class AlteredDirectory(
             delegate.rename(name = name, target = unwrapped(target), targetName = targetName, isReplacing = isReplacing)
         }
 
+    override fun sync(): Raw<Unit> = alteration.sync { delegate.sync() }
+
     private fun unwrapped(handle: DirectoryHandle): DirectoryHandle = (handle as? AlteredDirectory)?.delegate ?: handle
 }

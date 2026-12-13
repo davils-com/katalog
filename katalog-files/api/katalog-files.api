@@ -127,6 +127,7 @@ public class com/davils/katalog/files/DiskDirectory : com/davils/katalog/files/E
 	public final fun moveTo (Lcom/davils/katalog/files/DiskDirectory;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun moveTo$default (Lcom/davils/katalog/files/DiskDirectory;Lcom/davils/katalog/files/DiskDirectory;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun renameTo (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun sync (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
 }
 

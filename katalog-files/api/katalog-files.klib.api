@@ -855,6 +855,7 @@ open class com.davils.katalog.files/DiskDirectory : com.davils.katalog.files/Ent
     final suspend fun copyTo(com.davils.katalog.files/DiskDirectory, kotlin/Function1<com.davils.katalog.files/CopyOptions, kotlin/Unit> = ...): com.davils.katalog.files/DiskDirectory // com.davils.katalog.files/DiskDirectory.copyTo|copyTo(com.davils.katalog.files.DiskDirectory;kotlin.Function1<com.davils.katalog.files.CopyOptions,kotlin.Unit>){}[0]
     final suspend fun moveTo(com.davils.katalog.files/DiskDirectory, kotlin/Function1<com.davils.katalog.files/MoveOptions, kotlin/Unit> = ...): com.davils.katalog.files/DiskDirectory // com.davils.katalog.files/DiskDirectory.moveTo|moveTo(com.davils.katalog.files.DiskDirectory;kotlin.Function1<com.davils.katalog.files.MoveOptions,kotlin.Unit>){}[0]
     final suspend fun renameTo(kotlin/String): com.davils.katalog.files/DiskDirectory // com.davils.katalog.files/DiskDirectory.renameTo|renameTo(kotlin.String){}[0]
+    final suspend fun sync() // com.davils.katalog.files/DiskDirectory.sync|sync(){}[0]
     open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.katalog.files/DiskDirectory.equals|equals(kotlin.Any?){}[0]
     open fun hashCode(): kotlin/Int // com.davils.katalog.files/DiskDirectory.hashCode|hashCode(){}[0]
     open fun toString(): kotlin/String // com.davils.katalog.files/DiskDirectory.toString|toString(){}[0]

@@ -43,12 +43,52 @@ operating system with one API on the JVM, Linux, macOS and Windows, with handles
 - `katalog-files`: `FilePath` gains `path("a", "b")`, `/`, `stem`, `extension`, `withExtension`, `relativeTo`,
   `normalized()` and `matches glob("**/*.kt")`. The glob matcher runs in linear time and never builds a regular
   expression from its input.
+- `katalog-files`: `DiskDirectory.sync()` flushes a directory itself, so that the entries created, renamed or deleted
+  in it survive a crash of the operating system; inside `confined { }` it flushes through the open handle, and a
+  file store that cannot flush a directory, such as NTFS, is left as it is.
+- `katalog-testing`: `FilesContract(scratch).checks()` is the essential behaviour of a disk of `katalog-files` as a
+  list of checks, run against the directories a `FilesScratch` hands in: writes, reads and appends, atomic
+  replacement, creating, deleting, copying and moving, the depth of a walk, the confinement against `..` and links,
+  locks, entries for their owner only and the error and remedy of a failure. It exists on the JVM and on
+  Kotlin/Native, and `katalog-files` runs it against every backend.
 
 ### Changed
 
 - Writes replace a file atomically and durably unless `fast()` is asked for, every limit is checked before the work
   starts and every wait for a lock is bounded by `LockPolicy.timeout`.
 - `katalog-files` builds on kotlinx-io 0.9.3 for `Source` and `Sink`.
+- **`katalog-local` is Kotlin Multiplatform** for the JVM, Linux (`linuxX64`), macOS (`macosArm64`) and Windows
+  (`mingwX64`), without `wasmJs`, and works entirely through the public API of `katalog-files`: the root is opened as
+  a `DiskDirectory`, every operation runs in `confined { }` below it, writes are staged next to their target, flushed,
+  renamed and, under `Durability.Durable`, followed by `DiskDirectory.sync()`, appends open a channel for appending,
+  locks are locks of the operating system through the process-wide table of `katalog-files`, and watches come from
+  `changes()`. The DSL, the capabilities, the limits, the durability, the policy for links, the watcher preference,
+  the violation codes, the reserved names, the events and the meters stay as they were. Migration: depend on
+  `com.davils:katalog-local` as before; Gradle picks the variant of the target, and a JVM build receives the native
+  library of `katalog-files` instead of one of its own.
+- `katalog-local`: `WatcherPreference.Native` watches through `katalog-files`: inotify on Linux, FSEvents on macOS
+  and `ReadDirectoryChangesW` on Windows, natively and on the JVM with the native library of `katalog-files`; where
+  the backend has no watcher of the operating system, the disk is polled and the provider logs that fallback once.
+  `WatcherPreference.Jdk` watches through the backend of `katalog-files` on `java.nio` alone and is unavailable on
+  Kotlin/Native. A watch waits for its watcher in the coroutine context of the provider for at most 100 milliseconds
+  at a time; an overflow of the watcher asks for a resync of the whole root. `LocalLimits.WATCH_BUFFER_BYTES` is no
+  longer read, because the watchers of `katalog-files` size their buffers themselves.
+- `katalog-local`: the record of the first fallback of the native watcher now reads "The native watcher is not
+  available and the disk is polled instead; …" with the watcher kind `Polling`, and the field
+  `katalog.host.failure` of a refused or stopped watcher and of a lock that fails to release carries the name of the
+  `FileError` of `katalog-files`, such as `NotFound` or `AccessDenied`.
+- `katalog-local`: the root is opened on the first call, resolved to its real path once and remembered by the identity
+  of its directory; every operation reopens it without following a link and is refused as a breach of the
+  confinement when another directory has taken its place. A link that `SymbolicLinkPolicy.Follow` follows out of the
+  root is resolved by the operating system from there on.
+- `katalog-testing` builds on `katalog-files`.
+
+### Removed
+
+- `katalog-local`: the native artifacts `katalog-local-macos-aarch64`, `katalog-local-macos-x86_64`,
+  `katalog-local-windows-x86_64` and `katalog-local-windows-aarch64`, its C++ library and its own bindings of POSIX
+  and Windows. The native code lives in `katalog-files-<platform>`, which `katalog-files` names as its runtime
+  dependency; a build that declared a `katalog-local-<platform>` artifact or its constraint in the BOM drops it.
 
 ## 1.2.0 - 2026-12-07
 

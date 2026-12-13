@@ -22,6 +22,8 @@ import com.davils.katalog.files.internal.disk.ConfinedLocator
 import com.davils.katalog.files.internal.disk.Lease
 import com.davils.katalog.files.internal.disk.Spot
 import com.davils.katalog.files.internal.disk.Trees
+import com.davils.katalog.files.internal.disk.done
+import com.davils.katalog.files.internal.disk.recover
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
@@ -145,6 +147,24 @@ public open class DiskDirectory internal constructor(spot: Spot) : Entry(spot) {
      * @since 2.0.0
      */
     public suspend fun renameTo(name: String): DiskDirectory = DiskDirectory(spot.renamedTo(name))
+
+    /**
+     * Flushes the directory itself to the storage device, the counterpart of `fsync` on an open directory: the entries
+     * created, renamed or deleted in it survive a crash of the operating system once the call returns.
+     *
+     * A file store that cannot flush a directory, such as NTFS, which keeps its metadata in a journal of its own, is
+     * left as it is. Inside [confined], the directory is flushed through the open handle of the block. A writer that
+     * stages a file and renames it into place itself calls it after the rename, as [DiskFile.write] does.
+     *
+     * @throws FileException if the directory is missing, with [FileError.NotFound], is no directory, with
+     * [FileError.NotDirectory], or the flush fails, all with [FileOperation.Write].
+     * @since 2.0.0
+     */
+    public suspend fun sync() {
+        spot.run(FileOperation.Write) {
+            spot.directory { directory -> directory.sync().recover(FileError.Unsupported) { done } }
+        }
+    }
 
     /**
      * Runs [block] with this directory opened and confined, the counterpart of `SecureDirectoryStream`: every path

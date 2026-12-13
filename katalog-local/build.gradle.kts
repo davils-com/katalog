@@ -15,38 +15,29 @@
  */
 
 plugins {
-    id("katalog.jvm-native-library")
+    id("katalog.host-library")
 }
 
 kreate {
     project {
-        description = "The provider of the local disk for the file system of Katalog: confined below its root without a " +
-            "race, atomic and durable writes, locks of the operating system and native watchers."
+        description = "The provider of the local disk for the file system of Katalog on the JVM and Kotlin/Native: " +
+            "confined below its root without a race, atomic and durable writes, locks of the operating system and " +
+            "the watchers of the operating system, all through katalog-files."
     }
 }
 
 dependencies {
-    api(project(":katalog-core"))
-    api(project(":katalog-directories"))
+    commonMainApi(project(":katalog-core"))
+    commonMainApi(project(":katalog-directories"))
+    commonMainApi(project(":katalog-files"))
 }
 
-val nativePlatforms: List<String> = listOf("macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64")
-
-val nativeLibraries: NamedDomainObjectProvider<Configuration> = configurations.register("nativeLibraries") {
-    description = "The native library of every platform, which the consumers of katalog-local receive at runtime."
-    isCanBeConsumed = false
-    isCanBeResolved = false
-}
-
-nativePlatforms.forEach { platform ->
-    val coordinates = provider { "${project.group}:${project.name}-$platform:${project.version}" }
-    dependencies.addProvider(nativeLibraries.name, coordinates)
-}
-
-configurations.named("runtimeElements") { extendsFrom(nativeLibraries.get()) }
-
-val testConfigurations: Set<String> = setOf("unitTestImplementation", "integrationTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "nativeTestImplementation",
+    "commonIntegrationTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
-    dependencies.add(project.dependencies.project(mapOf("path" to ":katalog-testing")))
+    dependencies.add(project.dependencies.project(":katalog-testing"))
 }
