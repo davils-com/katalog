@@ -87,11 +87,12 @@ class ChangesTest : FunSpec({
                 disk.scratch { directory ->
                     val file = directory.written(FILE_NAME)
 
-                    val change = directory.changes().awaiting({ change -> change is Change.Deleted }) {
+                    val deleted = Change.Deleted(file.path)
+                    val change = directory.changes().awaiting({ change -> change == deleted }) {
                         file.delete()
                     }
 
-                    change.path shouldBe file.path
+                    change shouldBe deleted
                 }
             }
 
