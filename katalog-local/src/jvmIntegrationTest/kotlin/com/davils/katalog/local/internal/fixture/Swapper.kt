@@ -16,7 +16,10 @@
 
 package com.davils.katalog.local.internal.fixture
 
+import java.io.IOException
+import java.io.UncheckedIOException
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.atomic.AtomicBoolean
@@ -36,6 +39,33 @@ internal class Swapper(private val root: Path, private val outside: Path, privat
         return count.get()
     }
 
+    private fun restored(directory: Path, parked: Path) {
+        if (Files.exists(parked, LinkOption.NOFOLLOW_LINKS)) movedBack(directory, parked)
+    }
+
+    private fun movedBack(directory: Path, parked: Path) {
+        try {
+            if (Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) deletedTree(directory)
+            Files.deleteIfExists(directory)
+            Files.move(parked, directory, StandardCopyOption.ATOMIC_MOVE)
+        } catch (expected: IOException) {
+            return
+        } catch (expected: UncheckedIOException) {
+            return
+        }
+    }
+
+    private fun deletedTree(directory: Path) {
+        val paths = Files.walk(directory).use { found -> found.sorted(Comparator.reverseOrder()).toList() }
+        paths.forEach { path ->
+            try {
+                Files.deleteIfExists(path)
+            } catch (expected: IOException) {
+                return@forEach
+            }
+        }
+    }
+
     private fun swapping() {
         val directory = root.resolve(name)
         val parked = root.resolve("$name.real")
@@ -47,6 +77,7 @@ internal class Swapper(private val root: Path, private val outside: Path, privat
                 Files.move(parked, directory, StandardCopyOption.ATOMIC_MOVE)
             }
             if (swapped.isSuccess) count.incrementAndGet()
+            if (swapped.isFailure) restored(directory, parked)
             Thread.sleep(0, PAUSE_NANOS)
         }
     }
