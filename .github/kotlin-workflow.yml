@@ -42,8 +42,9 @@ native:
 check:
   tasks: [check]
   # The C++ of katalog-files is built with MSVC and clang-tidy on Windows and with the toolchain of every runner, so
-  # every runner runs the whole check.
-  secondary-tasks: [check]
+  # every runner runs the whole check. It continues after a failed task, so that one run shows every failure of the
+  # operating systems that only the pipeline has.
+  secondary-tasks: [check, --continue]
   reproducible:
     clean-tasks:
       - ":katalog-files:clean"
