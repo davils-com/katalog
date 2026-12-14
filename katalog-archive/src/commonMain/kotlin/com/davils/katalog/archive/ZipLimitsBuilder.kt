@@ -88,6 +88,10 @@ public class ZipLimitsBuilder internal constructor() : ValidatingBuilder<ZipLimi
      * The longest text of a JAR manifest in UTF-16 code units; `1_048_576` by default, at most
      * [ZipLimits.HARD_MAX_MANIFEST_LENGTH].
      *
+     * `FileSystem.manifest` reads at most three bytes for every unit of it and fails with `FileFailure.LimitExceeded`
+     * past that budget; a manifest within the budget whose decoded text is longer than this is
+     * `FileFailure.Corrupt`.
+     *
      * @since 1.0.0
      */
     public var maxManifestLength: Int = DEFAULT_MAX_MANIFEST_LENGTH

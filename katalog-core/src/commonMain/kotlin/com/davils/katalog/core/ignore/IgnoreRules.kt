@@ -31,12 +31,14 @@ import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
 /**
- * The entries a refresh, a walk and the snapshot leave out, such as `.git` or build output.
+ * The entries a refresh and a walk leave out, such as `.git` or build output.
  *
  * An entry is ignored when one of its names is one of [names] or when a glob of [patterns] matches its path below the
  * root of its mount; everything below an ignored directory is ignored as well, so a refresh never lists it. Names
  * and patterns compare under the case sensitivity of the mount; a pattern that is no glob once folded falls back to
- * comparing exactly. Ignore rules hide entries from listings but deny nothing; use access rules to deny.
+ * comparing exactly. A walk and a refresh leave ignored entries, and what lies below them, out; a direct
+ * [com.davils.katalog.core.FileSystem.list] of a directory still shows them, because the snapshot records them only
+ * as ignored. Ignore rules deny nothing; use access rules to deny.
  *
  * Ignore rules are immutable and safe to share between threads.
  *

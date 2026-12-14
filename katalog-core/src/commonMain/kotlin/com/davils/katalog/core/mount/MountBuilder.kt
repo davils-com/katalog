@@ -56,6 +56,11 @@ public class MountBuilder internal constructor(public val scheme: Scheme) : Vali
     /**
      * Whether every operation that changes the mount is refused; `false` by default, always `true` for an archive.
      *
+     * A declared read-only mount refuses a change with
+     * [com.davils.katalog.core.access.AccessRefusal.ReadOnlyMount]. A mount whose provider cannot write is not
+     * read-only by this flag: its changes fail with [com.davils.katalog.core.file.FileFailure.Unsupported] instead,
+     * and [Mount.capabilities] tells what its provider can do.
+     *
      * @since 1.0.0
      */
     public var isReadOnly: Boolean = false
@@ -101,6 +106,9 @@ public class MountBuilder internal constructor(public val scheme: Scheme) : Vali
     /**
      * The limits, or `null` for the limits of the file system; `null` by default.
      *
+     * They replace the limits of the file system completely, [FileLimits.archive] included, and are not merged with
+     * them: a value left out takes the default of [FileLimitsBuilder], not the value of the file system.
+     *
      * @since 1.0.0
      */
     public var limits: FileLimits? = null
@@ -137,7 +145,9 @@ public class MountBuilder internal constructor(public val scheme: Scheme) : Vali
     }
 
     /**
-     * Declares the limits of the mount.
+     * Declares the limits of the mount, starting from the defaults of [FileLimitsBuilder], not from the limits of the
+     * file system. They replace the limits of the file system completely, [FileLimits.archive] included: a mount that
+     * sets only `maxFileSize` runs with the default value of every other limit.
      *
      * @param block declares the limits.
      * @since 1.0.0

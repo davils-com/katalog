@@ -93,9 +93,9 @@ private const val SEPARATOR: String = "/"
  * - Reads go in ranges through `getFile()` and `slice()` and end with [FileFailure.Unavailable] if the file changes
  *   while it is read. A full quota of the origin is [FileFailure.LimitExceeded] with `FileLimit.StorageSpace`.
  *
- * Where the runtime has no origin private file system, such as on the JVM, under Node.js, in old browsers and in some
- * private windows, every call returns [FileFailure.Unavailable]; a mount of the provider still attaches. The
- * provider is safe to use from several coroutines; it never blocks a thread.
+ * Where the runtime has no origin private file system, such as on the JVM, on Kotlin/Native, under Node.js, in old
+ * browsers and in some private windows, every call returns [FileFailure.Unavailable]; a mount of the provider still
+ * attaches. The provider is safe to use from several coroutines; it never blocks a thread.
  *
  * @since 1.0.0
  */

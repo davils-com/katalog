@@ -118,7 +118,7 @@ public class LocalProviderBuilder internal constructor() : ValidatingBuilder<Loc
      * [FileSystemLogging.None] by default, which writes nothing. The provider writes to the child `local` of its
      * logger; the silenced schemes and the principals of the settings do not apply to it.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public var logging: FileSystemLogging = FileSystemLogging.None
 

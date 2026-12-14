@@ -99,7 +99,7 @@ public class LocalProviderConfiguration internal constructor(builder: LocalProvi
     /**
      * See [LocalProviderBuilder.logging].
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public val logging: FileSystemLogging = builder.logging
 

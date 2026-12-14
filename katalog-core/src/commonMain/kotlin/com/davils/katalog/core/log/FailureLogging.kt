@@ -19,7 +19,7 @@ package com.davils.katalog.core.log
 /**
  * How much of a failure the log of Katalog shows.
  *
- * @since 1.2.0
+ * @since 2.0.0
  */
 public enum class FailureLogging {
     /**
@@ -27,7 +27,7 @@ public enum class FailureLogging {
      * the message of a failure of foreign code, such as a provider, an opener or an event bus, may carry paths, secrets
      * or personal data.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     Type,
 
@@ -36,7 +36,7 @@ public enum class FailureLogging {
      * it suppressed. The logger escapes the text and masks the secrets it recognises; whatever else a message holds,
      * such as a path, reaches the log, so this is an opt-in.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     Full,
 }

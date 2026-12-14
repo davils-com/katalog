@@ -54,7 +54,8 @@ public object LocalLimits {
     public const val MAX_DIRECTORY_ENTRIES: Int = 100_000
 
     /**
-     * The most bytes one ranged read returns.
+     * The most bytes one ranged read returned up to 1.1.0. Since 2.0.0 the provider streams a ranged read in chunks
+     * of the size the file system asks for, never holding more than one at a time, and no longer reads it.
      *
      * @since 1.0.0
      */

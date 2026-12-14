@@ -27,8 +27,8 @@ import kotlinx.io.bytestring.ByteString
  * the storage of a browser, offers to a file system of Katalog.
  *
  * Every provider reads; what else it can do it declares by implementing the capability interfaces
- * [WritableProvider], [MovableProvider], [LockableProvider], [WatchableProvider], [LinkProvider] and
- * [PermissionProvider], which [ProviderCapability.of] reads.
+ * [WritableProvider], [AppendableProvider], [MovableProvider], [LockableProvider], [WatchableProvider],
+ * [LinkProvider] and [PermissionProvider], which [ProviderCapability.of] reads.
  *
  * The contract every provider keeps, which the provider contract of `katalog-testing` checks:
  *

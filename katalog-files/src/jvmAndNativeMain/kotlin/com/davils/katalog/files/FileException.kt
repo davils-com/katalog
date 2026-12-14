@@ -27,8 +27,8 @@ import com.davils.kore.core.text.SafeText
  *
  * Every operation of a [Disk] and its handles throws it, except for a cancellation of the calling coroutine and an
  * argument a caller got wrong, such as a range outside an array. The message names the operation, the error and the
- * path, which it shows escaped and shortened through `SafeText` of Kore, and for [FileError.Failed] the
- * [systemCode], followed by the [remedy]; it never shows content. Code that prefers results wraps the call in [attempt].
+ * path, which it shows escaped and shortened through `SafeText` of Kore, and for [FileError.Failed] the [systemCode],
+ * followed by the [remedy]; it never shows content. Code that prefers results wraps the call in [attempt].
  *
  * @property error why the operation failed; a `when` over it is exhaustive.
  * @property path the path the failure belongs to, or `null` when it belongs to no single path.
@@ -47,7 +47,7 @@ public class FileException internal constructor(
      * What a caller can do about the failure: one constant English sentence for each error and operation.
      *
      * Reading a missing file, for example, suggests
-     * `Create the file first, or read it with readTextOrNull() or readTextOr { }.`
+     * `Create the file first, or read it with readTextOrNull(), readBytesOrNull() or readTextOr { }.`
      *
      * @since 2.0.0
      */

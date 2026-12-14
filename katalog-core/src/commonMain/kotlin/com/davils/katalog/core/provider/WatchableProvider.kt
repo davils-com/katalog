@@ -37,7 +37,9 @@ public interface WatchableProvider : FileProvider {
      *
      * The flow emits [ProviderHint.Touched], [ProviderHint.Moved] and, where the provider lost track, such as after
      * an overflow of the queue of the operating system, [ProviderHint.Resync]. It runs until it is cancelled, which
-     * must release everything the watch holds, or until the watch breaks, which it reports by failing or ending.
+     * must release everything the watch holds, or until the watch breaks, which it reports by failing or ending. A
+     * resync is answered with a refresh that emits only the differences it finds, not with a
+     * [com.davils.katalog.core.event.FileEvent.Resynchronized]; see [ProviderHint.Resync].
      *
      * @return the flow of hints, or a failure such as [FileFailure.Unavailable] if no watch can start.
      * @since 1.0.0

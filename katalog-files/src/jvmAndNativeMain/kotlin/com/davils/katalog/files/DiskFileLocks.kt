@@ -23,9 +23,13 @@ import kotlin.time.Duration
  * Runs [block] while holding a lock on the whole file, waiting at most [timeout] for another holder:
  * `withLock { }` for an exclusive lock, `withLock(shared = true, timeout = 5.seconds) { }` for readers.
  *
- * The file is created when it is missing, without following a symbolic link. The lock is advisory on POSIX: it keeps
- * out other `withLock` and `update` calls and every program that locks the file, of any process, but not a program
- * that ignores locks. Every wait is bounded; the lock is released when [block] returns, throws or is cancelled.
+ * The file is created when it is missing, without following a symbolic link. The lock is taken on the opened file,
+ * which is its identity, not on its path. It is advisory on POSIX: it keeps out other `withLock` and `update` calls on
+ * that file and every program that locks it, of any process, but not a program that ignores locks. A `write` or an
+ * `update` replaces the file atomically with a new file renamed over the path, so once the path is replaced, by such
+ * a call inside [block] or by a writer that takes no lock, the lock no longer covers the path and other `withLock` and
+ * `update` calls lock the new file at once. To guard a path that is replaced, lock a separate lock file next to it.
+ * Every wait is bounded; the lock is released when [block] returns, throws or is cancelled.
  *
  * @param T the type of the result.
  * @param shared whether the lock may be shared with other shared locks, for readers.
@@ -52,7 +56,8 @@ public suspend fun <T> DiskFile.withLock(
  * Runs [block] while holding a lock on the whole file if no other holder keeps one, without waiting:
  * `tryWithLock { } ?: println("busy")`.
  *
- * The file is created when it is missing, as [withLock] does.
+ * The file is created when it is missing, and the lock covers the opened file, not its path, as [withLock] describes:
+ * once the path is replaced, the lock no longer covers it.
  *
  * @param T the type of the result.
  * @param shared whether the lock may be shared with other shared locks, for readers.

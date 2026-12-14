@@ -191,7 +191,7 @@ public class FileSystemBuilder internal constructor(public val scope: CoroutineS
      * [FileSystemLogging] for what is logged; its logger is also handed to the bulkheads and timeouts of every mount,
      * which write to its child `resilience`.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public var logging: FileSystemLogging = FileSystemLogging.None
 
@@ -242,7 +242,7 @@ public class FileSystemBuilder internal constructor(public val scope: CoroutineS
      * Declares where and how much the file system logs.
      *
      * @param block declares the logging.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public fun logging(block: FileSystemLoggingBuilder.() -> Unit) {
         logging = nested(FileSystemLoggingBuilder(), ::logging, block) ?: return

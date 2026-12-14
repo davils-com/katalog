@@ -44,7 +44,7 @@ private const val MATCH_ALL_PATTERN: String = "**"
  * [FileSystemLimits.MAX_GLOB_ANY_DEPTH] `**` segments. A glob matches under its [sensitivity]: the pattern and every
  * name are folded with [CaseSensitivity.fold] before they are compared. No regular expression is involved.
  *
- * A glob is immutable, safe to share between threads and exists on the JVM and on Wasm.
+ * A glob is immutable, safe to share between threads and exists on the JVM, on Wasm and on Kotlin/Native.
  *
  * @since 1.0.0
  */

@@ -103,7 +103,7 @@ public class FileSystem internal constructor(
      * How often the logger of [FileSystemConfiguration.logging] threw since the file system was created, in the file
      * system and in the bulkheads and timeouts of its mounts; a logger that throws never changes an operation.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public val loggingFailures: Long get() = runtime.loggingFailures
 
@@ -191,7 +191,9 @@ public class FileSystem internal constructor(
      * last saw the directory.
      *
      * A listing of more than [FileLimits.maxEntries] entries fails with [FileFailure.LimitExceeded]; entries whose
-     * names are no valid names of a path are left out and counted as refusals.
+     * names are no valid names of a path are left out and counted as refusals. Entries that
+     * [com.davils.katalog.core.ignore.IgnoreRules] ignore are listed all the same; only a walk and a refresh leave
+     * them out.
      *
      * @param path the directory.
      * @return the entries, ordered by their names as the mount compares them, or the failure.

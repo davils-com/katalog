@@ -155,8 +155,12 @@ public sealed interface FileEvent {
     }
 
     /**
-     * The file system lost track of what happened below [path] and listed it again, or a subscriber fell behind and
-     * missed events: what it knows below [path] may be stale and is to be read again.
+     * The file system lost track of what happened below [path], because listing it again failed, or a subscriber
+     * fell behind and missed events: what it knows below [path] may be stale and is to be read again.
+     *
+     * A [com.davils.katalog.core.provider.ProviderHint.Resync] of a provider does not cause this event by itself: the
+     * file system lists the path again and emits the differences it finds as other events, and only a listing that
+     * fails ends in this event.
      *
      * @property sequence see [FileEvent.sequence].
      * @property path see [FileEvent.path].

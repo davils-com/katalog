@@ -39,14 +39,14 @@ import com.davils.kore.kheck.Logger
  * of watchers, rotations of appenders, the edges of its health, the results of closing and releasing that a file system
  * otherwise drops, and the fallback of a watcher of the local disk. The health is logged as degraded once at least half
  * of the recent operations failed through a timeout, an overload or a fault of a provider, and as recovered only once
- * fewer than a quarter did, so a share at the edge never logs per operation. A denied access, a broken limit, a
- * refused name and the entries an opened archive left out are logged at the debug level, and a breach of the confinement of a mount at its occurrences that are a
- * power of two. Nothing is logged on the path of an operation that succeeds, and no path, no name of a file, no content
- * and no pattern of an access rule is ever logged: a record names its mount by its scheme. The ids of principals and
- * the messages of failures reach the log only when the matching setting asks for them, and every text of a record that
- * comes from elsewhere, such as the type of a failure, is cut to [MAXIMUM_TEXT_LENGTH] characters. The failure of
- * foreign code that may repeat, such as an event bus that throws or a lock of a provider that fails to release, is
- * logged once per file system or mount.
+ * fewer than a quarter did, so a share at the edge never logs per operation. A denied access, a broken limit, a refused
+ * name and the entries an opened archive left out are logged at the debug level, and a breach of the confinement of a
+ * mount at its occurrences that are a power of two. Nothing is logged on the path of an operation that succeeds, and no
+ * path, no name of a file, no content and no pattern of an access rule is ever logged: a record names its mount by its
+ * scheme. The ids of principals and the messages of failures reach the log only when the matching setting asks for
+ * them, and every text of a record that comes from elsewhere, such as the type of a failure, is cut to
+ * [MAXIMUM_TEXT_LENGTH] characters. The failure of foreign code that may repeat, such as an event bus that throws or a
+ * lock of a provider that fails to release, is logged once per file system or mount.
  *
  * A disabled level costs one check of the level and allocates nothing. Settings are immutable and safe to share
  * between threads.
@@ -55,7 +55,7 @@ import com.davils.kore.kheck.Logger
  * @property failures how much of failures the log shows.
  * @property arePrincipalsLogged whether a denied operation shows the id of its principal.
  * @param silenced the schemes of the mounts that are never logged.
- * @since 1.2.0
+ * @since 2.0.0
  */
 public class FileSystemLogging internal constructor(
     public val logger: Logger,
@@ -66,7 +66,7 @@ public class FileSystemLogging internal constructor(
     /**
      * The schemes of the mounts that are never logged, at most [MAXIMUM_SILENCED].
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public val silenced: Set<Scheme> = silenced.immutableSet()
 
@@ -80,7 +80,7 @@ public class FileSystemLogging internal constructor(
      * Checks the number of silenced schemes.
      *
      * @receiver the validation that collects the violations.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     override fun ValidationScope.validate() {
         if (silenced.size <= MAXIMUM_SILENCED) return
@@ -96,7 +96,7 @@ public class FileSystemLogging internal constructor(
      *
      * @param other the object to compare with.
      * @return true if [other] holds the same settings.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     override fun equals(other: Any?): Boolean = other is FileSystemLogging && fields == other.fields
 
@@ -104,7 +104,7 @@ public class FileSystemLogging internal constructor(
      * Returns a hash consistent with [equals].
      *
      * @return the hash.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     override fun hashCode(): Int = fields.hashCode()
 
@@ -113,7 +113,7 @@ public class FileSystemLogging internal constructor(
      * schemes.
      *
      * @return the settings as text.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     override fun toString(): String =
         "FileSystemLogging(logger=$loggerName, failures=$failures, arePrincipalsLogged=$arePrincipalsLogged, " +
@@ -122,7 +122,7 @@ public class FileSystemLogging internal constructor(
     /**
      * The defaults and the bounds of the settings.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public companion object {
         private const val UNNAMED: String = "?"
@@ -130,7 +130,7 @@ public class FileSystemLogging internal constructor(
         /**
          * The most schemes one setting silences.
          *
-         * @since 1.2.0
+         * @since 2.0.0
          */
         public const val MAXIMUM_SILENCED: Int = 64
 
@@ -138,14 +138,14 @@ public class FileSystemLogging internal constructor(
          * The most characters of a text from elsewhere that a record shows, such as the type of a failure or the id
          * of a principal; a longer text is cut to this length.
          *
-         * @since 1.2.0
+         * @since 2.0.0
          */
         public const val MAXIMUM_TEXT_LENGTH: Int = 128
 
         /**
          * The settings of a file system or a provider that sets none: it writes nothing.
          *
-         * @since 1.2.0
+         * @since 2.0.0
          */
         public val None: FileSystemLogging = FileSystemLogging(
             logger = Logger.None,

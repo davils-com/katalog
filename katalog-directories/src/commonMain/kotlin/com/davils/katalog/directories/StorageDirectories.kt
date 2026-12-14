@@ -28,15 +28,16 @@ import com.davils.kore.core.collection.immutableMap
  * the directories every user of the machine shares.
  *
  * Created by [directories], which only computes paths: nothing is read from or written to the disk, and a resolved
- * directory may not exist yet. Every path is absolute and ends with the [leaf] of the application, so two applications
- * never share a directory, and no path repeats the leaf below it.
+ * directory may not exist yet. Every path is absolute. A path that follows the conventions of the operating system
+ * contains the [leaf] of the application once, so two applications never share it; a path below a portable root is
+ * the root followed by the identifier of its [StorageArea], and an override is taken as it was declared.
  *
  * Environment variables such as `XDG_CONFIG_HOME` are taken only when their value is an absolute [HostPath] of the
  * system; a relative, malformed or overlong value is ignored, as the XDG Base Directory specification demands, and its
  * name, never its value, is listed in [refusedVariables]. The paths are derived from environment variables, so
  * [toString] shows no path.
  *
- * The value is immutable and safe to share between threads, and exists on the JVM and on Wasm.
+ * The value is immutable and safe to share between threads, and exists on the JVM, on Wasm and on Kotlin/Native.
  *
  * @property application the name of the application.
  * @property qualifier the qualifier that tells installations of one application apart, or `null`.

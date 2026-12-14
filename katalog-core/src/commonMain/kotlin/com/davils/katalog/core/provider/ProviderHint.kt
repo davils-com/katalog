@@ -57,6 +57,11 @@ public sealed interface ProviderHint {
      * The provider lost track of what happened below [path], such as after an overflow of its queue, and the file
      * system must list it again.
      *
+     * The file system refreshes [path], recursively or not, and emits the differences it finds as change events of
+     * the origin [com.davils.katalog.core.event.ChangeOrigin.Resynchronization] for a recursive refresh or
+     * [com.davils.katalog.core.event.ChangeOrigin.External] for one that is not. It emits a
+     * [com.davils.katalog.core.event.FileEvent.Resynchronized] only when that listing fails.
+     *
      * @property path the root of what to list again.
      * @property isRecursive whether everything below [path] is to be listed again, or only [path] itself.
      * @since 1.0.0

@@ -36,7 +36,7 @@ internal object ManifestParser {
 
     fun parse(text: String, limits: ZipLimits): JarManifest {
         require(text.length <= limits.maxManifestLength) {
-            "The manifest is longer than ${limits.maxManifestLength} characters"
+            "The manifest is longer than ${limits.maxManifestLength} UTF-16 code units"
         }
         val sections = sectionsOf(unfolded(linesOf(text)))
         require(sections.size <= limits.maxManifestSections) {

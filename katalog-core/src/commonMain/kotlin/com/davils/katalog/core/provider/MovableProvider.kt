@@ -35,7 +35,7 @@ public interface MovableProvider : FileProvider {
      * @param target where it goes.
      * @param isOverwriting whether an entry at [target] is replaced; a directory there must be empty.
      * @return the attributes of the moved entry, [FileFailure.NotFound], [FileFailure.AlreadyExists],
-     * [FileFailure.NotEmpty] or [FileFailure.TargetInsideSource] if [target] lies in [source] or is the root.
+     * [FileFailure.NotEmpty] or [FileFailure.TargetInsideSource] if [target] lies in [source].
      * @since 1.0.0
      */
     public suspend fun move(

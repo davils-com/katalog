@@ -46,7 +46,10 @@ public class Mount internal constructor(private val attached: AttachedMount) {
     public val scheme: Scheme get() = attached.scheme
 
     /**
-     * Whether the mount refuses every change.
+     * Whether the mount was declared read-only, with [MountBuilder.isReadOnly] or as an archive, so that it refuses
+     * every change with [com.davils.katalog.core.access.AccessRefusal.ReadOnlyMount]. A mount whose provider cannot
+     * write reports `false` and its changes fail with [com.davils.katalog.core.file.FileFailure.Unsupported];
+     * [capabilities] tells whether its provider can write at all.
      *
      * @since 1.0.0
      */

@@ -29,15 +29,16 @@ private const val OVER_LIMITS: String = "the manifest exceeds its limits"
 /**
  * Reads the JAR manifest of [archive], `META-INF/MANIFEST.MF` inside it, through the openers of this file system.
  *
- * The manifest is read only up to three bytes for every character [ZipLimits.maxManifestLength] allows and decoded
- * as UTF-8, malformed sequences replaced; then [JarManifest.parse] applies the limits.
+ * The manifest is read only up to three bytes for every UTF-16 code unit [ZipLimits.maxManifestLength] allows and
+ * decoded as UTF-8, malformed sequences replaced; then [JarManifest.parse] applies the limits, so a manifest within
+ * that byte budget whose decoded text is longer than [ZipLimits.maxManifestLength] is corrupt.
  *
  * @param archive the archive, such as `app://lib/tool.jar`.
  * @param limits the limits of the manifest; [ZipLimits.DEFAULT] by default.
  * @return the manifest, `null` if the archive has none, the failure of a missing or unreadable archive,
  * `FileFailure.LimitExceeded` with `FileLimit.FileSize` for a
- * manifest of too many bytes, `FileFailure.Corrupt` for one beyond the limits of its sections or attributes, or the
- * failure of the read.
+ * manifest of more bytes than the budget, `FileFailure.Corrupt` for one whose text is longer than
+ * [ZipLimits.maxManifestLength] or beyond the limits of its sections or attributes, or the failure of the read.
  * @throws IllegalArgumentException if [archive] is the root of a mount.
  * @since 1.0.0
  */

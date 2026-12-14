@@ -26,7 +26,7 @@ package com.davils.katalog.core.log
  * @return the validated settings.
  * @throws com.davils.kore.core.validation.report.ValidationException if more than
  * [FileSystemLogging.MAXIMUM_SILENCED] schemes are silenced.
- * @since 1.2.0
+ * @since 2.0.0
  */
 public fun fileSystemLogging(configure: FileSystemLoggingBuilder.() -> Unit): FileSystemLogging {
     val builder = FileSystemLoggingBuilder()

@@ -255,7 +255,9 @@ into each other; a crash can lose what was not flushed and can cut the last appe
 flushed before. `appendLine` refuses a line break or another control character but the tab, so a value from input
 cannot forge a line; a line, a file and the files a rotation keeps are bounded by the limits of the mount. The local
 disk and memory append directly; the origin private file system keeps the appends of a channel until a flush commits
-them. A mount whose provider cannot append, such as an archive or Web Storage, answers `Unsupported`.
+them. A mount whose provider cannot append, one without `ProviderCapability.Append`, answers `Unsupported`; a path in
+an archive and every other read-only mount is refused before that with `AccessDenied` and
+`AccessRefusal.ReadOnlyMount`.
 
 ## Logging
 

@@ -137,10 +137,12 @@ public suspend fun DiskFile.writeIfAbsent(bytes: ByteArray): Boolean {
  * Reads, changes and replaces the UTF-8 text of the file atomically under an exclusive lock:
  * `update { old -> old.replace("a", "b") }`.
  *
- * The lock keeps other `update` and `withLock` calls of any process out while the text is read and replaced; a writer
- * that takes no lock is not kept out. The wait for the lock is bounded by [LockPolicy.timeout] of the disk. The new
- * text replaces the file atomically and durably, keeping its permissions. [transform] runs in
- * [DiskConfiguration.context] and may run again when the file was replaced while the lock was awaited.
+ * The lock keeps other `update` and `withLock` calls of any process on the same file out while the text is read and
+ * replaced; a writer that takes no lock is not kept out. Because the new text replaces the file with a new one, a
+ * `withLock` held on the old file no longer covers the path afterwards; see [withLock]. The wait for the lock is
+ * bounded by [LockPolicy.timeout] of the disk. The new text replaces the file atomically and durably, keeping its
+ * permissions. [transform] runs in [DiskConfiguration.context] and may run again when the file was replaced while the
+ * lock was awaited.
  *
  * @param transform makes the new text of the old one.
  * @return the new text.

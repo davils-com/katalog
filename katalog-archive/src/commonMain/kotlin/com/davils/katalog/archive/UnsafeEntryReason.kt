@@ -35,14 +35,14 @@ public enum class UnsafeEntryReason {
     InvalidEncoding,
 
     /**
-     * The name is longer than [ZipLimits.maxNameLength] characters.
+     * The name is longer than [ZipLimits.maxNameLength] UTF-16 code units.
      *
      * @since 1.0.0
      */
     NameTooLong,
 
     /**
-     * A segment of the name is longer than [ZipLimits.maxSegmentLength] characters.
+     * A segment of the name is longer than [ZipLimits.maxSegmentLength] UTF-16 code units.
      *
      * @since 1.0.0
      */

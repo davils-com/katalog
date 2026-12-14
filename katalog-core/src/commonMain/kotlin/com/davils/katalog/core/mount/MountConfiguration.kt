@@ -78,7 +78,7 @@ public class MountConfiguration internal constructor(builder: MountBuilder) : Va
     public val access: FileAccess = builder.access
 
     /**
-     * See [MountBuilder.limits].
+     * See [MountBuilder.limits]; when set, they replace the limits of the file system completely.
      *
      * @since 1.0.0
      */
@@ -102,7 +102,7 @@ public class MountConfiguration internal constructor(builder: MountBuilder) : Va
             ?: declaredArchive?.let { path -> MountSource.Archive(path) }
 
     /**
-     * Whether the mount refuses every change; always `true` for an archive.
+     * Whether the mount was declared read-only; always `true` for an archive. See [MountBuilder.isReadOnly].
      *
      * @since 1.0.0
      */

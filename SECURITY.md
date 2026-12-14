@@ -154,8 +154,11 @@ older than the baseline, `NativeUse.Prefer`, the default, falls back to `java.ni
   call, and the appends of another process can land between them. The origin private file system shows the appends of
   a channel only after a flush and commits them under a lock of the browser; a tab that writes the file without that
   lock can overwrite them.
-- `follow` recognises a rotation by a smaller size or a new creation time; on a file system without creation times a
-  new file that grew past the read position between two looks is read from that position, not from its start.
+- `FileSystem.follow` recognises a rotation by a smaller size or a new creation time; on a file system without creation
+  times a new file that grew past the read position between two looks is read from that position, not from its start.
+  `DiskFile.follow` of `katalog-files` recognises a replaced file by a changed `FileKey` and a truncation by a size
+  below the read position; on a backend without a `FileKey`, the JDK on Windows, it notices a replaced file only once
+  it is shorter than what was read.
 - `@DavilsInternal` is a compile-time opt-in, not an access boundary. Kotlin `internal` is public in JVM bytecode:
   Java code and reflection reach internal declarations through their mangled names. On the module path the
   `module-info` of each module exports only packages with public API; on the class path every class is reachable.
@@ -168,7 +171,7 @@ Releases are published to `https://repo.davils.com/releases` and signed with the
 Actions run that built it:
 
 ```bash
-gh attestation verify katalog-core-jvm-1.0.0.jar --repo davils-com/katalog --signer-repo davils-com/kotlin-workflow
+gh attestation verify katalog-core-jvm-2.0.0.jar --repo davils-com/katalog --signer-repo davils-com/kotlin-workflow
 ```
 
 Snapshots in `https://repo.davils.com/snapshots` are neither signed nor attested and are not meant for production.

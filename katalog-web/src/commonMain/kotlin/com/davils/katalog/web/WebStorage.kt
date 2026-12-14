@@ -35,9 +35,10 @@ import kotlinx.coroutines.flow.Flow
  * stored as the prefix followed by the key. Entries of other prefixes are never listed, counted, changed or cleared,
  * and an entry of the prefix whose rest breaks the grammar of keys is invisible. Every operation returns a
  * [WebStorageResult] instead of throwing: [WebStorageFailure.Unavailable] where the runtime has no Web Storage, which
- * on the JVM, under Node.js, Deno and Bun and in web workers is always the case, and the other failures for what the
- * browser or the limits refuse. Web Storage keeps text in plain form for every script of the origin, so it holds no
- * secrets. The storage is meant for the thread of the page; on the JVM it is safe to share, as nothing is ever stored.
+ * on the JVM, on Kotlin/Native, under Node.js, Deno and Bun and in web workers is always the case, and the other
+ * failures for what the browser or the limits refuse. Web Storage keeps text in plain form for every script of the
+ * origin, so it holds no secrets. The storage is meant for the thread of the page; on the JVM and on Kotlin/Native it
+ * is safe to share, as nothing is ever stored.
  *
  * @since 1.0.0
  */

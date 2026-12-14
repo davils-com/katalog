@@ -86,7 +86,7 @@ public sealed interface FileFailure {
     }
 
     /**
-     * The target of a copy or a move lies inside its source, or is the root.
+     * The target of a copy or a move lies inside its source.
      *
      * @since 1.0.0
      */

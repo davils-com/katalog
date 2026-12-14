@@ -44,9 +44,9 @@ import com.davils.katalog.testing.contract.WritingChecks
  * ```
  *
  * Every provider gets the checks of the declaration, the attributes, the listings and the reads; each declared
- * capability adds its own: writes with their limits and their atomicity, moves, watches, locks, permissions and
- * links. A check of a watched provider also writes, so a watchable provider of the contract is writable. Every check
- * starts from [ProviderSeed.STANDARD].
+ * capability adds its own: writes with their limits and their atomicity, appends, moves, watches, locks,
+ * permissions and links. A check of a watched provider also writes, so a watchable provider of the contract is
+ * writable. Every check starts from [ProviderSeed.STANDARD].
  *
  * @param fixture creates a fresh provider for every check.
  * @param capabilities the capabilities the provider declares; a check fails if it declares others.

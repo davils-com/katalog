@@ -27,7 +27,7 @@ import com.davils.katalog.web.internal.OpfsSeams
  * ```
  *
  * Creating never touches the storage and never fails because of the runtime: where there is no origin private file
- * system, such as on the JVM, every call of the provider returns `FileFailure.Unavailable`.
+ * system, such as on the JVM or on Kotlin/Native, every call of the provider returns `FileFailure.Unavailable`.
  *
  * @param block declares the root, the namespace and the change hints.
  * @return the provider.

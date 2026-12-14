@@ -63,9 +63,11 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
 - `katalog-files`: the backends `FilesBackend.Jdk` (`java.nio`), `JdkWithNative` (the JVM on the native library
   `katalog_files`: POSIX `*at` calls and locks of an open file description on Linux and macOS, the native API of
   Windows), `Posix` (Kotlin/Native on Linux and macOS) and `Windows` (`mingwX64`, through `ntdll` and `advapi32`
-  from `System32`). `disk.capabilities` tells the backend, whether it confines access (`isAccessConfined`) and
-  creation (`isConfined`) inside `confined { }`, has POSIX or DOS attributes and watches natively. On the JVM, `NativeUse.Prefer` falls back to the JDK where the library does not
-  load, `NativeUse.Require` refuses that and `NativeUse.Never` always runs on the JDK.
+  from `System32`, taking the error of every call on a file from the status it returns, never from the last error of
+  the thread, which Kotlin/Native may lose). `disk.capabilities` tells the backend, whether it confines access
+  (`isAccessConfined`) and creation (`isConfined`) inside `confined { }`, has POSIX or DOS attributes and watches
+  natively. On the JVM, `NativeUse.Prefer` falls back to the JDK where the library does not load, `NativeUse.Require`
+  refuses that and `NativeUse.Never` always runs on the JDK.
 - `katalog-files`: the native library is published as `katalog-files-linux-x86_64`, `katalog-files-linux-aarch64`,
   `katalog-files-macos-aarch64` and `katalog-files-windows-x86_64`, so macOS on Intel and Windows on ARM run on the JDK
   backend; the JVM publication of `katalog-files` names all of them as runtime dependencies,
@@ -90,8 +92,10 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   cancellation, never changes an operation.
 - `katalog-local`: `LocalProviderBuilder.logging` takes the same setting. The provider writes to the child `local`:
   the first fallback from the native watcher to polling, watchers opened, refused, failed and ended, the first lock of
-  the operating system that fails to release and its close. `LocalProvider.loggingFailures` counts the failures of its
-  logger.
+  the operating system that fails to release and its close; the fallback carries the watcher kind `Polling`, and the
+  field `katalog.host.failure` of a refused or failed watcher and of a lock that fails to release carries the name of
+  the `FileError` of `katalog-files`, such as `NotFound` or `AccessDenied`. `LocalProvider.loggingFailures` counts
+  the failures of its logger.
 - `katalog-testing`: `FilesContract(scratch).checks()` is the essential behaviour of a disk of `katalog-files` as a
   list of checks, run against the directories a `FilesScratch` hands in: writes, reads and appends, atomic
   replacement, creating, deleting, copying and moving, the depth of a walk, the confinement against `..` and links,
@@ -125,10 +129,8 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   Kotlin/Native. A watch waits for its watcher in the coroutine context of the provider for at most 100 milliseconds
   at a time; an overflow of the watcher asks for a resync of the whole root. `LocalLimits.WATCH_BUFFER_BYTES` is no
   longer read, because the watchers of `katalog-files` size their buffers themselves.
-- `katalog-local`: the record of the first fallback of the native watcher now reads "The native watcher is not
-  available and the disk is polled instead; …" with the watcher kind `Polling`, and the field
-  `katalog.host.failure` of a refused or stopped watcher and of a lock that fails to release carries the name of the
-  `FileError` of `katalog-files`, such as `NotFound` or `AccessDenied`.
+- `katalog-local`: `LocalLimits.MAX_READ_LENGTH` no longer bounds a ranged read of the provider, which streams the
+  range in chunks of the size the file system asks for and so never holds more than one chunk at a time.
 - `katalog-local`: `WriteMode.CreateNew` stages the content and renames it into place without replacing, instead of
   claiming the name with an empty file first, so a reader never sees an empty placeholder.
 - **`PathStyle` moves to `com.davils.katalog.files`** in `katalog-files`; `com.davils.katalog.directories.PathStyle`
@@ -170,6 +172,12 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   `LocalLimits.MAX_WATCHED_DIRECTORIES`, or that ends no longer leaves the hints of `LocalProvider.watch` open and
   silent. The hints end with the failure, or end, so a file system restarts the watcher with its backoff, lists the
   mount again and, while the tree stays too large, reports the watcher as failed and its health as degraded.
+- The documentation matches the behaviour again: the limits of a mount replace those of the file system completely,
+  `Mount.isReadOnly` is the declared flag only, a resync of a provider ends in a refresh rather than in
+  `FileEvent.Resynchronized`, a direct listing shows ignored entries, a lock of `katalog-files` covers the opened
+  file rather than its path, the lengths of archive names and manifests count UTF-16 code units, the new logging API
+  is `@since 2.0.0`, and `katalog-web` names Kotlin/Native where the browser is unavailable
+  ([#2](https://github.com/davils-com/katalog/issues/2)).
 
 ### Security
 
@@ -215,8 +223,8 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   name with a colon.
 - `katalog-local` keeps its DSL. Expect these differences: it runs on Kotlin/Native as well; `WatcherPreference.Jdk`
   answers unavailable on Kotlin/Native; where no watcher of the operating system exists the disk is polled instead of
-  watched by the JDK, and the log record of that fallback and the values of `katalog.host.failure` changed; a root that
-  another directory replaces is refused with `ConfinementBreach`; `LocalLimits.WATCH_BUFFER_BYTES` has no effect;
+  watched by the JDK; a root that another directory replaces is refused with `ConfinementBreach`;
+  `LocalLimits.WATCH_BUFFER_BYTES` and `LocalLimits.MAX_READ_LENGTH` have no effect;
   on Windows the JVM needs the native library of `katalog-files`, as 1.x needed its own.
 - `katalog-files` is new in 2.0.0; nothing of it was released before, so there is no older API of it to migrate from.
 

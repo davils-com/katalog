@@ -51,7 +51,8 @@ import kotlinx.io.bytestring.encodeToByteString
 import kotlin.time.Duration
 
 /**
- * A provider that keeps its entries in memory: every capability, no disk, and the same on the JVM and on Wasm.
+ * A provider that keeps its entries in memory: every capability, no disk, and the same on the JVM, on Wasm and on
+ * Kotlin/Native.
  *
  * It is bounded by its [configuration]: a write that would make a file larger than its `maxFileSize` or larger than
  * the `maxSize` the file system asks for fails with [FileFailure.LimitExceeded] after collecting at most that many
@@ -268,7 +269,8 @@ public class MemoryProvider internal constructor(public val configuration: Memor
 
     /**
      * Tells every watcher that the provider lost track below [path], as a provider of a disk does after an overflow;
-     * for tests.
+     * for tests. The file system lists [path] again and emits only the differences it finds, as
+     * [ProviderHint.Resync] describes.
      *
      * @param path the relative path; the root by default.
      * @param isRecursive whether everything below [path] is concerned; `true` by default.

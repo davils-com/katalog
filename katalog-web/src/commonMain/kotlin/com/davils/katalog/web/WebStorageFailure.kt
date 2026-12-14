@@ -23,8 +23,8 @@ package com.davils.katalog.web
  */
 public enum class WebStorageFailure {
     /**
-     * The runtime offers no Web Storage: the JVM, Node.js, Deno, Bun, a web worker, an opaque origin such as a
-     * sandboxed frame, or a browser that disabled storage for the origin.
+     * The runtime offers no Web Storage: the JVM, Kotlin/Native, Node.js, Deno, Bun, a web worker, an opaque origin
+     * such as a sandboxed frame, or a browser that disabled storage for the origin.
      *
      * @since 1.0.0
      */

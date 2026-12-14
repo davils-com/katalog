@@ -161,7 +161,7 @@ public class LocalProvider internal constructor(
      * How often the logger of [LocalProviderConfiguration.logging] threw since the provider was created; a logger
      * that throws never changes an operation.
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public val loggingFailures: Long get() = log.failureCount
 

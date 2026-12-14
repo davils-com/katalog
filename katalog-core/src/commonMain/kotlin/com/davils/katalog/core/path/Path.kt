@@ -38,6 +38,9 @@ private const val WINDOWS_SEPARATOR: String = """\"""
  * A location in a file system of Katalog: the [scheme] of a mount and the [layers] of names below its root, written as
  * `memory://docs/readme.md`.
  *
+ * The scheme is written in lower case: [parse] lowers the ASCII letters `A` to `Z` of it and refuses every other
+ * character that [Scheme] does not allow, so `MEMORY://a` is `memory://a`.
+ *
  * Every layer after the first lies in an archive that the layer before names: `data://bundle.zip!/docs/readme.md`
  * is `docs/readme.md` inside the archive `bundle.zip` of the mount `data`, and `data://bundle.zip!/` is the root of
  * that archive. A path has at most [FileSystemLimits.MAX_LAYERS] layers, at most [FileSystemLimits.MAX_DEPTH] names
@@ -51,7 +54,7 @@ private const val WINDOWS_SEPARATOR: String = """\"""
  * [HostPath]. A POSIX path whose first name would read as a drive or a share, such as `/C:`, cannot be written under
  * `file:` and is refused with [PathProblem.InvalidRoot].
  *
- * A path is immutable, safe to share between threads and exists on the JVM and on Wasm.
+ * A path is immutable, safe to share between threads and exists on the JVM, on Wasm and on Kotlin/Native.
  *
  * @since 1.0.0
  */
@@ -347,7 +350,7 @@ public class Path private constructor(
          * Parses [text] as a path, such as `memory://docs/readme.md`.
          *
          * @param text the text of the path.
-         * @return the normalised path.
+         * @return the normalised path, its scheme in lower case.
          * @throws IllegalArgumentException if [text] is no path; the message names the [PathProblem] and shows the
          * text escaped and shortened.
          * @since 1.0.0
@@ -364,7 +367,7 @@ public class Path private constructor(
          * Parses [text] as a path, or returns `null` if it is none.
          *
          * @param text the text of the path.
-         * @return the normalised path, or `null`.
+         * @return the normalised path, its scheme in lower case, or `null`.
          * @since 1.0.0
          */
         public fun parseOrNull(text: String): Path? {

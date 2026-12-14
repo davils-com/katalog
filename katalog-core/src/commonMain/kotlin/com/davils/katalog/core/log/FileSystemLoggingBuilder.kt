@@ -28,7 +28,7 @@ import com.davils.kore.kheck.Logger
  * Everything is safe by default: the logger is [Logger.None], failures are shown by their type only and principals
  * are not shown. A builder is used once and is not safe to share between threads.
  *
- * @since 1.2.0
+ * @since 2.0.0
  */
 @DavilsDsl
 public class FileSystemLoggingBuilder internal constructor() : ValidatingBuilder<FileSystemLogging>() {
@@ -49,7 +49,7 @@ public class FileSystemLoggingBuilder internal constructor() : ValidatingBuilder
      * and must not log about the file system it writes to, which [silence] prevents.
      *
      * @throws IllegalStateException if this builder was evaluated already.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public var logger: Logger = Logger.None
         set(value) {
@@ -61,7 +61,7 @@ public class FileSystemLoggingBuilder internal constructor() : ValidatingBuilder
      * How much of failures the log shows: [FailureLogging.Type] by default.
      *
      * @throws IllegalStateException if this builder was evaluated already.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public var failures: FailureLogging = FailureLogging.Type
         set(value) {
@@ -74,7 +74,7 @@ public class FileSystemLoggingBuilder internal constructor() : ValidatingBuilder
      * or a service of the application, so this is an opt-in.
      *
      * @throws IllegalStateException if this builder was evaluated already.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public var arePrincipalsLogged: Boolean = false
         set(value) {
@@ -88,7 +88,7 @@ public class FileSystemLoggingBuilder internal constructor() : ValidatingBuilder
      *
      * @param scheme the scheme.
      * @throws IllegalStateException if this builder was evaluated already.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public fun silence(scheme: Scheme) {
         checkOpen()
@@ -100,7 +100,7 @@ public class FileSystemLoggingBuilder internal constructor() : ValidatingBuilder
      *
      * @param scheme the scheme.
      * @throws IllegalStateException if this builder was evaluated already.
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public fun unsilence(scheme: Scheme) {
         checkOpen()

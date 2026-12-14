@@ -25,8 +25,8 @@ import com.davils.katalog.web.internal.storageBackendOf
  * val settings = webStorage(WebStorageArea.Local) { prefix = "inventory." }
  * ```
  *
- * Opening never fails because of the runtime: where there is no Web Storage, such as on the JVM, every operation of
- * the storage returns [WebStorageFailure.Unavailable].
+ * Opening never fails because of the runtime: where there is no Web Storage, such as on the JVM or on Kotlin/Native,
+ * every operation of the storage returns [WebStorageFailure.Unavailable].
  *
  * @param area the area of the origin, [WebStorageArea.Local] by default.
  * @param block declares the prefix and the limits.

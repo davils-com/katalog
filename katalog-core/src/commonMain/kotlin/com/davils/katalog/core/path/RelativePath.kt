@@ -39,7 +39,7 @@ import com.davils.kore.core.text.SafeText
  * repeated separators and refuses a `..` that climbs above the root, so a relative path never leaves its root.
  *
  * Names are compared exactly; how a mount folds letter case and Unicode forms is decided by its [CaseSensitivity].
- * A relative path is immutable, safe to share between threads and exists on the JVM and on Wasm.
+ * A relative path is immutable, safe to share between threads and exists on the JVM, on Wasm and on Kotlin/Native.
  *
  * @since 1.0.0
  */

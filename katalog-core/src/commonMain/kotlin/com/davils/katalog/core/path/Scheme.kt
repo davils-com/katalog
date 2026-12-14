@@ -28,7 +28,7 @@ import kotlin.jvm.JvmInline
  * A scheme is a lower-case ASCII letter followed by at most [FileSystemLimits.MAX_SCHEME_LENGTH] `- 1` lower-case
  * ASCII letters, digits, `+`, `-` and `.`. [of] lowers only the ASCII letters `A` to `Z`; every other character, such
  * as the Kelvin sign that `lowercase()` would turn into `k`, is refused, so two schemes that look alike are the same
- * scheme or no scheme at all. A scheme is immutable and exists on the JVM and on Wasm.
+ * scheme or no scheme at all. A scheme is immutable and exists on the JVM, on Wasm and on Kotlin/Native.
  *
  * @property value the scheme in its canonical lower-case form.
  * @since 1.0.0

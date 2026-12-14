@@ -181,7 +181,7 @@ public class FileSystemConfiguration internal constructor(
     /**
      * See [FileSystemBuilder.logging].
      *
-     * @since 1.2.0
+     * @since 2.0.0
      */
     public val logging: FileSystemLogging = builder.logging
 
