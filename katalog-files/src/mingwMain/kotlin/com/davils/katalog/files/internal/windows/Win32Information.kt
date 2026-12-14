@@ -24,21 +24,14 @@ import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.MemScope
-import kotlinx.cinterop.UIntVar
 import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.invoke
 import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.ptr
 import kotlinx.cinterop.set
 import kotlinx.cinterop.usePinned
-import kotlinx.cinterop.value
-import platform.windows.DeviceIoControl
 import platform.windows.FSCTL_GET_REPARSE_POINT
 import platform.windows.FSCTL_SET_REPARSE_POINT
-import platform.windows.SetFileInformationByHandle
-import platform.windows._FILE_INFO_BY_HANDLE_CLASS
 
 @DavilsPlatformBinding
 internal object Win32Information : NtInformationApi {
@@ -55,7 +48,7 @@ internal object Win32Information : NtInformationApi {
     private const val REPLACE_IF_EXISTS: Long = 0x1
     private const val POSIX_SEMANTICS: Long = 0x2
     private const val DELETE: Long = 0x1
-    private const val IO_STATUS_SIZE: Int = 16
+    private const val BASIC_CLASS: Int = 4
     private const val ROOT_OFFSET: Int = 8
     private const val NAME_LENGTH_OFFSET: Int = 16
     private const val NAME_OFFSET: Int = 20
@@ -77,7 +70,7 @@ internal object Win32Information : NtInformationApi {
         if (query == null || target.isEmpty()) return Win32Results.refused(refusalOf(query == null))
         val restart = RESTART.takeIf { isRestarting } ?: CONTINUE
         return memScoped {
-            val status = allocArray<ByteVar>(IO_STATUS_SIZE)
+            val status = allocArray<ByteVar>(Win32Results.IO_STATUS_SIZE)
             val queried = target.usePinned { pinned ->
                 query(
                     Win32Results.handleOf(handle),
@@ -119,42 +112,17 @@ internal object Win32Information : NtInformationApi {
 
     override fun readReparse(handle: Long, target: ByteArray): Long {
         if (target.isEmpty()) return Win32Results.refused(Win32Results.INVALID_PARAMETER)
-        return memScoped {
-            val returned = alloc<UIntVar>()
-            target.usePinned { pinned ->
-                val isRead = DeviceIoControl(
-                    Win32Results.handleOf(handle),
-                    FSCTL_GET_REPARSE_POINT.toUInt(),
-                    null,
-                    0u,
-                    pinned.addressOf(0),
-                    target.size.toUInt(),
-                    returned.ptr,
-                    null,
-                ) != 0
-                Win32Results.checked(isRead, returned.value.toLong())
-            }
+        return target.usePinned { pinned ->
+            controlled(handle, FSCTL_GET_REPARSE_POINT.toUInt(), output = pinned.addressOf(0), outputSize = target.size)
         }
     }
 
     override fun writeReparse(handle: Long, source: ByteArray, length: Int): Long {
         if (length !in 1..source.size) return Win32Results.refused(Win32Results.INVALID_PARAMETER)
-        return memScoped {
-            val returned = alloc<UIntVar>()
-            source.usePinned { pinned ->
-                val isWritten = DeviceIoControl(
-                    Win32Results.handleOf(handle),
-                    FSCTL_SET_REPARSE_POINT.toUInt(),
-                    pinned.addressOf(0),
-                    length.toUInt(),
-                    null,
-                    0u,
-                    returned.ptr,
-                    null,
-                ) != 0
-                Win32Results.checked(isWritten)
-            }
+        val written = source.usePinned { pinned ->
+            controlled(handle, FSCTL_SET_REPARSE_POINT.toUInt(), input = pinned.addressOf(0), inputSize = length)
         }
+        return written.coerceAtMost(0)
     }
 
     override fun setBasic(handle: Long, times: NtTimes, attributes: Int): Long = memScoped {
@@ -164,13 +132,7 @@ internal object Win32Information : NtInformationApi {
         Win32Results.put(basic, offset = ACCESS_OFFSET, value = times.lastAccess, size = LONG_SIZE)
         Win32Results.put(basic, offset = WRITE_OFFSET, value = times.lastWrite, size = LONG_SIZE)
         Win32Results.put(basic, offset = ATTRIBUTES_OFFSET, value = attributes.toLong(), size = INT_SIZE)
-        val isSet = SetFileInformationByHandle(
-            Win32Results.handleOf(handle),
-            _FILE_INFO_BY_HANDLE_CLASS.FileBasicInfo,
-            basic,
-            BASIC_SIZE.toUInt(),
-        ) != 0
-        Win32Results.checked(isSet)
+        informationSet(handle, basic, BASIC_SIZE, BASIC_CLASS)
     }
 
     override fun ownerSid(handle: Long, target: ByteArray): Long = Win32Sids.owner(handle, target)
@@ -179,7 +141,7 @@ internal object Win32Information : NtInformationApi {
         val query = NtLibrary.queryInformation
         if (query == null || target.size < size) return Win32Results.refused(refusalOf(query == null))
         return memScoped {
-            val status = allocArray<ByteVar>(IO_STATUS_SIZE)
+            val status = allocArray<ByteVar>(Win32Results.IO_STATUS_SIZE)
             val queried = target.usePinned { pinned ->
                 query(Win32Results.handleOf(handle), status, pinned.addressOf(0), size.toUInt(), kind)
             }
@@ -208,8 +170,27 @@ internal object Win32Information : NtInformationApi {
 
     private fun MemScope.informationSet(handle: Long, record: CPointer<ByteVar>, size: Int, kind: Int): Long {
         val set = NtLibrary.setInformation ?: return Win32Results.refused(Win32Results.PROCEDURE_NOT_FOUND)
-        val status = allocArray<ByteVar>(IO_STATUS_SIZE)
+        val status = allocArray<ByteVar>(Win32Results.IO_STATUS_SIZE)
         return Win32Results.status(set(Win32Results.handleOf(handle), status, record, size.toUInt(), kind))
+    }
+
+    private fun controlled(
+        handle: Long,
+        code: UInt,
+        input: CPointer<ByteVar>? = null,
+        inputSize: Int = 0,
+        output: CPointer<ByteVar>? = null,
+        outputSize: Int = 0,
+    ): Long {
+        val control = NtLibrary.controlFile ?: return Win32Results.refused(Win32Results.PROCEDURE_NOT_FOUND)
+        return memScoped {
+            val block = allocArray<ByteVar>(Win32Results.IO_STATUS_SIZE)
+            val file = Win32Results.handleOf(handle)
+            val inputLength = inputSize.toUInt()
+            val outputLength = outputSize.toUInt()
+            val status = control(file, null, null, null, block, code, input, inputLength, output, outputLength)
+            Win32Results.transferred(status, block)
+        }
     }
 
     private fun refusalOf(isMissing: Boolean): Long =

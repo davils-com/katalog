@@ -34,28 +34,19 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toLong
 import kotlinx.cinterop.value
 import kotlinx.cinterop.wcstr
-import platform.windows.CloseHandle
-import platform.windows.CreateFileW
 import platform.windows.FILE_ATTRIBUTE_NORMAL
-import platform.windows.FILE_FLAG_BACKUP_SEMANTICS
-import platform.windows.FILE_LIST_DIRECTORY
 import platform.windows.FILE_NAME_NORMALIZED
-import platform.windows.FILE_READ_ATTRIBUTES
 import platform.windows.FILE_SHARE_DELETE
 import platform.windows.FILE_SHARE_READ
 import platform.windows.FILE_SHARE_WRITE
-import platform.windows.FILE_TRAVERSE
 import platform.windows.GetFinalPathNameByHandleW
 import platform.windows.LocalFree
-import platform.windows.OPEN_EXISTING
-import platform.windows.SYNCHRONIZE
 import platform.windows.VOLUME_NAME_DOS
 
 @DavilsPlatformBinding
 internal object Win32Handles : NtHandleApi {
     private const val OBJECT_ATTRIBUTES_SIZE: Int = 48
     private const val UNICODE_STRING_SIZE: Int = 16
-    private const val IO_STATUS_SIZE: Int = 16
     private const val ROOT_OFFSET: Int = 8
     private const val NAME_OFFSET: Int = 16
     private const val ATTRIBUTES_OFFSET: Int = 24
@@ -70,20 +61,23 @@ internal object Win32Handles : NtHandleApi {
 
     private const val SHARE_ALL: UInt = (FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE).toUInt()
 
-    private const val ROOT_ACCESS: UInt =
-        (FILE_LIST_DIRECTORY or FILE_TRAVERSE or FILE_READ_ATTRIBUTES or SYNCHRONIZE).toUInt()
+    private const val OPEN_FOR_BACKUP_INTENT: Int = 0x4000
+    private const val ROOT_ACCESS: Int =
+        NtConstants.FILE_READ_DATA or NtConstants.FILE_TRAVERSE or NtConstants.FILE_READ_ATTRIBUTES or
+            NtConstants.SYNCHRONIZE
+
+    private val ROOT_REQUEST: NtRequest = NtRequest(
+        access = ROOT_ACCESS,
+        disposition = NtConstants.FILE_OPEN,
+        options = NtConstants.FILE_SYNCHRONOUS_IO_NONALERT or OPEN_FOR_BACKUP_INTENT,
+        objectAttributes = NtConstants.OBJ_CASE_INSENSITIVE,
+    )
 
     override fun openRoot(path: String): Long {
-        val handle = CreateFileW(
-            WindowsPaths.extended(path),
-            ROOT_ACCESS,
-            SHARE_ALL,
-            null,
-            OPEN_EXISTING.toUInt(),
-            FILE_FLAG_BACKUP_SEMANTICS.toUInt(),
-            null,
-        )
-        return Win32Results.valueOf(handle)
+        val native = WindowsPaths.native(path)
+        val isRefused = native.length > MAX_NAME_CHARACTERS
+        if (isRefused) return Win32Results.refused(Win32Results.FILENAME_TOO_LONG)
+        return memScoped { opened(parent = 0, name = native, request = ROOT_REQUEST, security = null) }
     }
 
     override fun openBeneath(parent: Long, name: String, request: NtRequest, descriptor: String): Long {
@@ -99,7 +93,10 @@ internal object Win32Handles : NtHandleApi {
         }
     }
 
-    override fun close(handle: Long): Long = Win32Results.checked(CloseHandle(Win32Results.handleOf(handle)) != 0)
+    override fun close(handle: Long): Long {
+        val call = NtLibrary.closeHandle ?: return Win32Results.refused(Win32Results.PROCEDURE_NOT_FOUND)
+        return Win32Results.status(call(Win32Results.handleOf(handle)))
+    }
 
     override fun finalPath(handle: Long, target: ByteArray): Long = memScoped {
         val characters = target.size / SHORT_SIZE
@@ -138,7 +135,7 @@ internal object Win32Handles : NtHandleApi {
         Win32Results.put(attributes, offset = NAME_OFFSET, value = unicode.toLong(), size = POINTER_SIZE)
         Win32Results.put(attributes, ATTRIBUTES_OFFSET, request.objectAttributes.toLong(), size = INT_SIZE)
         Win32Results.put(attributes, DESCRIPTOR_OFFSET, security.toLong(), size = POINTER_SIZE)
-        val status = allocArray<ByteVar>(IO_STATUS_SIZE)
+        val status = allocArray<ByteVar>(Win32Results.IO_STATUS_SIZE)
         val handle = alloc<COpaquePointerVar>()
         val created = create(
             handle.ptr,

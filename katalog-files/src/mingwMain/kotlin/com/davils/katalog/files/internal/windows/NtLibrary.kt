@@ -76,6 +76,74 @@ internal object NtLibrary {
             ) -> Int,
             >,
         >? = symbol(ntdll, name = "NtQueryDirectoryFile")
+    val closeHandle: CPointer<CFunction<(COpaquePointer?) -> Int>>? = symbol(ntdll, name = "NtClose")
+    val readFile: CPointer<
+        CFunction<
+            (
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                UInt,
+                COpaquePointer?,
+                COpaquePointer?,
+            ) -> Int,
+            >,
+        >? = symbol(ntdll, name = "NtReadFile")
+    val writeFile: CPointer<
+        CFunction<
+            (
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                UInt,
+                COpaquePointer?,
+                COpaquePointer?,
+            ) -> Int,
+            >,
+        >? = symbol(ntdll, name = "NtWriteFile")
+    val flushFile: CPointer<CFunction<(COpaquePointer?, COpaquePointer?) -> Int>>? =
+        symbol(ntdll, name = "NtFlushBuffersFile")
+    val lockFile: CPointer<
+        CFunction<
+            (
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                UInt,
+                UByte,
+                UByte,
+            ) -> Int,
+            >,
+        >? = symbol(ntdll, name = "NtLockFile")
+    val unlockFile: CPointer<
+        CFunction<(COpaquePointer?, COpaquePointer?, COpaquePointer?, COpaquePointer?, UInt) -> Int>,
+        >? = symbol(ntdll, name = "NtUnlockFile")
+    val controlFile: CPointer<
+        CFunction<
+            (
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                COpaquePointer?,
+                UInt,
+                COpaquePointer?,
+                UInt,
+                COpaquePointer?,
+                UInt,
+            ) -> Int,
+            >,
+        >? = symbol(ntdll, name = "NtFsControlFile")
     val statusToError: CPointer<CFunction<(Int) -> UInt>>? = symbol(ntdll, name = "RtlNtStatusToDosError")
     val descriptorFromText: CPointer<
         CFunction<(CPointer<UShortVar>?, UInt, COpaquePointer?, COpaquePointer?) -> Int>,

@@ -21,16 +21,16 @@ package com.davils.katalog.files.internal.windows
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.CPointed
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.LongVar
 import kotlinx.cinterop.UShortVar
 import kotlinx.cinterop.get
 import kotlinx.cinterop.invoke
+import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.set
 import kotlinx.cinterop.toCPointer
-import kotlinx.cinterop.toLong
 import platform.windows.GetLastError
 
 @DavilsPlatformBinding
@@ -39,8 +39,9 @@ internal object Win32Results {
     const val INSUFFICIENT_BUFFER: Long = 122
     const val PROCEDURE_NOT_FOUND: Long = 127
     const val NO_MORE_FILES: Long = 18
+    const val FILENAME_TOO_LONG: Long = 206
+    const val IO_STATUS_SIZE: Int = 16
     private const val GENERAL_FAILURE: Long = 31
-    private const val INVALID_HANDLE: Long = -1
     private const val BYTE_MASK: Long = 0xFF
 
     fun lastError(): Long {
@@ -58,11 +59,7 @@ internal object Win32Results {
 
     fun refused(code: Long): Long = -code
 
-    fun valueOf(handle: COpaquePointer?): Long {
-        val value = handle.toLong()
-        val isValid = value != INVALID_HANDLE && value != 0L
-        return value.takeIf { isValid } ?: lastError()
-    }
+    fun transferred(status: Int, block: CPointer<ByteVar>): Long = status(status, value = information(block))
 
     fun handleOf(value: Long): CPointer<CPointed>? = value.toCPointer()
 
@@ -79,6 +76,8 @@ internal object Win32Results {
             target[offset + index] = (value ushr shift and BYTE_MASK).toByte()
         }
     }
+
+    private fun information(block: CPointer<ByteVar>): Long = block.reinterpret<LongVar>()[1]
 
     private fun copied(text: CPointer<UShortVar>, count: Int, target: ByteArray) {
         repeat(count) { index ->

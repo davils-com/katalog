@@ -25,6 +25,7 @@ import com.davils.katalog.files.internal.disk.failed
 internal object WindowsPaths {
     private const val EXTENDED: String = """\\?\"""
     private const val EXTENDED_UNC: String = """\\?\UNC\"""
+    private const val NATIVE: String = """\??\"""
     private const val UNC: String = "\\\\"
     private const val SEPARATOR: Char = '\\'
     private const val DRIVE_SEPARATOR: Char = ':'
@@ -37,6 +38,12 @@ internal object WindowsPaths {
         val unc = (EXTENDED_UNC + path.removePrefix(UNC)).takeIf { isUnc }
         val drive = (EXTENDED + path).takeIf { isDrive }
         return path.takeIf { isExtended } ?: unc ?: drive ?: path
+    }
+
+    fun native(path: String): String {
+        val extended = extended(path)
+        val isExtended = extended.startsWith(EXTENDED)
+        return (NATIVE + extended.removePrefix(EXTENDED)).takeIf { isExtended } ?: extended
     }
 
     fun plain(path: String): String {
