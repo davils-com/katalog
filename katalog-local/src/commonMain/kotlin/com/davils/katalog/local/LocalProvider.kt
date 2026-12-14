@@ -86,14 +86,17 @@ import kotlin.time.Duration
  * [LocalLimits.MAX_OPEN_STREAMS] readers, writers and append channels are open at once.
  *
  * The watch reports the changes the watcher of [WatcherPreference] sees and every change the provider makes itself.
+ * When that watcher fails, for example once its tree passes [LocalLimits.MAX_WATCHED_DIRECTORIES], or ends, the hints
+ * end with its failure or end as well, so that a file system restarts the watch and lists the mount again.
  * The root is opened on the first call; a root that cannot be opened is reported by that call and tried again by the
  * next one. After [close], every call, every open append channel and every held lock answers
  * [FileFailure.Unavailable]. The calls of the operating system run in the coroutine context of the configuration; the
  * provider is safe to use from several threads. A provider is created by [localProvider].
  *
  * The provider logs to the child `local` of the logger of [LocalProviderConfiguration.logging]: the first fallback from
- * the native watcher to polling, a watcher that is opened, refused or stops, the first lock of the operating system
- * that fails to release, the first refusal of a disk that does not confine access and the close of the provider. It
+ * the native watcher to polling, a watcher that is opened, refused, fails or ends, the first lock of the operating
+ * system that fails to release, the first refusal of a disk that does not confine access and the close of the
+ * provider. It
  * never logs a path or a name of a file, and it never logs under a lock; a logger that throws is contained and counted
  * in [loggingFailures], but a `VirtualMachineError` or a cancellation of the logger is not contained, and a lock is
  * always released before its failure is logged.

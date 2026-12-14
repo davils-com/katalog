@@ -22,6 +22,7 @@ import com.davils.katalog.core.log.FileSystemLogging
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderHint
 import com.davils.katalog.files.Change
+import com.davils.katalog.files.FileException
 import com.davils.katalog.local.fixture.BrokenLogger
 import com.davils.katalog.local.fixture.HELLO
 import com.davils.katalog.local.fixture.NOTES
@@ -37,6 +38,7 @@ import com.davils.katalog.local.internal.log.LocalLog
 import com.davils.knot.platform.HostSystem
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.longs.shouldBeGreaterThan
@@ -44,15 +46,14 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
@@ -62,13 +63,17 @@ private const val LOGGER: String = "katalog.local"
 private const val SYSTEM_KEY: String = "katalog.host.system"
 private const val FAILURE_KEY: String = "katalog.host.failure"
 private const val KIND_KEY: String = "katalog.watcher.kind"
+private const val NATIVE_KIND: String = "Native"
 
 private const val FALLBACK: String =
     "The native watcher is not available and the disk is polled instead; later watchers of this provider are " +
         "not logged about it"
 private const val OPENED: String = "A watcher of the disk was opened"
 private const val REFUSED: String = "A watcher of the disk could not be opened"
-private const val STOPPED: String = "A watcher of the disk failed and stopped reporting changes"
+private const val STOPPED: String =
+    "A watcher of the disk failed; its hints end with the failure, so that the file system restarts the watch"
+private const val ENDED: String =
+    "A watcher of the disk ended; its hints end too, so that the file system restarts the watch"
 private const val CLOSED: String = "A provider of the local disk was closed"
 private const val UNCONFINED: String =
     "The disk does not confine access below the root, so every operation of this provider is refused; later " +
@@ -157,14 +162,14 @@ class LocalLoggingTest : FunSpec({
 
             val opened = logger.single(OPENED)
             opened.level shouldBe LogLevel.Debug
-            opened.text(KIND_KEY) shouldBe "Native"
+            opened.text(KIND_KEY) shouldBe NATIVE_KIND
             val refused = logger.single(REFUSED)
             refused.level shouldBe LogLevel.Warn
             refused.text(KIND_KEY) shouldBe "Jdk"
             refused.text(FAILURE_KEY) shouldBe "NotFound"
         }
 
-        test("tell a watcher that fails while it watches") {
+        test("tell a watcher that fails while it watches and end the hints with its failure") {
             val logger = RecordingLogger()
             val failure = missingFailure()
             val breaking = Platforms.of(changesOf = { flow { throw failure } }, isNativeWatch = { true })
@@ -174,17 +179,35 @@ class LocalLoggingTest : FunSpec({
                 logging = loggingTo(logger)
             }) { written ->
                 val hints = written.provider.watch().valueOf()
-                coroutineScope {
-                    val collecting = launch { hints.collect { } }
-                    awaitRecord(logger, STOPPED)
-                    collecting.cancelAndJoin()
-                }
+
+                val thrown = shouldThrow<FileException> { hints.collect { } }
+
+                thrown.error shouldBe failure.error
             }
 
             val stopped = logger.single(STOPPED)
             stopped.level shouldBe LogLevel.Warn
-            stopped.text(KIND_KEY) shouldBe "Native"
+            stopped.text(KIND_KEY) shouldBe NATIVE_KIND
             stopped.text(FAILURE_KEY) shouldBe "NotFound"
+        }
+
+        test("tell a watcher that ends while it watches and end the hints with it") {
+            val logger = RecordingLogger()
+            val ending = Platforms.of(changesOf = { emptyFlow() }, isNativeWatch = { true })
+
+            written(platform = ending, configure = {
+                watcher = WatcherPreference.Native
+                logging = loggingTo(logger)
+            }) { written ->
+                val hints = written.provider.watch().valueOf()
+
+                withTimeout(10.seconds) { hints.collect { } }
+            }
+
+            val ended = logger.single(ENDED)
+            ended.level shouldBe LogLevel.Warn
+            ended.text(KIND_KEY) shouldBe NATIVE_KIND
+            ended.text(FAILURE_KEY) shouldBe null
         }
     }
 

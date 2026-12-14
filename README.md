@@ -291,7 +291,7 @@ Records go to children of the logger, so each category gets its own level in the
 | `<logger>.appends` | Rotations (Info), failed rotations (Warn), the first appender of a mount that fails to close and the first failed timed flush (Warn, once) |
 | `<logger>.health` | Degraded (Warn) and recovered (Info), the first failure of the event bus (Warn, once), rejected events (Debug, at powers of two) |
 | `<logger>.resilience` | The bulkheads and timeouts of kontinuity behind every call of a provider |
-| `<logger>.local` | The provider of the local disk: the first fallback from the native watcher to polling, watchers refused or stopped (Warn), watchers opened and the close of the provider (Debug), the first lock that fails to release (Warn, once), the first refusal of a disk that does not confine access (Warn, once) |
+| `<logger>.local` | The provider of the local disk: the first fallback from the native watcher to polling, watchers refused, failed or ended (Warn; a failed or ended watcher ends the hints of the provider, so the file system restarts it), watchers opened and the close of the provider (Debug), the first lock that fails to release (Warn, once), the first refusal of a disk that does not confine access (Warn, once) |
 
 Messages are constant sentences; the details are fields. Failures follow OpenTelemetry with `error.type`; the rest start
 with `katalog.`, such as `katalog.scheme`, `katalog.operation`, `katalog.failure` and `katalog.watcher.attempt`. A

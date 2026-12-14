@@ -158,6 +158,10 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
 
 - A `CancellationException` that an event bus throws while it takes an event no longer ends the operation that
   emits it; it is contained and counted as a rejected event.
+- `katalog-local`: a watch of the disk that fails, such as one whose tree passes
+  `LocalLimits.MAX_WATCHED_DIRECTORIES`, or that ends no longer leaves the hints of `LocalProvider.watch` open and
+  silent. The hints end with the failure, or end, so a file system restarts the watcher with its backoff, lists the
+  mount again and, while the tree stays too large, reports the watcher as failed and its health as degraded.
 
 ### Security
 

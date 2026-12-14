@@ -16,21 +16,41 @@
 
 package com.davils.katalog.local
 
+import com.davils.katalog.core.fileSystem
+import com.davils.katalog.core.mount.WatcherState
 import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.provider.ProviderHint
 import com.davils.katalog.core.provider.ReservedNames
+import com.davils.katalog.files.FileError
 import com.davils.katalog.files.write
 import com.davils.katalog.local.fixture.HELLO
+import com.davils.katalog.local.fixture.Platforms
 import com.davils.katalog.local.fixture.awaiting
 import com.davils.katalog.local.fixture.failureOf
+import com.davils.katalog.local.fixture.hostPath
 import com.davils.katalog.local.fixture.isPosix
+import com.davils.katalog.local.fixture.limitFailure
+import com.davils.katalog.local.fixture.scratch
 import com.davils.katalog.local.fixture.valueOf
 import com.davils.katalog.local.fixture.written
 import com.davils.katalog.local.internal.disk.ProviderFailures
+import com.davils.kollect.core.health.HealthStatus
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+private const val ATTEMPTS: Int = 3
+private const val FILE_EXCEPTION: String = "file_exception"
 
 private val whole: ProviderHint = ProviderHint.Resync(RelativePath.EMPTY, isRecursive = true)
+private val LOCAL: Scheme = Scheme.of("local")
 
 class LocalProviderWatchTest : FunSpec({
     context("a watch") {
@@ -99,6 +119,42 @@ class LocalProviderWatchTest : FunSpec({
 
                 val touched = seen.filterIsInstance<ProviderHint.Touched>()
                 touched.filter { hint -> hint.path.name?.let(ReservedNames::isStaging) == true } shouldBe emptyList()
+            }
+        }
+
+        test("past its directories, ends in a watcher a file system restarts, gives up and reports as degraded") {
+            val failure = limitFailure()
+            val breaking = Platforms.of(changesOf = { flow { throw failure } }, isNativeWatch = { true })
+
+            scratch { root ->
+                val files = fileSystem(this) {
+                    mount(LOCAL) {
+                        local(breaking) {
+                            this.root = root.hostPath
+                            watcher = WatcherPreference.Native
+                        }
+                    }
+                    watcherBackoff {
+                        initial = 10.milliseconds
+                        maximum = 50.milliseconds
+                        maxConsecutiveFailures = ATTEMPTS
+                    }
+                }
+                try {
+                    val state = files.mount(LOCAL)?.watcherState
+                    val outcomes = withTimeout(30.seconds) {
+                        val restarting = state?.first { candidate -> candidate is WatcherState.Restarting }
+                        val failed = state?.first { candidate -> candidate is WatcherState.Failed }
+                        listOf(restarting, failed)
+                    }
+
+                    failure.error shouldBe FileError.LimitExceeded
+                    (outcomes.first() as? WatcherState.Restarting)?.cause shouldBe FILE_EXCEPTION
+                    (outcomes.last() as? WatcherState.Failed)?.cause shouldBe FILE_EXCEPTION
+                    files.check().status shouldBe HealthStatus.Degraded
+                } finally {
+                    withContext(NonCancellable) { files.close() }
+                }
             }
         }
 

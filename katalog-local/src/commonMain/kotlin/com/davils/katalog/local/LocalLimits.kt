@@ -75,8 +75,15 @@ public object LocalLimits {
     public const val MAX_OPEN_STREAMS: Int = 4_096
 
     /**
-     * The most directories a watcher watches below one root; beyond it, the watcher reports an overflow instead of
-     * missing changes silently.
+     * The most directories a watcher watches below one root, and the most entries one walk, copy or deletion of a tree
+     * of the disk of the provider visits.
+     *
+     * A watch that passes it, when it starts or when a new directory appears later, fails, and the hints of
+     * [LocalProvider.watch] end with that failure instead of missing changes silently. A file system restarts the
+     * watcher with its backoff and lists the mount again; while the tree stays too large, it gives up, reports the
+     * watcher as failed and its health as degraded, and changes below the mount are seen only by an explicit
+     * refresh. A watcher that watches a tree with one handle of the operating system, FSEvents on macOS and
+     * `ReadDirectoryChangesW` on Windows through the native library of the JVM, is not bounded by it.
      *
      * @since 1.0.0
      */

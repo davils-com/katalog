@@ -31,7 +31,10 @@ private const val FALLBACK: String =
         "not logged about it"
 private const val OPENED: String = "A watcher of the disk was opened"
 private const val REFUSED: String = "A watcher of the disk could not be opened"
-private const val STOPPED: String = "A watcher of the disk failed and stopped reporting changes"
+private const val STOPPED: String =
+    "A watcher of the disk failed; its hints end with the failure, so that the file system restarts the watch"
+private const val ENDED: String =
+    "A watcher of the disk ended; its hints end too, so that the file system restarts the watch"
 private const val LOCK_RELEASE_FAILED: String =
     "A lock of the disk could not be released; later failures of locks of this provider are not logged"
 private const val CLOSED: String = "A provider of the local disk was closed"
@@ -75,6 +78,13 @@ internal class LocalLog(settings: FileSystemLogging) {
             field(name = WATCHER_KIND_KEY, value = kind.name)
             field(name = HOST_FAILURE_KEY, value = failure.name)
             STOPPED
+        }
+    }
+
+    fun watcherEnded(kind: WatcherKind) {
+        writer.write(LogLevel.Warn) {
+            field(name = WATCHER_KIND_KEY, value = kind.name)
+            ENDED
         }
     }
 

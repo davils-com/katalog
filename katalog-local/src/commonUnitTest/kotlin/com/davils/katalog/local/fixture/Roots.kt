@@ -21,8 +21,10 @@ import com.davils.katalog.files.Disk
 import com.davils.katalog.files.DiskDirectory
 import com.davils.katalog.files.FileException
 import com.davils.katalog.files.PathStyle
+import com.davils.katalog.files.list
 import com.davils.katalog.files.realPath
 import com.davils.katalog.files.withTempDirectory
+import com.davils.katalog.files.write
 import io.kotest.assertions.throwables.shouldThrow
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -41,6 +43,15 @@ internal val DiskDirectory.hostPath: HostPath get() = HostPath.parse(path.toStri
 
 internal suspend fun scratch(block: suspend (DiskDirectory) -> Unit) {
     testDisk.withTempDirectory(prefix = SCRATCH_PREFIX) { directory -> block(testDisk.directory(directory.realPath())) }
+}
+
+internal suspend fun limitFailure(): FileException = testDisk.withTempDirectory(
+    prefix = SCRATCH_PREFIX,
+) { directory ->
+    directory.file("a").write(HELLO)
+    directory.file("b").write(HELLO)
+    val narrow = Disk(EmptyCoroutineContext) { limits { maxListEntries = 1 } }
+    shouldThrow<FileException> { narrow.directory(directory.path).list() }
 }
 
 internal suspend fun missingFailure(): FileException = testDisk.withTempDirectory(

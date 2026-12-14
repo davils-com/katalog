@@ -83,7 +83,7 @@ internal class LocalWatches(
     private fun flowOf(kind: WatcherKind, watched: DiskDirectory?): Flow<ProviderHint> = flow {
         coroutineScope {
             val hints = Channel<ProviderHint>(capacity = OWN_HINTS, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-            launch(start = CoroutineStart.UNDISPATCHED) { own.collect { hint -> hints.send(hint) } }
+            launch(start = CoroutineStart.UNDISPATCHED) { own.collect { hint -> hints.trySend(hint) } }
             if (watched != null) launch { forwarded(kind, watched, hints) }
             try {
                 if (watched != null) log.watcherOpened(kind)
@@ -101,7 +101,10 @@ internal class LocalWatches(
             }
         } catch (failure: FileException) {
             log.watcherStopped(kind, failure.error)
+            throw failure
         }
+        log.watcherEnded(kind)
+        hints.close()
     }
 
     private fun hintsOf(change: Change, root: FilePath): List<ProviderHint> = when (change) {
