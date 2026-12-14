@@ -27,12 +27,14 @@ private const val RECOVERED: String = "A watcher recovered"
 private const val GAVE_UP: String = "A watcher gave up and its mount is no longer watched"
 private const val STOPPED: String = "A watcher was stopped"
 private const val LOST_TRACK: String = "A watcher lost track of changes and its mount is resynchronized"
+private const val DROPPED: String =
+    "A watcher named a path beyond the limits of the file system, which was not refreshed"
 
 internal class WatcherLog(private val writer: LogWriter) {
     private val watchers: Logger = writer.child("watchers")
 
     fun watching(scheme: Scheme) {
-        writer.writeAbout(scheme, watchers, LogLevel.Debug) {
+        writer.writeAbout(scheme, watchers, LogLevel.Info) {
             scheme(scheme)
             WATCHING
         }
@@ -75,9 +77,16 @@ internal class WatcherLog(private val writer: LogWriter) {
     }
 
     fun stopped(scheme: Scheme) {
-        writer.writeAbout(scheme, watchers, LogLevel.Debug) {
+        writer.writeAbout(scheme, watchers, LogLevel.Info) {
             scheme(scheme)
             STOPPED
+        }
+    }
+
+    fun dropped(scheme: Scheme) {
+        writer.writeAbout(scheme, watchers, LogLevel.Debug) {
+            scheme(scheme)
+            DROPPED
         }
     }
 }

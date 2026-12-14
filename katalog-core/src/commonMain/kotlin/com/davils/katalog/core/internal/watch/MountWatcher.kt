@@ -79,6 +79,7 @@ internal class MountWatcher(
             root = root,
             maxDepth = window.maxDepth,
             maxPending = window.capacity,
+            onDropped = { telemetry.log.watchers.dropped(root.scheme) },
         ) { lost(TrackLoss.Backlog) }
         val collector = HintCollector(
             hints = hints,

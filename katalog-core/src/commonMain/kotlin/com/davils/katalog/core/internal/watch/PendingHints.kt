@@ -26,6 +26,7 @@ internal class PendingHints(
     private val root: Path,
     private val maxDepth: Int,
     private val maxPending: Int,
+    private val onDropped: () -> Unit = {},
     private val onBacklog: () -> Unit = {},
 ) {
     private val pending: LinkedHashMap<RelativePath, Boolean> = LinkedHashMap()
@@ -68,7 +69,11 @@ internal class PendingHints(
     }
 
     private fun requestOf(path: RelativePath, isRecursive: Boolean): RefreshRequest? {
-        val target = root.resolveOrNull(path.toString()) ?: return null
+        val target = root.resolveOrNull(path.toString())
+        if (target == null) {
+            onDropped()
+            return null
+        }
         return RefreshRequest(
             path = target,
             isRecursive = isRecursive,

@@ -65,11 +65,18 @@ class PendingHintsTest : FunSpec({
             backlogs.size shouldBe 1
         }
 
-        test("drops a hint whose path is too long for the root") {
+        test("drops a hint whose path is too long for the root and tells it") {
             val deep = Path.parse("memory://" + List(255) { "a" }.joinToString("/"))
-            val pending = PendingHints(root = deep, maxDepth = DEPTH, maxPending = CAPACITY)
+            val dropped = ArrayList<Unit>()
+            val pending = PendingHints(
+                root = deep,
+                maxDepth = DEPTH,
+                maxPending = CAPACITY,
+                onDropped = { dropped.add(Unit) },
+            )
             pending.fold(ProviderHint.Touched(relative("b/c")))
             pending.drain() shouldBe emptyList()
+            dropped.size shouldBe 1
         }
     }
 })

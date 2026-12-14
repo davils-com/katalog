@@ -77,8 +77,10 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   `mounts`, `watchers`, `access`, `appends` and `health` of the logger: created and closed, mounts attached, refused
   and detached, watchers watching, failed, recovered, given up and stopped, rotations and failed rotations, the edges
   of its health, and the results it used to drop: a provider, an archive or an appender that fails to close, a lock
-  that fails to release, a timed flush that fails and an event bus that throws. Denials, broken limits and refused
-  names are logged at the debug level, breaches of the confinement at their occurrences that are a power of two, and
+  that fails to release, a timed flush that fails and an event bus that throws. A watcher that starts watching or is
+  stopped is logged at the info level, one that failed as a warning and one that gave up as an error. Denials, broken
+  limits, refused names, the entries an opened archive left out and a hint of a path beyond the limits of the file
+  system are logged at the debug level, breaches of the confinement at their occurrences that are a power of two, and
   so is a watcher that lost track of changes, because its provider asked for a resynchronisation or more changes
   arrived than it holds, as a warning with `katalog.watcher.cause` `Provider` or `Backlog`
   ([#1](https://github.com/davils-com/katalog/issues/1)).
@@ -87,8 +89,8 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
 - `katalog-core`: `FileSystem.loggingFailures` counts how often the logger threw; a logger that throws, even a
   cancellation, never changes an operation.
 - `katalog-local`: `LocalProviderBuilder.logging` takes the same setting. The provider writes to the child `local`:
-  the first fallback from the native watcher to polling, watchers opened, refused and stopped, the first lock of the
-  operating system that fails to release and its close. `LocalProvider.loggingFailures` counts the failures of its
+  the first fallback from the native watcher to polling, watchers opened, refused, failed and ended, the first lock of
+  the operating system that fails to release and its close. `LocalProvider.loggingFailures` counts the failures of its
   logger.
 - `katalog-testing`: `FilesContract(scratch).checks()` is the essential behaviour of a disk of `katalog-files` as a
   list of checks, run against the directories a `FilesScratch` hands in: writes, reads and appends, atomic

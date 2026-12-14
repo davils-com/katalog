@@ -289,7 +289,7 @@ Records go to children of the logger, so each category gets its own level in the
 | Logger | Records |
 |---|---|
 | `<logger>.mounts` | File system created and closed, mounts attached and detached (Info), mounts refused, providers that fail to close (Warn), the first archive of the file system and the first lock of a mount that fail to close or release (Warn, once) |
-| `<logger>.watchers` | Watching and stopped (Debug), failed and restarted (Warn), recovered (Info), given up (Error), lost track of changes and resynchronized (Warn, at the 1st, 2nd, 4th, … occurrence per mount) |
+| `<logger>.watchers` | Watching and stopped (Info), failed and restarted (Warn), recovered (Info), given up (Error), lost track of changes and resynchronized (Warn, at the 1st, 2nd, 4th, … occurrence per mount), a hint of a path beyond the limits of the file system that was dropped (Debug) |
 | `<logger>.access` | Denied operations, broken limits, refused names and the number of entries an opened archive left out (Debug), breaches of the confinement of a mount (Warn, at the 1st, 2nd, 4th, … occurrence) |
 | `<logger>.appends` | Rotations (Info), failed rotations (Warn), the first appender of a mount that fails to close and the first failed timed flush (Warn, once) |
 | `<logger>.health` | Degraded (Warn) and recovered (Info), the first failure of the event bus (Warn, once), rejected events (Debug, at powers of two) |

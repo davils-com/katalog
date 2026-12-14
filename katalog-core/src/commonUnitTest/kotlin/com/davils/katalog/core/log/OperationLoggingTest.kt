@@ -163,6 +163,8 @@ class OperationLoggingTest : FunSpec({
                 WATCHER_RECOVERED,
                 STOPPED,
             )
+            logger.single(WATCHING).level shouldBe LogLevel.Info
+            logger.single(STOPPED).level shouldBe LogLevel.Info
             val failed = logger.single(WATCHER_FAILED)
             failed.level shouldBe LogLevel.Warn
             failed.text(SCHEME) shouldBe "memory"

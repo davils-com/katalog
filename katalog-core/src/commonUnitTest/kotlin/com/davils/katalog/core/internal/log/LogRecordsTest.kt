@@ -145,12 +145,14 @@ class LogRecordsTest : FunSpec({
                 watchers.recovered(MEMORY)
                 watchers.gaveUp(MEMORY, cause = UNAVAILABLE)
                 watchers.stopped(MEMORY)
+                watchers.dropped(MEMORY)
             }
             records.map { record -> record.level } shouldBe listOf(
-                LogLevel.Debug,
+                LogLevel.Info,
                 LogLevel.Warn,
                 LogLevel.Info,
                 LogLevel.Error,
+                LogLevel.Info,
                 LogLevel.Debug,
             )
             records.forEach { record -> record.shouldBeAbout(record.level, WATCHERS) }
