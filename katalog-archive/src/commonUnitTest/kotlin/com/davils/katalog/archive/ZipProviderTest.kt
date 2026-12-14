@@ -163,6 +163,7 @@ class ZipProviderTest : FunSpec({
             provider.skipped.map { skipped -> skipped.reason } shouldContainExactly
                 listOf(UnsafeEntryReason.ParentReference)
             provider.prepended shouldBe PREFIX.toLong()
+            provider.skippedEntries shouldBe 1
             provider.toString() shouldBe "ZipProvider(entries=1, skipped=1)"
         }
 

@@ -21,6 +21,7 @@ import com.davils.katalog.core.internal.runtime.AttachedMount
 import com.davils.katalog.core.limit.FileLimits
 import com.davils.katalog.core.path.CaseSensitivity
 import com.davils.katalog.core.path.Scheme
+import com.davils.katalog.core.provider.ArchiveProvider
 import com.davils.katalog.core.provider.ProviderCapability
 import kotlinx.coroutines.flow.StateFlow
 
@@ -78,6 +79,15 @@ public class Mount internal constructor(private val attached: AttachedMount) {
      * @since 1.0.0
      */
     public val capabilities: Set<ProviderCapability> get() = ProviderCapability.of(attached.provider)
+
+    /**
+     * The number of entries the archive of the mount left out because their names are unsafe, as its
+     * [ArchiveProvider] tells it; `0` for a mount that reads no archive or whose provider does not tell it. The
+     * entries themselves are never shown.
+     *
+     * @since 2.0.0
+     */
+    public val skippedEntries: Int get() = (attached.archive?.provider as? ArchiveProvider)?.skippedEntries ?: 0
 
     /**
      * The state of the watcher of the mount, or `null` if the mount is not watched.

@@ -185,6 +185,11 @@ public final class com/davils/katalog/core/FileSystemEvent$ConfinementBreached :
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/katalog/core/FileSystemEvent$EntriesSkipped : com/davils/katalog/core/FileSystemEvent {
+	public final fun getCount ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/katalog/core/FileSystemEvent$LimitExceeded : com/davils/katalog/core/FileSystemEvent {
 	public final fun getActual ()J
 	public final fun getAllowed ()J
@@ -1111,6 +1116,7 @@ public final class com/davils/katalog/core/mount/Mount {
 	public final fun getConfiguration ()Lcom/davils/katalog/core/mount/MountConfiguration;
 	public final fun getLimits ()Lcom/davils/katalog/core/limit/FileLimits;
 	public final fun getScheme-r09MU4w ()Ljava/lang/String;
+	public final fun getSkippedEntries ()I
 	public final fun getWatcherState ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun hashCode ()I
 	public final fun isReadOnly ()Z
@@ -1431,6 +1437,10 @@ public abstract interface class com/davils/katalog/core/provider/AppendableProvi
 
 public abstract interface class com/davils/katalog/core/provider/ArchiveOpener {
 	public abstract fun open (Lcom/davils/katalog/core/provider/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/katalog/core/provider/ArchiveProvider : com/davils/katalog/core/provider/FileProvider {
+	public abstract fun getSkippedEntries ()I
 }
 
 public abstract interface class com/davils/katalog/core/provider/ArchiveSource {

@@ -28,6 +28,7 @@ private const val DENIED: String = "An operation was denied"
 private const val EXCEEDED: String = "An operation broke a limit"
 private const val BREACHED: String = "An operation tried to leave its mount"
 private const val NAMES_REFUSED: String = "A listing held names that were refused"
+private const val ENTRIES_SKIPPED: String = "An archive was opened with entries left out because their names are unsafe"
 
 internal class AccessLog(private val writer: LogWriter) {
     private val access: Logger = writer.child("access")
@@ -69,6 +70,14 @@ internal class AccessLog(private val writer: LogWriter) {
             scheme(scheme)
             field(name = NAMES_KEY, value = count)
             NAMES_REFUSED
+        }
+    }
+
+    fun entriesSkipped(scheme: Scheme, count: Int) {
+        writer.writeAbout(scheme, access, LogLevel.Debug) {
+            scheme(scheme)
+            field(name = SKIPPED_KEY, value = count)
+            ENTRIES_SKIPPED
         }
     }
 }

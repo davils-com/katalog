@@ -19,8 +19,10 @@ package com.davils.katalog.archive
 /**
  * Why an entry of an archive was skipped instead of shown.
  *
- * An archive with unsafe entries is still read; each such entry is left out and reported as a [SkippedEntry], so
- * that a hostile name can never reach a path outside its archive or hide another entry.
+ * An archive with unsafe entries is still read; each such entry is left out and reported as a [SkippedEntry] in
+ * [ZipProvider.skipped], so that a hostile name can never reach a path outside its archive or hide another entry. A
+ * file system that opens the archive reports their number, never their names, through
+ * [ZipProvider.skippedEntries].
  *
  * @since 1.0.0
  */

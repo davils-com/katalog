@@ -221,7 +221,10 @@ falls behind gets `Resynchronized`, and every call of a provider runs with a tim
 - **Archives** (`katalog-archive`): ZIP and JAR archives are read by an own reader and inflater in common code,
   on every target, through the provider the archive lies on and never staged on a disk. The central directory is
   checked against every local header, every entry against its CRC-32, and entries, sizes, the compression ratio and the
-  nesting depth against limits; a hostile entry is skipped and reported.
+  nesting depth against limits; a hostile entry is skipped and reported: `ZipProvider.skipped` lists it, and a file
+  system that opens the archive, for a mount or a path with `!/`, counts the entries left out in
+  `Mount.skippedEntries` and reports their number, never their names, as `FileSystemEvent.EntriesSkipped`, as
+  refusals of the reason `unsafe_entry` and as a debug record of the logger `access`.
 - **Browser** (`katalog-web`): `opfs()` mounts the origin private file system with atomic writes, Web Locks
   shared between tabs and change hints from other tabs.
 - **Memory** (`katalog-core`): `memory()` for tests, caches and runtimes without a disk.
@@ -287,7 +290,7 @@ Records go to children of the logger, so each category gets its own level in the
 |---|---|
 | `<logger>.mounts` | File system created and closed, mounts attached and detached (Info), mounts refused, providers that fail to close (Warn), the first archive of the file system and the first lock of a mount that fail to close or release (Warn, once) |
 | `<logger>.watchers` | Watching and stopped (Debug), failed and restarted (Warn), recovered (Info), given up (Error), lost track of changes and resynchronized (Warn, at the 1st, 2nd, 4th, … occurrence per mount) |
-| `<logger>.access` | Denied operations, broken limits and refused names (Debug), breaches of the confinement of a mount (Warn, at the 1st, 2nd, 4th, … occurrence) |
+| `<logger>.access` | Denied operations, broken limits, refused names and the number of entries an opened archive left out (Debug), breaches of the confinement of a mount (Warn, at the 1st, 2nd, 4th, … occurrence) |
 | `<logger>.appends` | Rotations (Info), failed rotations (Warn), the first appender of a mount that fails to close and the first failed timed flush (Warn, once) |
 | `<logger>.health` | Degraded (Warn) and recovered (Info), the first failure of the event bus (Warn, once), rejected events (Debug, at powers of two) |
 | `<logger>.resilience` | The bulkheads and timeouts of kontinuity behind every call of a provider |

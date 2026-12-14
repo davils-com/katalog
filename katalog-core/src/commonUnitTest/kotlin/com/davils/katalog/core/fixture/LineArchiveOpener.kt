@@ -30,7 +30,7 @@ import kotlinx.io.bytestring.append
 import kotlinx.io.bytestring.buildByteString
 import kotlinx.io.bytestring.decodeToString
 
-class LineArchiveOpener : ArchiveOpener {
+class LineArchiveOpener(private val skipped: Int = 0) : ArchiveOpener {
     val opened: MutableList<MemoryProvider> = mutableListOf()
 
     var calls: Int = 0
@@ -42,8 +42,11 @@ class LineArchiveOpener : ArchiveOpener {
         val isArchive = head?.decodeToString() == ARCHIVE_MAGIC
         val all = read(source = source, offset = 0L, length = source.attributes.size).takeIf { isArchive }
         val unreadable = ProviderResult.Failure(FileFailure.Corrupt("unreadable")).takeIf { head == null }
-        return unreadable ?: all?.let { bytes -> ProviderResult.Success(opened(bytes)) }
+        return unreadable ?: all?.let { bytes -> ProviderResult.Success(reported(opened(bytes))) }
     }
+
+    private fun reported(provider: MemoryProvider): FileProvider =
+        SkippingArchive(delegate = provider, skippedEntries = skipped).takeIf { skipped > 0 } ?: provider
 
     private fun opened(all: ByteString): MemoryProvider {
         val provider = memoryProvider()

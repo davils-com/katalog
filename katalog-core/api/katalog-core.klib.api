@@ -251,6 +251,11 @@ abstract interface com.davils.katalog.core.provider/AppendableProvider : com.dav
     abstract suspend fun openAppend(com.davils.katalog.core.path/RelativePath): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/AppendChannel> // com.davils.katalog.core.provider/AppendableProvider.openAppend|openAppend(com.davils.katalog.core.path.RelativePath){}[0]
 }
 
+abstract interface com.davils.katalog.core.provider/ArchiveProvider : com.davils.katalog.core.provider/FileProvider { // com.davils.katalog.core.provider/ArchiveProvider|null[0]
+    abstract val skippedEntries // com.davils.katalog.core.provider/ArchiveProvider.skippedEntries|{}skippedEntries[0]
+        abstract fun <get-skippedEntries>(): kotlin/Int // com.davils.katalog.core.provider/ArchiveProvider.skippedEntries.<get-skippedEntries>|<get-skippedEntries>(){}[0]
+}
+
 abstract interface com.davils.katalog.core.provider/ArchiveSource { // com.davils.katalog.core.provider/ArchiveSource|null[0]
     abstract val attributes // com.davils.katalog.core.provider/ArchiveSource.attributes|{}attributes[0]
         abstract fun <get-attributes>(): com.davils.katalog.core.file/FileAttributes // com.davils.katalog.core.provider/ArchiveSource.attributes.<get-attributes>|<get-attributes>(){}[0]
@@ -1230,6 +1235,8 @@ final class com.davils.katalog.core.mount/Mount { // com.davils.katalog.core.mou
         final fun <get-limits>(): com.davils.katalog.core.limit/FileLimits // com.davils.katalog.core.mount/Mount.limits.<get-limits>|<get-limits>(){}[0]
     final val scheme // com.davils.katalog.core.mount/Mount.scheme|{}scheme[0]
         final fun <get-scheme>(): com.davils.katalog.core.path/Scheme // com.davils.katalog.core.mount/Mount.scheme.<get-scheme>|<get-scheme>(){}[0]
+    final val skippedEntries // com.davils.katalog.core.mount/Mount.skippedEntries|{}skippedEntries[0]
+        final fun <get-skippedEntries>(): kotlin/Int // com.davils.katalog.core.mount/Mount.skippedEntries.<get-skippedEntries>|<get-skippedEntries>(){}[0]
     final val watcherState // com.davils.katalog.core.mount/Mount.watcherState|{}watcherState[0]
         final fun <get-watcherState>(): kotlinx.coroutines.flow/StateFlow<com.davils.katalog.core.mount/WatcherState>? // com.davils.katalog.core.mount/Mount.watcherState.<get-watcherState>|<get-watcherState>(){}[0]
 
@@ -1802,6 +1809,13 @@ sealed class com.davils.katalog.core/FileSystemEvent : com.davils.konfetti.core/
             final fun <get-operation>(): com.davils.katalog.core.file/FileOperation // com.davils.katalog.core/FileSystemEvent.ConfinementBreached.operation.<get-operation>|<get-operation>(){}[0]
 
         final fun toString(): kotlin/String // com.davils.katalog.core/FileSystemEvent.ConfinementBreached.toString|toString(){}[0]
+    }
+
+    final class EntriesSkipped : com.davils.katalog.core/FileSystemEvent { // com.davils.katalog.core/FileSystemEvent.EntriesSkipped|null[0]
+        final val count // com.davils.katalog.core/FileSystemEvent.EntriesSkipped.count|{}count[0]
+            final fun <get-count>(): kotlin/Int // com.davils.katalog.core/FileSystemEvent.EntriesSkipped.count.<get-count>|<get-count>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.katalog.core/FileSystemEvent.EntriesSkipped.toString|toString(){}[0]
     }
 
     final class LimitExceeded : com.davils.katalog.core/FileSystemEvent { // com.davils.katalog.core/FileSystemEvent.LimitExceeded|null[0]

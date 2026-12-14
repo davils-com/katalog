@@ -114,7 +114,9 @@ public class MountBuilder internal constructor(public val scheme: Scheme) : Vali
 
     /**
      * Mounts the archive file at [source], which lies in another mount and is opened by an archive opener of the
-     * file system; the mount is read-only and not watched.
+     * file system; the mount is read-only and not watched. Entries the archive leaves out because their names are
+     * unsafe are counted in [Mount.skippedEntries] and reported once per opening, as described for
+     * [com.davils.katalog.core.provider.ArchiveProvider].
      *
      * @param source the archive file.
      * @since 1.0.0

@@ -28,8 +28,8 @@ import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileKind
 import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.provider.ArchiveProvider
 import com.davils.katalog.core.provider.DirectoryEntry
-import com.davils.katalog.core.provider.FileProvider
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
@@ -45,7 +45,10 @@ import kotlin.time.Instant
  * A ZIP or JAR archive opened by a [ZipOpener], read-only.
  *
  * The provider reads the archive through the file it lies in, a range at a time, and never stages it on a disk.
- * Entries with unsafe names are left out and listed in [skipped]; encrypted entries and entries of a compression
+ * Entries with unsafe names are left out and listed in [skipped], which only a caller that holds the provider can
+ * read; a file system that opens the archive itself, for a mount of the archive or a path that lies in one, reports
+ * their number through [skippedEntries] as an event, a meter and a record of its logging, and
+ * `Mount.skippedEntries` tells it. Encrypted entries and entries of a compression
  * method other than stored and deflated are listed but fail to be read with `FileFailure.Unsupported`. Every read of
  * a whole entry is checked against its size and its CRC-32; a mismatch fails the read with `FileFailure.Corrupt`
  * after the bytes read so far. A part of a stored entry is read in place; a part of a deflated entry is read from
@@ -58,7 +61,7 @@ public class ZipProvider internal constructor(
     private val archive: ZipArchive,
     private val modifiedAt: Instant,
     limits: ReadLimits,
-) : FileProvider {
+) : ArchiveProvider {
     private val reads: EntryReads = EntryReads(archive, limits)
     private val closed: AtomicBoolean = AtomicBoolean(false)
 
@@ -68,6 +71,13 @@ public class ZipProvider internal constructor(
      * @since 1.0.0
      */
     public val skipped: List<SkippedEntry> = archive.index.skipped.immutableList()
+
+    /**
+     * The number of entries in [skipped].
+     *
+     * @since 2.0.0
+     */
+    override val skippedEntries: Int get() = skipped.size
 
     /**
      * The bytes in front of the archive, such as the program of a self-extracting archive; `0` for a plain archive.

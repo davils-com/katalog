@@ -39,8 +39,8 @@ import com.davils.kore.kheck.Logger
  * of watchers, rotations of appenders, the edges of its health, the results of closing and releasing that a file system
  * otherwise drops, and the fallback of a watcher of the local disk. The health is logged as degraded once at least half
  * of the recent operations failed through a timeout, an overload or a fault of a provider, and as recovered only once
- * fewer than a quarter did, so a share at the edge never logs per operation. A denied access, a broken limit and a
- * refused name are logged at the debug level, and a breach of the confinement of a mount at its occurrences that are a
+ * fewer than a quarter did, so a share at the edge never logs per operation. A denied access, a broken limit, a
+ * refused name and the entries an opened archive left out are logged at the debug level, and a breach of the confinement of a mount at its occurrences that are a
  * power of two. Nothing is logged on the path of an operation that succeeds, and no path, no name of a file, no content
  * and no pattern of an access rule is ever logged: a record names its mount by its scheme. The ids of principals and
  * the messages of failures reach the log only when the matching setting asks for them, and every text of a record that

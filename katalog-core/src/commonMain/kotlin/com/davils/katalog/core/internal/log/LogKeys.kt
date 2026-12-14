@@ -38,6 +38,7 @@ internal const val LIMIT_KEY: String = "katalog.limit"
 internal const val ACTUAL_KEY: String = "katalog.limit.actual"
 internal const val ALLOWED_KEY: String = "katalog.limit.allowed"
 internal const val NAMES_KEY: String = "katalog.names"
+internal const val SKIPPED_KEY: String = "katalog.archive.skipped"
 
 internal const val KEEP_KEY: String = "katalog.rotation.keep"
 

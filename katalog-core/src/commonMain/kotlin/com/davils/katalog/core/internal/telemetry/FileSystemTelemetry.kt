@@ -51,6 +51,7 @@ private const val DENIED: String = "denied"
 private const val LIMIT: String = "limit"
 private const val CONFINEMENT: String = "confinement"
 private const val INVALID_NAME: String = "invalid_name"
+private const val UNSAFE_ENTRY: String = "unsafe_entry"
 
 internal class FileSystemTelemetry(
     bus: EventBus?,
@@ -111,6 +112,13 @@ internal class FileSystemTelemetry(
         if (count == 0) return
         repeat(count) { meters?.refused(scheme = scheme.value, reason = INVALID_NAME) }
         log.access.namesRefused(scheme, count)
+    }
+
+    fun entriesSkipped(scheme: Scheme, count: Int) {
+        if (count <= 0) return
+        repeat(count) { meters?.refused(scheme = scheme.value, reason = UNSAFE_ENTRY) }
+        emit(FileSystemEvent.EntriesSkipped(scheme, count))
+        log.access.entriesSkipped(scheme, count)
     }
 
     fun denied(scheme: Scheme, operation: FileOperation, refusal: AccessRefusal, principal: String?) {

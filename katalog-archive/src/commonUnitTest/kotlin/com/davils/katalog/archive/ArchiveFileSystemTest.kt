@@ -43,6 +43,7 @@ private const val DOC: String = "docs/a.md"
 private const val INNER: String = "inner.jar"
 private const val SMALL: Long = 16L
 private const val LF: String = "\n"
+private const val HOSTILE: String = "escape.txt"
 
 private val FileResult<*>.problem: FileFailure? get() = failureOrNull()?.failure
 
@@ -83,6 +84,26 @@ class ArchiveFileSystemTest : FunSpec({
                 mounted.getOrThrow()
 
                 files.readText(Path.parse("bundle://$DOC")).getOrThrow() shouldBe TEXT
+            }
+        }
+
+        test("counts the entries it left out on its mount and never shows their names") {
+            usingFiles { files ->
+                files.put(
+                    OUTER,
+                    zip {
+                        file(name = "../$HOSTILE", text = TEXT)
+                        file(name = "/$HOSTILE", text = TEXT)
+                        file(name = DOC, text = TEXT)
+                    },
+                )
+                val mounted = files.mount(Scheme.of("bundle")) { archive(Path.parse(OUTER)) }.getOrThrow()
+
+                mounted.skippedEntries shouldBe 2
+                files.readText(Path.parse("bundle://$DOC")).getOrThrow() shouldBe TEXT
+                val listed = files.list(Path.parse("bundle://")).getOrThrow()
+                listed.map { entry -> entry.name } shouldContainExactly listOf("docs")
+                mounted.toString().contains(HOSTILE) shouldBe false
             }
         }
 

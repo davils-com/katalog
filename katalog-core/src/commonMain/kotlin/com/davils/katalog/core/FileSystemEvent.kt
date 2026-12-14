@@ -202,6 +202,24 @@ public sealed class FileSystemEvent(public val scheme: Scheme) : Event {
     }
 
     /**
+     * An archive was opened with entries left out because their names are unsafe, for a mount of the archive or for a
+     * path that lies in it. The scheme is that of the mount the archive file lies in; the event is published once per
+     * opening of the archive and never names an entry.
+     *
+     * @property count the number of entries left out, at least `1`.
+     * @since 2.0.0
+     */
+    public class EntriesSkipped internal constructor(scheme: Scheme, public val count: Int) : FileSystemEvent(scheme) {
+        /**
+         * Returns the event.
+         *
+         * @return the event.
+         * @since 2.0.0
+         */
+        override fun toString(): String = "EntriesSkipped($scheme, count=$count)"
+    }
+
+    /**
      * The topic of the events of a file system.
      *
      * @since 1.0.0

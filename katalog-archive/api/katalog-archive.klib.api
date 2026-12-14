@@ -191,11 +191,13 @@ final class com.davils.katalog.archive/ZipOpener : com.davils.katalog.core.provi
     final suspend fun open(com.davils.katalog.core.provider/ArchiveSource): com.davils.katalog.core.provider/ProviderResult<com.davils.katalog.core.provider/FileProvider>? // com.davils.katalog.archive/ZipOpener.open|open(com.davils.katalog.core.provider.ArchiveSource){}[0]
 }
 
-final class com.davils.katalog.archive/ZipProvider : com.davils.katalog.core.provider/FileProvider { // com.davils.katalog.archive/ZipProvider|null[0]
+final class com.davils.katalog.archive/ZipProvider : com.davils.katalog.core.provider/ArchiveProvider { // com.davils.katalog.archive/ZipProvider|null[0]
     final val prepended // com.davils.katalog.archive/ZipProvider.prepended|{}prepended[0]
         final fun <get-prepended>(): kotlin/Long // com.davils.katalog.archive/ZipProvider.prepended.<get-prepended>|<get-prepended>(){}[0]
     final val skipped // com.davils.katalog.archive/ZipProvider.skipped|{}skipped[0]
         final fun <get-skipped>(): kotlin.collections/List<com.davils.katalog.archive/SkippedEntry> // com.davils.katalog.archive/ZipProvider.skipped.<get-skipped>|<get-skipped>(){}[0]
+    final val skippedEntries // com.davils.katalog.archive/ZipProvider.skippedEntries|{}skippedEntries[0]
+        final fun <get-skippedEntries>(): kotlin/Int // com.davils.katalog.archive/ZipProvider.skippedEntries.<get-skippedEntries>|<get-skippedEntries>(){}[0]
 
     final fun read(com.davils.katalog.core.path/RelativePath, kotlin/Long, kotlin/Long?, kotlin/Int): kotlinx.coroutines.flow/Flow<com.davils.katalog.core.provider/ProviderResult<kotlinx.io.bytestring/ByteString>> // com.davils.katalog.archive/ZipProvider.read|read(com.davils.katalog.core.path.RelativePath;kotlin.Long;kotlin.Long?;kotlin.Int){}[0]
     final fun toString(): kotlin/String // com.davils.katalog.archive/ZipProvider.toString|toString(){}[0]

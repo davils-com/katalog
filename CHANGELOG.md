@@ -95,6 +95,12 @@ kollect 3.0.0 and kontinuity 3.0.0, with Kotlin 2.5.0, Gradle 9.9.4 and Kreate 5
   replacement, creating, deleting, copying and moving, the depth of a walk, the confinement against `..` and links,
   locks, entries for their owner only and the error and remedy of a failure. It exists on the JVM and on
   Kotlin/Native, and `katalog-files` runs it against every backend.
+- `katalog-core`: the entries an archive leaves out because their names are unsafe are visible for an archive the
+  file system opens itself, for a mount of it or a path with `!/`. `ArchiveProvider` is the provider of an archive
+  that tells `skippedEntries`; `Mount.skippedEntries` counts them for a mounted archive, and each opening reports
+  their number, never their names, as `FileSystemEvent.EntriesSkipped`, as refusals of the reason `unsafe_entry` on
+  `katalog.refusals` and as a debug record of the logger `access`. `ZipProvider` of `katalog-archive` is an
+  `ArchiveProvider`.
 
 ### Changed
 

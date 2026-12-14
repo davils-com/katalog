@@ -23,8 +23,10 @@ import com.davils.katalog.core.file.FileOperation
 import com.davils.katalog.core.internal.layer.HostArchiveSource
 import com.davils.katalog.core.internal.layer.LayerCache
 import com.davils.katalog.core.internal.layer.Lease
+import com.davils.katalog.core.internal.telemetry.FileSystemTelemetry
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.provider.ArchiveOpener
+import com.davils.katalog.core.provider.ArchiveProvider
 import com.davils.katalog.core.provider.FileProvider
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.flatMap
@@ -38,6 +40,7 @@ internal class Resolver(
     private val layers: LayerCache,
     private val openers: List<ArchiveOpener>,
     private val streams: Streams,
+    private val telemetry: FileSystemTelemetry,
 ) {
     suspend fun locate(path: Path): ProviderResult<Target> {
         val mount = table[path.scheme] ?: return ProviderResult.Failure(FileFailure.NotMounted)
@@ -95,6 +98,8 @@ internal class Resolver(
         val opened = openers.firstNotNullOfOrNull { opener ->
             host.resilience.timed { opener.open(source) ?: DECLINED }.takeUnless { result -> result === DECLINED }
         }
+        val provider = (opened as? ProviderResult.Success<*>)?.value as? ArchiveProvider
+        telemetry.entriesSkipped(host.mount.scheme, provider?.skippedEntries ?: 0)
         return opened ?: ProviderResult.Failure(FileFailure.Unsupported(FileOperation.Read))
     }
 }

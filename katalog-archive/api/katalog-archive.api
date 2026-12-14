@@ -144,11 +144,12 @@ public final class com/davils/katalog/archive/ZipOpener : com/davils/katalog/cor
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/davils/katalog/archive/ZipProvider : com/davils/katalog/core/provider/FileProvider {
+public final class com/davils/katalog/archive/ZipProvider : com/davils/katalog/core/provider/ArchiveProvider {
 	public fun attributes (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getPrepended ()J
 	public final fun getSkipped ()Ljava/util/List;
+	public fun getSkippedEntries ()I
 	public fun list (Lcom/davils/katalog/core/path/RelativePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun read (Lcom/davils/katalog/core/path/RelativePath;JLjava/lang/Long;I)Lkotlinx/coroutines/flow/Flow;
 	public fun toString ()Ljava/lang/String;

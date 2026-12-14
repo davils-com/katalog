@@ -104,6 +104,7 @@ internal class FileSystemRuntime(val configuration: FileSystemConfiguration) {
         layers = layers,
         openers = configuration.openers,
         streams = streams,
+        telemetry = telemetry,
     )
     val operations: Operations = Operations(
         gate = Gate(table, telemetry) { closed.load() },
