@@ -19,3 +19,5 @@ package com.davils.katalog.files.internal.disk
 import com.davils.katalog.files.internal.windows.WindowsBackend
 
 internal actual fun platformBackend(): FileBackend = WindowsBackend
+
+internal actual fun jdkBackend(): FileBackend? = null

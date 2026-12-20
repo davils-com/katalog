@@ -42,7 +42,7 @@ public enum class NativeUse {
     Require,
 
     /**
-     * Run on `java.nio` of the JDK, even where the native library loads.
+     * Run on `java.nio` of the JDK without loading the native library, so that the JDK warns of no native access.
      *
      * @since 2.0.0
      */

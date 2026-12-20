@@ -19,6 +19,10 @@ package com.davils.katalog.local.internal.fixture
 import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.provider.ProviderResult
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.NativeUse
+import com.davils.katalog.files.toFilePath
+import com.davils.katalog.files.write
 import com.davils.katalog.local.LocalProvider
 import com.davils.katalog.local.internal.fixture.Disks.written
 import kotlinx.coroutines.awaitCancellation
@@ -28,6 +32,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.io.bytestring.ByteString
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Duration.Companion.seconds
 
 private const val CONTENT_BYTES: Int = 4 * 1_024 * 1_024
@@ -38,7 +43,8 @@ internal object Probe {
     @JvmStatic
     fun main(arguments: Array<String>) {
         val scenario = arguments[0]
-        val provider = Disks.provider(Path.of(arguments[1]))
+        val root = Path.of(arguments[1])
+        val provider by lazy { Disks.provider(root) }
         val name = arguments[2]
         val marker = Path.of(arguments[PROBE_MARKER])
         runBlocking {
@@ -46,6 +52,8 @@ internal object Probe {
                 "staged" -> staged(provider, name, marker)
                 "rewriting" -> rewriting(provider, name, marker)
                 "locked" -> locked(provider, name, marker)
+                "jdk" -> opened(NativeUse.Never, root.resolve(name), marker)
+                "native" -> opened(NativeUse.Prefer, root.resolve(name), marker)
             }
         }
     }
@@ -80,6 +88,12 @@ internal object Probe {
         succeeded(provider.lock(RelativePath.parse(name), isShared = false, timeout = 5.seconds), "the lock")
         mark(marker, "locked")
         awaitCancellation()
+    }
+
+    private suspend fun opened(use: NativeUse, target: Path, marker: Path) {
+        val disk = Disk(EmptyCoroutineContext) { native = use }
+        disk.file(target.toFilePath()).write("opened")
+        mark(marker, "opened")
     }
 
     private fun succeeded(result: ProviderResult<*>, what: String) {

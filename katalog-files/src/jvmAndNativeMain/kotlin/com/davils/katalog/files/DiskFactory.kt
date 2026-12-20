@@ -17,6 +17,7 @@
 package com.davils.katalog.files
 
 import com.davils.katalog.files.internal.disk.FileBackend
+import com.davils.katalog.files.internal.disk.jdkBackend
 import com.davils.katalog.files.internal.disk.platformBackend
 import kotlin.coroutines.CoroutineContext
 
@@ -25,8 +26,8 @@ import kotlin.coroutines.CoroutineContext
  * `Disk(Dispatchers.IO) { limits { maxReadSize = 64.mebibytes }; locks { timeout = 30.seconds } }`.
  *
  * Creating it reads nothing from the disk and starts nothing. On the JVM the native library `katalog_files` is loaded
- * once per process, on Linux, macOS and Windows, as [DiskBuilder.native] asks; the disk falls back to `java.nio` of
- * the JDK ([FilesBackend.Jdk]) where it cannot be loaded, unless [NativeUse.Require] refuses that.
+ * once per process, on Linux, macOS and Windows, but never for a disk with [NativeUse.Never]; the disk falls back to
+ * `java.nio` of the JDK ([FilesBackend.Jdk]) where it cannot be loaded, unless [NativeUse.Require] refuses that.
  *
  * @param context the context every blocking call runs in, such as `Dispatchers.IO`.
  * @param block declares the limits, the locks and the use of the native library.
@@ -41,7 +42,9 @@ public fun Disk(context: CoroutineContext, block: DiskBuilder.() -> Unit = {}): 
     val builder = DiskBuilder(context)
     builder.block()
     val configuration = builder.build()
-    return Disk(configuration = configuration, backend = selectedBackend(platformBackend(), configuration.native))
+    val native = configuration.native
+    val backend = jdkBackend().takeIf { native == NativeUse.Never } ?: platformBackend()
+    return Disk(configuration = configuration, backend = selectedBackend(backend, native))
 }
 
 internal fun selectedBackend(platform: FileBackend, native: NativeUse): FileBackend {

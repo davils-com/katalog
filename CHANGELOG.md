@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `FileError.NotFound`.
 - `access()` answers `false` where the operating system refuses with `EPERM`, such as writing an immutable file on Linux
   or a directory a macOS sandbox withholds, instead of failing with `FileError.AccessDenied`.
+- `Disk(context) { native = NativeUse.Never }` no longer loads the native library of `katalog-files`. It ran on the JDK
+  but loaded the library first, so the JDK warned of native access on the standard error of every program.
 
 ## 2.0.0 - 2026-12-14
 

@@ -17,3 +17,5 @@
 package com.davils.katalog.files.internal.disk
 
 internal expect fun platformBackend(): FileBackend
+
+internal expect fun jdkBackend(): FileBackend?

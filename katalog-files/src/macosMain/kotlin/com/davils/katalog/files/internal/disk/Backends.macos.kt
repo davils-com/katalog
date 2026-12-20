@@ -24,3 +24,5 @@ import com.davils.katalog.files.internal.posix.PosixBackend
 
 internal actual fun platformBackend(): FileBackend =
     PosixBackend(PosixApi(entries = MacosEntries, io = MacosIo, system = MacosSystem))
+
+internal actual fun jdkBackend(): FileBackend? = null
