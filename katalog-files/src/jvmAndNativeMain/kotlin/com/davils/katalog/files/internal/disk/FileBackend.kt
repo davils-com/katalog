@@ -32,6 +32,8 @@ internal interface FileBackend {
 
     fun openDirectory(path: FilePath): Raw<DirectoryHandle>
 
+    fun searchDirectory(path: FilePath): Raw<DirectoryHandle>
+
     fun absolute(path: FilePath): Raw<FilePath>
 
     fun realPath(path: FilePath): Raw<FilePath>

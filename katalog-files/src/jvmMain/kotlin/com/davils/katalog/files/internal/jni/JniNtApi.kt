@@ -30,9 +30,9 @@ private const val CHUNK: Int = 1_048_576
 
 @DavilsPlatformBinding
 internal object JniNtApi : NtApi {
-    override fun openRoot(path: String): Long {
+    override fun openRoot(path: String, isSearching: Boolean): Long {
         val text = DirectText.utf16(WindowsNames.extended(path))
-        return NtHandleNative.openRoot(text.buffer, text.length)
+        return NtHandleNative.openRoot(text.buffer, text.length, isSearching)
     }
 
     override fun openBeneath(parent: Long, name: String, request: NtRequest, descriptor: String): Long {

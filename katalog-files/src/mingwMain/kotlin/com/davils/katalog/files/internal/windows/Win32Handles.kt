@@ -73,11 +73,19 @@ internal object Win32Handles : NtHandleApi {
         objectAttributes = NtConstants.OBJ_CASE_INSENSITIVE,
     )
 
-    override fun openRoot(path: String): Long {
+    private val SEARCH_REQUEST: NtRequest = NtRequest(
+        access = NtConstants.FILE_READ_ATTRIBUTES or NtConstants.SYNCHRONIZE,
+        disposition = NtConstants.FILE_OPEN,
+        options = NtConstants.FILE_SYNCHRONOUS_IO_NONALERT or OPEN_FOR_BACKUP_INTENT,
+        objectAttributes = NtConstants.OBJ_CASE_INSENSITIVE,
+    )
+
+    override fun openRoot(path: String, isSearching: Boolean): Long {
         val native = WindowsPaths.native(path)
         val isRefused = native.length > MAX_NAME_CHARACTERS
+        val request = SEARCH_REQUEST.takeIf { isSearching } ?: ROOT_REQUEST
         if (isRefused) return Win32Results.refused(Win32Results.FILENAME_TOO_LONG)
-        return memScoped { opened(parent = 0, name = native, request = ROOT_REQUEST, security = null) }
+        return memScoped { opened(parent = 0, name = native, request = request, security = null) }
     }
 
     override fun openBeneath(parent: Long, name: String, request: NtRequest, descriptor: String): Long {

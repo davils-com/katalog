@@ -43,7 +43,7 @@ internal class JniPosixEntries(private val platform: PosixPlatform) : PosixEntri
         AccessMode.Write to ACCESS_WRITE,
         AccessMode.Execute to ACCESS_EXECUTE,
     )
-    private val deniedAccess: Set<Int> = setOf(platform.errnos.denied, platform.errnos.readOnly)
+    private val deniedAccess: Set<FileError> = setOf(FileError.AccessDenied, FileError.ReadOnlyStore)
 
     override val renameRefusals: Set<Int> = platform.renameRefusals
 
@@ -52,6 +52,11 @@ internal class JniPosixEntries(private val platform: PosixPlatform) : PosixEntri
     override fun openDirectory(path: String): Raw<Int> {
         val text = DirectText.utf8(path)
         return platform.handle { PosixEntriesNative.openDirectory(text.buffer, text.length) }
+    }
+
+    override fun searchDirectory(path: String): Raw<Int> {
+        val text = DirectText.utf8(path)
+        return platform.handle { PosixEntriesNative.searchDirectory(text.buffer, text.length) }
     }
 
     override fun openDirectoryAt(directory: Int, name: String, isFollowingLinks: Boolean): Raw<Int> =
@@ -191,8 +196,9 @@ internal class JniPosixEntries(private val platform: PosixPlatform) : PosixEntri
             )
         }
         val isGranted = result == 0L
-        val isDenied = !isGranted && platform.codeOf(result) in deniedAccess
-        return Raw.Ok(isGranted).takeIf { isGranted || isDenied } ?: platform.failed(result)
+        val failure = platform.failed(result)
+        val isDenied = !isGranted && failure.error in deniedAccess
+        return Raw.Ok(isGranted).takeIf { isGranted || isDenied } ?: failure
     }
 
     override fun changeModeAt(directory: Int, name: String, mode: Int, isFollowingLinks: Boolean): Raw<Unit> {

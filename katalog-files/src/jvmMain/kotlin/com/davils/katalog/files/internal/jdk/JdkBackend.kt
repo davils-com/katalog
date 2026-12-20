@@ -18,6 +18,7 @@
 
 package com.davils.katalog.files.internal.jdk
 
+import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FilePath
 import com.davils.katalog.files.FileStore
 import com.davils.katalog.files.FilesBackend
@@ -28,6 +29,7 @@ import com.davils.katalog.files.internal.disk.FileBackend
 import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.WatchHandle
 import com.davils.katalog.files.internal.disk.WatchLimits
+import com.davils.katalog.files.internal.disk.recover
 import com.davils.katalog.files.internal.disk.valueOrNull
 import com.davils.katalog.files.toFilePath
 import com.davils.katalog.files.toNioPath
@@ -66,6 +68,11 @@ internal object JdkBackend : FileBackend {
         if (secure == null) stream.close()
         JdkDirectory(secure, nio)
     }
+
+    override fun searchDirectory(path: FilePath): Raw<DirectoryHandle> =
+        openDirectory(path).recover(FileError.AccessDenied) {
+            JdkFailures.attempted { JdkDirectory(stream = null, path = path.toNioPath()) }
+        }
 
     override fun absolute(path: FilePath): Raw<FilePath> = JdkFailures.attempted {
         val nio = path.toNioPath()

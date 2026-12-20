@@ -30,15 +30,17 @@ internal object Inspections {
         setOf(PosixPermission.OwnerWrite, PosixPermission.GroupWrite, PosixPermission.OthersWrite)
 
     fun attributes(spot: Spot, isFollowing: Boolean): Raw<FileAttributes> =
-        spot.located { parent, name -> parent.attributes(name, isFollowing) }
+        spot.inspected { parent, name -> parent.attributes(name, isFollowing) }
 
     fun exists(spot: Spot, isFollowing: Boolean): Raw<Boolean> {
         val found = attributes(spot, isFollowing).map { true }
         return found.recover(FileError.NotFound) { Raw.Ok(false) }
     }
 
-    fun access(spot: Spot, mode: AccessMode): Raw<Boolean> =
-        spot.located { parent, name -> parent.access(name, mode).recover(FileError.NotFound) { Raw.Ok(false) } }
+    fun access(spot: Spot, mode: AccessMode): Raw<Boolean> {
+        val granted = spot.inspected { parent, name -> parent.access(name, mode) }
+        return granted.recover(FileError.NotFound) { Raw.Ok(false) }
+    }
 
     fun isHidden(spot: Spot): Raw<Boolean> {
         val name = spot.path.name.orEmpty()

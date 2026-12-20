@@ -78,6 +78,8 @@ internal object WindowsBackend : FileBackend {
 
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = absolute(path).then(disk::openDirectory)
 
+    override fun searchDirectory(path: FilePath): Raw<DirectoryHandle> = absolute(path).then(disk::searchDirectory)
+
     override fun absolute(path: FilePath): Raw<FilePath> = currentDirectory().map { current -> current.resolve(path) }
 
     override fun realPath(path: FilePath): Raw<FilePath> = absolute(path).then(disk::realPath)

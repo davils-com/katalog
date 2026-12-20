@@ -25,7 +25,7 @@ import java.nio.ByteBuffer
 @DavilsPlatformBinding
 internal object NtHandleNative {
     @JvmStatic
-    external fun openRoot(path: ByteBuffer, characters: Int): Long
+    external fun openRoot(path: ByteBuffer, characters: Int, isSearching: Boolean): Long
 
     @JvmStatic
     external fun openBeneath(

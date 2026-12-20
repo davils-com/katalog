@@ -88,7 +88,7 @@ class NtCallsTest : FunSpec({
             fixture.api.file(fixture.data, FILE)
             fixture.api.link(parent = fixture.data, name = "link", target = FILE)
             val calls = NtCalls(fixture.api)
-            val root = fixture.api.openRoot("C:\\data")
+            val root = fixture.api.openRoot("C:\\data", isSearching = false)
             val request = NtRequests.attributes(isFollowingLinks = true).copy(
                 options = NtConstants.FILE_SYNCHRONOUS_IO_NONALERT,
             )

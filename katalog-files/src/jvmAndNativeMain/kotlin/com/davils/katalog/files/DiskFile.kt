@@ -126,7 +126,12 @@ public class DiskFile internal constructor(spot: Spot) : Entry(spot) {
     public suspend fun open(options: OpenOptions.() -> Unit = {}): FileChannel {
         val declared = OpenOptions().apply(options)
         val request = declared.request(spot.isFollowingReads)
-        val handle = spot.run(FileOperation.Open) { spot.located { parent, name -> parent.openFile(name, request) } }
+        val handle = spot.run(FileOperation.Open) {
+            when (request.isWriting) {
+                true -> spot.located { parent, name -> parent.openFile(name, request) }
+                false -> spot.inspected { parent, name -> parent.openFile(name, request) }
+            }
+        }
         return FileChannel(spot = spot, handle = handle, isAppending = request.isAppending)
     }
 

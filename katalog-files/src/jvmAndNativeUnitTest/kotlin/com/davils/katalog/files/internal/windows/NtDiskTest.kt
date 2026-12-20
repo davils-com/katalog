@@ -27,6 +27,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
 private const val FILE: String = "a.txt"
+private const val MISSING: String = "C:\\missing"
 
 private fun windows(text: String): FilePath = FilePath.parse(text, PathStyle.Windows)
 
@@ -70,9 +71,34 @@ class NtDiskTest : FunSpec({
         test("passes on a missing directory and a failure to describe it") {
             val fixture = NtFixture()
 
-            fixture.disk.openDirectory(windows("C:\\missing")) shouldFailWith FileError.NotFound
+            fixture.disk.openDirectory(windows(MISSING)) shouldFailWith FileError.NotFound
             fixture.api.fail("stat", NtErrors.ERROR_ACCESS_DENIED)
             fixture.disk.openDirectory(fixture.dataPath) shouldFailWith FileError.AccessDenied
+            fixture.api.openHandles shouldBe 0
+        }
+    }
+
+    context("searching a directory") {
+        test("reaches the entries of a directory that may not be listed") {
+            val fixture = NtFixture()
+            fixture.api.file(fixture.data, FILE)
+            fixture.data.deniedAccess = NtConstants.FILE_READ_DATA
+
+            fixture.disk.openDirectory(fixture.dataPath) shouldFailWith FileError.AccessDenied
+            val searched = fixture.disk.searchDirectory(fixture.dataPath).ok()
+            searched.attributes(FILE, isFollowingLinks = false).ok().isRegularFile shouldBe true
+            searched.names(limit = 1) shouldFailWith FileError.AccessDenied
+            searched.close()
+            fixture.api.openHandles shouldBe 0
+        }
+
+        test("opens a directory that may be listed once, and passes on that it is missing") {
+            val fixture = NtFixture()
+
+            val searched = fixture.disk.searchDirectory(fixture.dataPath).ok()
+            searched.close()
+            fixture.disk.searchDirectory(windows(MISSING)) shouldFailWith FileError.NotFound
+            fixture.api.rootPaths.size shouldBe 2
             fixture.api.openHandles shouldBe 0
         }
     }
@@ -108,7 +134,7 @@ class NtDiskTest : FunSpec({
             fixture.api.fail("finalPath", NtErrors.ERROR_NOT_READY)
 
             fixture.disk.realPath(fixture.dataPath) shouldFailWith FileError.NotFound
-            fixture.disk.realPath(windows("C:\\missing")) shouldFailWith FileError.NotFound
+            fixture.disk.realPath(windows(MISSING)) shouldFailWith FileError.NotFound
             fixture.api.openHandles shouldBe 0
         }
     }

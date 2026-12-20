@@ -38,6 +38,17 @@ JNIEXPORT jlong JNICALL Java_com_davils_katalog_files_internal_jni_PosixEntriesN
     });
 }
 
+JNIEXPORT jlong JNICALL Java_com_davils_katalog_files_internal_jni_PosixEntriesNative_searchDirectory(
+    JNIEnv* env, jclass /*type*/, jobject path, jint length) {
+    return guarded([&]() -> jlong {
+        const Utf8Text text(DirectBuffer(env, path), length);
+        if (!text.isValid()) {
+            return invalidText();
+        }
+        return EntryCalls::searchDirectory(text.get());
+    });
+}
+
 JNIEXPORT jlong JNICALL Java_com_davils_katalog_files_internal_jni_PosixEntriesNative_openAt(
     JNIEnv* env, jclass /*type*/, jlong directory, jobject name, jint nameLength, jint flags, jint mode) {
     return guarded([&]() -> jlong {

@@ -46,6 +46,8 @@ internal class NtBackend(api: FakeNtApi) : FileBackend {
 
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = disk.openDirectory(path)
 
+    override fun searchDirectory(path: FilePath): Raw<DirectoryHandle> = disk.searchDirectory(path)
+
     override fun absolute(path: FilePath): Raw<FilePath> = Raw.Ok(path)
 
     override fun realPath(path: FilePath): Raw<FilePath> = disk.realPath(path)

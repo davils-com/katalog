@@ -53,7 +53,7 @@ internal object DirectoryCreation {
     }
 
     private fun isDirectoryNow(locator: Locator, path: FilePath, isFollowing: Boolean): Boolean {
-        val found = locator.located(path) { parent, name -> parent.attributes(name, isFollowing) }
+        val found = locator.inspected(path) { parent, name -> parent.attributes(name, isFollowing) }
         return found.valueOrNull()?.isDirectory == true
     }
 

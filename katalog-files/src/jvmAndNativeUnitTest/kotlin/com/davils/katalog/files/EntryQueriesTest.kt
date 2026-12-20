@@ -91,6 +91,8 @@ class EntryQueriesTest : FunSpec({
                     directory.access().isExecutable shouldBe true
                     val missing = directory.file(MISSING)
                     missing.access().isReadable shouldBe false
+                    val lost = directory.directory(MISSING).file(FILE_NAME)
+                    lost.access().isReadable shouldBe false
                 }
             }
 

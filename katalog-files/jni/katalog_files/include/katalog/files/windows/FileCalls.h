@@ -39,7 +39,7 @@ struct BasicTimes final {
 
 class FileCalls final {
 public:
-    [[nodiscard]] static jlong openRoot(const std::wstring& path) noexcept;
+    [[nodiscard]] static jlong openRoot(const std::wstring& path, bool isSearching) noexcept;
     [[nodiscard]] static jlong openBeneath(jlong parent, std::wstring name, const OpenRequest& request,
                                            const std::wstring& descriptor) noexcept;
     [[nodiscard]] static jlong close(jlong handle) noexcept;

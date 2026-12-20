@@ -30,8 +30,10 @@ constexpr jlong omitted = -1;
 constexpr int directoryFlags = O_RDONLY | O_DIRECTORY | O_CLOEXEC;
 
 #ifdef __APPLE__
+constexpr int searchFlags = O_SEARCH | O_DIRECTORY | O_CLOEXEC;
 constexpr unsigned int exclusiveRename = RENAME_EXCL;
 #else
+constexpr int searchFlags = O_PATH | O_DIRECTORY | O_CLOEXEC;
 constexpr unsigned int exclusiveRename = RENAME_NOREPLACE;
 #endif
 
@@ -103,6 +105,10 @@ private:
 
 jlong EntryCalls::openDirectory(const char* path) noexcept {
     return opened(AT_FDCWD, path, directoryFlags, 0);
+}
+
+jlong EntryCalls::searchDirectory(const char* path) noexcept {
+    return opened(AT_FDCWD, path, searchFlags, 0);
 }
 
 jlong EntryCalls::openAt(jlong directory, const char* name, jint flags, jint mode) noexcept {

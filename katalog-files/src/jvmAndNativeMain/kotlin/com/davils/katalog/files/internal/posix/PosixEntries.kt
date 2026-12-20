@@ -28,6 +28,8 @@ internal interface PosixEntries {
 
     fun openDirectory(path: String): Raw<Int>
 
+    fun searchDirectory(path: String): Raw<Int>
+
     fun openDirectoryAt(directory: Int, name: String, isFollowingLinks: Boolean): Raw<Int>
 
     fun openFileAt(directory: Int, name: String, request: OpenRequest, mode: Int): Raw<Int>

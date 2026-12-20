@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- `katalog-files` reads, inspects, walks and copies an entry of a directory that may be entered but not listed, as
+  `java.nio.file.Files` does. It opened the directory for listing before every operation, so a file in a directory of
+  mode `0711` of another user, or one a macOS sandbox grants without its directory, failed with
+  `FileError.AccessDenied`. Writes, deletions, moves and `confined { }` still need the right to list the directory.
+- `access()` of an entry whose parent is missing answers that nothing is allowed, as documented, instead of failing
+  with `FileError.NotFound`.
+- `access()` answers `false` where the operating system refuses with `EPERM`, such as writing an immutable file on Linux
+  or a directory a macOS sandbox withholds, instead of failing with `FileError.AccessDenied`.
+
 ## 2.0.0 - 2026-12-14
 
 The disk as a library, every module on Kotlin/Native, and logging. `katalog-files` is new: the paths of the operating

@@ -34,19 +34,23 @@ internal class AbsoluteLocator(private val backend: FileBackend) : Locator {
     }
 
     override fun <T> located(target: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T> =
-        absoluteOf(target).then { absolute -> locatedAbsolute(absolute, action) }
+        absoluteOf(target).then { absolute -> within(absolute, backend::openDirectory, action) }
+
+    override fun <T> inspected(target: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T> =
+        absoluteOf(target).then { absolute -> within(absolute, backend::searchDirectory, action) }
 
     override fun <T> directoryAt(target: FilePath, action: (DirectoryHandle) -> Raw<T>): Raw<T> {
         val opened = absoluteOf(target).then { absolute -> backend.openDirectory(absolute) }
         return opened.then { directory -> directory.using(action) }
     }
 
-    fun <T> locatedAbsolute(absolute: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T> {
-        val name = absolute.name ?: return locatedRoot(absolute, action)
-        val parent = absolute.parent ?: absolute
-        return backend.openDirectory(parent).then { directory -> directory.using { action(it, name) } }
+    private fun <T> within(
+        absolute: FilePath,
+        open: (FilePath) -> Raw<DirectoryHandle>,
+        action: (DirectoryHandle, String) -> Raw<T>,
+    ): Raw<T> {
+        val name = absolute.name ?: CURRENT
+        val opened = open(absolute.parent ?: absolute)
+        return opened.then { directory -> directory.using { action(it, name) } }
     }
-
-    private fun <T> locatedRoot(absolute: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T> =
-        backend.openDirectory(absolute).then { root -> root.using { action(it, CURRENT) } }
 }

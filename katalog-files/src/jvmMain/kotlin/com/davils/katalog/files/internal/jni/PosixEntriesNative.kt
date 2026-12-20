@@ -28,6 +28,9 @@ internal object PosixEntriesNative {
     external fun openDirectory(path: ByteBuffer, length: Int): Long
 
     @JvmStatic
+    external fun searchDirectory(path: ByteBuffer, length: Int): Long
+
+    @JvmStatic
     external fun openAt(directory: Long, name: ByteBuffer, nameLength: Int, flags: Int, mode: Int): Long
 
     @JvmStatic

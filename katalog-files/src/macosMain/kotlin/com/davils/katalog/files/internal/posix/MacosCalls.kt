@@ -19,6 +19,7 @@ package com.davils.katalog.files.internal.posix
 internal object MacosCalls {
     const val OPENAT: Int = 463
     const val F_OFD_SETLK: Int = 90
+    const val O_SEARCH: Int = 0x40000000
     const val RENAME_EXCL: UInt = 4u
     const val NONE: Int = 0
 }

@@ -30,7 +30,7 @@ internal object Trees {
         }
         val copy = TreeCopy(limits = source.limits, isKeeping = options.isKeepingAttributes, conflictOf = decide)
         return prepared(source, target, options.isCreatingParents).then {
-            source.located { sourceParent, sourceName ->
+            source.inspected { sourceParent, sourceName ->
                 target.located { targetParent, targetName ->
                     copy.copied(
                         source = Copied(parent = sourceParent, name = sourceName, isFollowing = isFollowingRoot),
@@ -53,7 +53,7 @@ internal object Trees {
     fun synced(source: Spot, mirror: Spot, isDeleting: Boolean): Raw<Int> {
         val sync = TreeSync(limits = source.limits, isDeleting = isDeleting)
         return prepared(source, mirror, isCreatingParents = true).then {
-            source.located { sourceParent, sourceName ->
+            source.inspected { sourceParent, sourceName ->
                 mirror.located { mirrorParent, mirrorName ->
                     sync.synced(
                         source = Copied(sourceParent, sourceName, isFollowing = source.isFollowingReads),

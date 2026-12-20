@@ -27,13 +27,14 @@ constexpr unsigned objectAttributesShift = 8U;
 
 JNIEXPORT jlong JNICALL Java_com_davils_katalog_files_internal_jni_NtHandleNative_openRoot(JNIEnv* env, jclass /*type*/,
                                                                                            jobject path,
-                                                                                           jint characters) {
+                                                                                           jint characters,
+                                                                                           jboolean isSearching) {
     return guarded([&]() -> jlong {
         const WideText root(DirectBuffer(env, path), characters);
         if (!root.isValid() || root.get().empty()) {
             return NativeResult::error(errors::invalidArgument);
         }
-        return FileCalls::openRoot(root.get());
+        return FileCalls::openRoot(root.get(), isSearching == JNI_TRUE);
     });
 }
 

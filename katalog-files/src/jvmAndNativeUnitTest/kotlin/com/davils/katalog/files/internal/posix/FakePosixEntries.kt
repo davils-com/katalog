@@ -86,6 +86,8 @@ internal class FakePosixEntries(
 
     override fun openDirectory(path: String): Raw<Int> = FileError.Unsupported.failed()
 
+    override fun searchDirectory(path: String): Raw<Int> = FileError.Unsupported.failed()
+
     override fun openDirectoryAt(directory: Int, name: String, isFollowingLinks: Boolean): Raw<Int> =
         FileError.Unsupported.failed()
 

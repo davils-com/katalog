@@ -24,6 +24,9 @@ internal class ConfinedLocator(private val lease: Lease<DirectoryHandle>) : Loca
     override fun <T> located(target: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T> =
         lease.leased { root -> Confined.located(root, target, action) }
 
+    override fun <T> inspected(target: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T> =
+        located(target, action)
+
     override fun <T> directoryAt(target: FilePath, action: (DirectoryHandle) -> Raw<T>): Raw<T> =
         lease.leased { root -> Confined.directoryAt(root, target, action) }
 

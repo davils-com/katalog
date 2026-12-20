@@ -54,6 +54,7 @@ namespace {
 
 constexpr DWORD shareAll = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
 constexpr DWORD rootAccess = FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
+constexpr DWORD searchAccess = FILE_READ_ATTRIBUTES | SYNCHRONIZE;
 constexpr int fileDispositionInformationEx = 64;
 constexpr int fileRenameInformationEx = 65;
 constexpr int fileStatInformation = 68;
@@ -132,9 +133,10 @@ struct NamedInformation final {
 
 }
 
-jlong FileCalls::openRoot(const std::wstring& path) noexcept {
+jlong FileCalls::openRoot(const std::wstring& path, bool isSearching) noexcept {
+    const DWORD access = isSearching ? searchAccess : rootAccess;
     auto* const opened =
-        CreateFileW(path.c_str(), rootAccess, shareAll, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        CreateFileW(path.c_str(), access, shareAll, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
     if (opened == INVALID_HANDLE_VALUE) {
         return Win32Result::lastError();
     }

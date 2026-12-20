@@ -59,6 +59,8 @@ internal class Spot(val disk: Disk, val path: FilePath, val target: FilePath, va
 
     fun <T> located(action: (DirectoryHandle, String) -> Raw<T>): Raw<T> = locator.located(target, action)
 
+    fun <T> inspected(action: (DirectoryHandle, String) -> Raw<T>): Raw<T> = locator.inspected(target, action)
+
     fun <T> directory(action: (DirectoryHandle) -> Raw<T>): Raw<T> = locator.directoryAt(target, action)
 
     fun absolute(): Raw<FilePath> = disk.locator.absoluteOf(path)

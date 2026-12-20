@@ -82,7 +82,7 @@ public class DiskLink internal constructor(spot: Spot) : Entry(spot) {
      * @since 2.0.0
      */
     public suspend fun target(): FilePath = spot.run(FileOperation.Link) {
-        spot.located { parent, name -> parent.readSymbolicLink(name) }.then { text ->
+        spot.inspected { parent, name -> parent.readSymbolicLink(name) }.then { text ->
             val parsed = FilePath.parseOrNull(text, path.style)
             parsed?.let { found -> Raw.Ok(found) } ?: FileError.InvalidPath.failed()
         }

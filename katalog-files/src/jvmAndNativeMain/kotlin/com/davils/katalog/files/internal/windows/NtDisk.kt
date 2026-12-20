@@ -23,6 +23,7 @@ import com.davils.katalog.files.internal.disk.DirectoryHandle
 import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
+import com.davils.katalog.files.internal.disk.recover
 import com.davils.katalog.files.internal.disk.then
 import com.davils.katalog.files.internal.disk.valueOrNull
 
@@ -33,8 +34,12 @@ private const val UNC: String = """\\"""
 internal class NtDisk(api: NtApi) {
     private val calls = NtCalls(api)
 
-    fun openDirectory(path: FilePath): Raw<DirectoryHandle> {
-        val opened = rootOf(path)
+    fun openDirectory(path: FilePath): Raw<DirectoryHandle> = directoryOf(rootOf(path, isSearching = false))
+
+    fun searchDirectory(path: FilePath): Raw<DirectoryHandle> =
+        openDirectory(path).recover(FileError.AccessDenied) { directoryOf(rootOf(path, isSearching = true)) }
+
+    private fun directoryOf(opened: Raw<Long>): Raw<DirectoryHandle> {
         val vetted = opened.then { root ->
             calls.vetted(
                 root,
@@ -43,7 +48,7 @@ internal class NtDisk(api: NtApi) {
         return vetted.map { root -> NtDirectory(calls, root) }
     }
 
-    fun realPath(path: FilePath): Raw<FilePath> = rootOf(path).then { root ->
+    fun realPath(path: FilePath): Raw<FilePath> = rootOf(path, isSearching = false).then { root ->
         try {
             pathOf(root)
         } finally {
@@ -59,10 +64,10 @@ internal class NtDisk(api: NtApi) {
         return opened is Raw.Ok
     }
 
-    private fun rootOf(path: FilePath): Raw<Long> {
+    private fun rootOf(path: FilePath, isSearching: Boolean): Raw<Long> {
         val isUsable = path.style == PathStyle.Windows && path.isAbsolute
         if (!isUsable) return FileError.InvalidPath.failed()
-        return NtErrors.decoded(calls.api.openRoot(path.toString()))
+        return NtErrors.decoded(calls.api.openRoot(path.toString(), isSearching))
     }
 
     private fun parsed(text: String): Raw<FilePath> {

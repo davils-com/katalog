@@ -55,10 +55,9 @@ internal class PosixBackend(
         isNativeWatch = api.system.isNativeWatch,
     )
 
-    override fun openDirectory(path: FilePath): Raw<DirectoryHandle> {
-        val opened = api.entries.openDirectory(path.toString())
-        return opened.map { descriptor -> PosixDirectory(api, descriptor) }
-    }
+    override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = handleOf(api.entries.openDirectory("$path"))
+
+    override fun searchDirectory(path: FilePath): Raw<DirectoryHandle> = handleOf(api.entries.searchDirectory("$path"))
 
     override fun absolute(path: FilePath): Raw<FilePath> {
         val current = api.system.currentDirectory().then(::parsed)
@@ -85,6 +84,9 @@ internal class PosixBackend(
                 sleeper = api.system::pause,
             )
         }
+
+    private fun handleOf(opened: Raw<Int>): Raw<DirectoryHandle> =
+        opened.map { descriptor -> PosixDirectory(api, descriptor) }
 
     private fun parsed(text: String): Raw<FilePath> {
         val path = FilePath.parseOrNull(text, PathStyle.Posix) ?: return FileError.InvalidPath.failed()

@@ -57,7 +57,6 @@ class ErrnosTest : FunSpec({
             errnos.invalid shouldBe LinuxErrnos.EINVAL
             errnos.denied shouldBe LinuxErrnos.EACCES
             errnos.badDescriptor shouldBe LinuxErrnos.EBADF
-            errnos.readOnly shouldBe LinuxErrnos.EROFS
             errnos.linkRefusals shouldBe setOf(LinuxErrnos.EPERM, LinuxErrnos.EOPNOTSUPP, LinuxErrnos.EXDEV)
         }
     }

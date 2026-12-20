@@ -43,6 +43,8 @@ internal class FakeBackend(
 
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> = Raw.Ok(directory)
 
+    override fun searchDirectory(path: FilePath): Raw<DirectoryHandle> = openDirectory(path)
+
     override fun absolute(path: FilePath): Raw<FilePath> = Raw.Ok(path)
 
     override fun realPath(path: FilePath): Raw<FilePath> = Raw.Ok(path)

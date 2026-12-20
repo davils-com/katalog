@@ -23,5 +23,7 @@ internal interface Locator {
 
     fun <T> located(target: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T>
 
+    fun <T> inspected(target: FilePath, action: (DirectoryHandle, String) -> Raw<T>): Raw<T>
+
     fun <T> directoryAt(target: FilePath, action: (DirectoryHandle) -> Raw<T>): Raw<T>
 }

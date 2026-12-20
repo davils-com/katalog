@@ -18,7 +18,7 @@ package com.davils.katalog.files.internal.disk
 
 internal object Reading {
     fun opened(spot: Spot): Raw<FileHandle> =
-        spot.located { parent, name -> parent.openFile(name, OpenRequest.read(spot.isFollowingReads)) }
+        spot.inspected { parent, name -> parent.openFile(name, OpenRequest.read(spot.isFollowingReads)) }
 
     fun <T> using(spot: Spot, action: (FileHandle) -> Raw<T>): Raw<T> = opened(
         spot,

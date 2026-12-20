@@ -28,6 +28,9 @@ internal class AlteredBackend(
     override fun openDirectory(path: FilePath): Raw<DirectoryHandle> =
         delegate.openDirectory(path).map { opened -> AlteredDirectory(opened, alteration) }
 
+    override fun searchDirectory(path: FilePath): Raw<DirectoryHandle> =
+        delegate.searchDirectory(path).map { opened -> AlteredDirectory(opened, alteration) }
+
     override fun isSameFile(first: FilePath, second: FilePath): Raw<Boolean> =
         alteration.sameFile(first, second) { delegate.isSameFile(first = first, second = second) }
 }

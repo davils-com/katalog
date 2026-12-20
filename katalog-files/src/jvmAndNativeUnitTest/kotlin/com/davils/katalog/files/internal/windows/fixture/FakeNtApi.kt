@@ -50,13 +50,14 @@ internal class FakeNtApi : NtTree(), NtApi {
     val writtenRecords: MutableList<ByteArray> = ArrayList()
     val rootPaths: MutableList<String> = ArrayList()
 
-    override fun openRoot(path: String): Long = checked("openRoot") {
+    override fun openRoot(path: String, isSearching: Boolean): Long = checked("openRoot") {
         rootPaths.add(path)
-        val node = located(path)
-        node?.let { found ->
-            handleOf(node = found, parent = found.parent, name = found.name, access = NtConstants.FILE_READ_DATA)
-        }
-            ?: -NtErrors.ERROR_PATH_NOT_FOUND.toLong()
+        val access = NtConstants.FILE_READ_DATA.takeUnless { isSearching } ?: 0
+        located(path)?.let { found ->
+            val isDenied = found.deniedAccess and access != 0
+            refused(NtErrors.ERROR_ACCESS_DENIED to isDenied)
+                ?: handleOf(node = found, parent = found.parent, name = found.name, access = access)
+        } ?: -NtErrors.ERROR_PATH_NOT_FOUND.toLong()
     }
 
     override fun openBeneath(parent: Long, name: String, request: NtRequest, descriptor: String): Long =

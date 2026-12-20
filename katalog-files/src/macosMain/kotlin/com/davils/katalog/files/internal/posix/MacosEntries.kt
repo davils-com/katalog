@@ -41,12 +41,10 @@ import kotlinx.cinterop.toKString
 import platform.posix.AT_FDCWD
 import platform.posix.AT_REMOVEDIR
 import platform.posix.AT_SYMLINK_NOFOLLOW
-import platform.posix.EACCES
 import platform.posix.EINVAL
 import platform.posix.ENOTSUP
 import platform.posix.EOPNOTSUPP
 import platform.posix.EPERM
-import platform.posix.EROFS
 import platform.posix.EXDEV
 import platform.posix.F_OK
 import platform.posix.O_APPEND
@@ -90,6 +88,7 @@ private const val PARENT: String = ".."
 @DavilsPlatformBinding
 internal object MacosEntries : PosixEntries {
     private const val DIRECTORY_FLAGS: Int = O_RDONLY or O_DIRECTORY or O_CLOEXEC
+    private const val SEARCH_FLAGS: Int = MacosCalls.O_SEARCH or O_DIRECTORY or O_CLOEXEC
     private const val UTF8_WIDTH: Int = 3
 
     private val accessModes: Map<AccessMode, Int> = mapOf(
@@ -98,13 +97,15 @@ internal object MacosEntries : PosixEntries {
         AccessMode.Execute to X_OK,
     )
 
-    private val deniedAccess: Set<Int> = setOf(EACCES, EROFS)
+    private val deniedAccess: Set<FileError> = setOf(FileError.AccessDenied, FileError.ReadOnlyStore)
 
     override val renameRefusals: Set<Int> = emptySet()
 
     override val linkRefusals: Set<Int> = setOf(EPERM, ENOTSUP, EOPNOTSUPP, EXDEV)
 
     override fun openDirectory(path: String): Raw<Int> = opened(AT_FDCWD, path, DIRECTORY_FLAGS, mode = 0)
+
+    override fun searchDirectory(path: String): Raw<Int> = opened(AT_FDCWD, path, SEARCH_FLAGS, mode = 0)
 
     override fun openDirectoryAt(directory: Int, name: String, isFollowingLinks: Boolean): Raw<Int> {
         val flags = DIRECTORY_FLAGS or nofollow(isFollowingLinks)
@@ -188,7 +189,7 @@ internal object MacosEntries : PosixEntries {
         val result = MacosErrors.retried { faccessat(directory, name, bits, MacosCalls.NONE).toLong() }
         val failure = MacosErrors.failed()
         val isGranted = result == 0L
-        val isDenied = !isGranted && failure.code in deniedAccess
+        val isDenied = !isGranted && failure.error in deniedAccess
         return Raw.Ok(isGranted).takeIf { isGranted || isDenied } ?: failure
     }
 

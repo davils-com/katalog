@@ -16,6 +16,8 @@ struct TimesRequest final {
 class EntryCalls final {
 public:
     [[nodiscard]] static jlong openDirectory(const char* path) noexcept;
+
+    [[nodiscard]] static jlong searchDirectory(const char* path) noexcept;
     [[nodiscard]] static jlong openAt(jlong directory, const char* name, jint flags, jint mode) noexcept;
     [[nodiscard]] static jlong statAt(jlong directory, const char* name, bool isFollowingLinks,
                                       const native::DirectBuffer& target) noexcept;

@@ -43,7 +43,7 @@ internal object Walking {
         val start = FilePath.parse(text = "", style = spot.path.style)
         try {
             var batch = spot.run(FileOperation.Walk) {
-                spot.located { parent, name -> walker.started(parent, name, start) }
+                spot.inspected { parent, name -> walker.started(parent, name, start) }
             }
             while (batch.isNotEmpty() || !walker.isDone) {
                 val reported = batch.filter { visit -> isIncluded(included, visit.relative) }

@@ -17,7 +17,7 @@
 package com.davils.katalog.files.internal.windows
 
 internal interface NtHandleApi {
-    fun openRoot(path: String): Long
+    fun openRoot(path: String, isSearching: Boolean): Long
 
     fun openBeneath(parent: Long, name: String, request: NtRequest, descriptor: String): Long
 
