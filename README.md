@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:katalog-bom:2.0.0"))
+    implementation(platform("com.davils:katalog-bom:2.0.1"))
     implementation("com.davils:katalog-core")
     implementation("com.davils:katalog-local")
     implementation("com.davils:katalog-archive")
@@ -70,7 +70,7 @@ a virtual file system:
 
 ```kotlin
 dependencies {
-    implementation(platform("com.davils:katalog-bom:2.0.0"))
+    implementation(platform("com.davils:katalog-bom:2.0.1"))
     implementation("com.davils:katalog-files")
 }
 ```
