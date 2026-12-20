@@ -40,11 +40,12 @@ private suspend fun Disk.unlistable(block: suspend (DiskDirectory) -> Unit) {
 }
 
 private suspend fun withoutListing(closed: DiskDirectory, block: suspend (DiskDirectory) -> Unit) {
+    val restored = disk().directory(closed.path)
     closed.setPermissions(permissions("-wx--x--x"))
     try {
         block(closed)
     } finally {
-        withContext(NonCancellable) { closed.setPermissions(permissions("rwx------")) }
+        withContext(NonCancellable) { restored.setPermissions(permissions("rwx------")) }
     }
 }
 
