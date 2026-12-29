@@ -22,6 +22,8 @@ import com.davils.katalog.files.FileError
 import com.davils.katalog.files.FileLimits
 import com.davils.katalog.files.FileStore
 import com.davils.katalog.files.internal.disk.Raw
+import com.davils.katalog.files.internal.disk.WatchHandle
+import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
@@ -38,10 +40,6 @@ import kotlinx.cinterop.pointed
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.value
-import platform.osx.MNT_RDONLY
-import platform.osx.statfs
-import platform.posix._CS_DARWIN_USER_TEMP_DIR
-import platform.posix.confstr
 import platform.posix.free
 import platform.posix.getcwd
 import platform.posix.getgrgid_r
@@ -56,22 +54,22 @@ import platform.posix.usleep
 private const val TEMPORARY_VARIABLE: String = "TMPDIR"
 private const val DEFAULT_TEMPORARY: String = "/tmp"
 private const val NAME_BUFFER: Int = 16_384
-private const val MICROS_PER_MILLI: Long = 1_000
 private const val UTF8_WIDTH: Int = 3
+private const val MICROS_PER_MILLI: Long = 1_000
 
 @DavilsPlatformBinding
-internal object MacosSystem : PosixSystem {
-    override val isNativeWatch: Boolean = false
+internal object LibcSystem : PosixSystem {
+    override val isNativeWatch: Boolean get() = isWatchNative()
 
     override fun currentDirectory(): Raw<String> = memScoped {
         val size = FileLimits.MAX_PATH_LENGTH * UTF8_WIDTH
         val buffer = allocArray<ByteVar>(size)
         val found = getcwd(buffer, size.convert())
-        found?.let { Raw.Ok(it.toKString()) } ?: MacosErrors.failed()
+        found?.let { Raw.Ok(it.toKString()) } ?: LibcErrors.failed()
     }
 
     override fun realPath(path: String): Raw<String> {
-        val resolved = realpath(path, null) ?: return MacosErrors.failed()
+        val resolved = realpath(path, null) ?: return LibcErrors.failed()
         val text = resolved.toKString()
         free(resolved)
         return Raw.Ok(text)
@@ -80,23 +78,10 @@ internal object MacosSystem : PosixSystem {
     override fun temporaryDirectory(): String {
         val configured = processVariable(TEMPORARY_VARIABLE)
         val isUsable = configured != null && configured.startsWith('/')
-        return configured.takeIf { isUsable } ?: userTemporaryDirectory() ?: DEFAULT_TEMPORARY
+        return configured.takeIf { isUsable } ?: systemTemporaryDirectory() ?: DEFAULT_TEMPORARY
     }
 
-    override fun store(path: String): Raw<FileStore> = memScoped {
-        val info = alloc<statfs>()
-        MacosErrors.checked({ statfs(path, info.ptr).toLong() }) {
-            val unit = info.f_bsize.toLong()
-            FileStore(
-                name = info.f_mntfromname.toKString(),
-                type = info.f_fstypename.toKString(),
-                isReadOnly = info.f_flags.toInt() and MNT_RDONLY != 0,
-                totalSpace = info.f_blocks.toLong() * unit,
-                usableSpace = info.f_bavail.toLong() * unit,
-                unallocatedSpace = info.f_bfree.toLong() * unit,
-            )
-        }
-    }
+    override fun store(path: String): Raw<FileStore> = storeOf(path)
 
     override fun userId(name: String): Raw<Int> = memScoped {
         val entry = alloc<passwd>()
@@ -142,23 +127,17 @@ internal object MacosSystem : PosixSystem {
         textOf(result.value?.pointed?.gr_name)
     }
 
+    override fun watch(path: String, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> =
+        watched(path, isRecursive, limits)
+
     override fun pause(millis: Long) {
         val _ = usleep((millis * MICROS_PER_MILLI).convert())
     }
 
     private fun found(code: Int, id: Int?): Raw<Int> {
-        if (code != 0) return MacosErrors.failed(code)
+        if (code != 0) return LibcErrors.failed(code)
         return id?.let { Raw.Ok(it) } ?: FileError.NotFound.failed()
     }
 
     private fun textOf(pointer: CPointer<ByteVar>?): String? = pointer?.toKString()
-
-    private fun userTemporaryDirectory(): String? = memScoped {
-        val size = FileLimits.MAX_PATH_LENGTH * UTF8_WIDTH
-        val buffer = allocArray<ByteVar>(size)
-        val length = confstr(_CS_DARWIN_USER_TEMP_DIR, buffer, size.convert()).toInt()
-        val isUsable = length in 2..size
-        val text = buffer.toKString()
-        text.trimEnd('/').takeIf { isUsable }
-    }
 }

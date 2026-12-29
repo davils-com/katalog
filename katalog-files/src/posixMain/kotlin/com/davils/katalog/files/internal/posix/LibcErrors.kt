@@ -35,6 +35,7 @@ import platform.posix.ENOSPC
 import platform.posix.ENOSYS
 import platform.posix.ENOTDIR
 import platform.posix.ENOTEMPTY
+import platform.posix.ENOTSUP
 import platform.posix.EOPNOTSUPP
 import platform.posix.EPERM
 import platform.posix.EROFS
@@ -44,7 +45,7 @@ import platform.posix.errno
 
 private const val MAX_RETRIES: Int = 64
 
-internal object LinuxErrors {
+internal object LibcErrors {
     private val errors: Map<Int, FileError> = mapOf(
         ENOENT to FileError.NotFound,
         EEXIST to FileError.AlreadyExists,
@@ -65,6 +66,7 @@ internal object LinuxErrors {
         ENAMETOOLONG to FileError.NameTooLong,
         EBADF to FileError.Closed,
         ENOSYS to FileError.Unsupported,
+        ENOTSUP to FileError.Unsupported,
         EOPNOTSUPP to FileError.Unsupported,
         EINVAL to FileError.InvalidPath,
     )

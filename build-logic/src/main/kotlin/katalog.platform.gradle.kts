@@ -56,6 +56,7 @@ pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
 
                 sharedSourceSets {
                     jvmAndNative = true
+                    posix = true
                 }
             }
         }

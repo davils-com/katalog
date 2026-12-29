@@ -78,16 +78,16 @@ internal class InotifyWatch private constructor(
     override fun next(timeoutMillis: Long): Raw<List<WatchEvent>> {
         val ready = waited(timeoutMillis)
         if (ready <= 0) return Raw.Ok(emptyList())
-        val read = LinuxErrors.retried { platform.posix.read(descriptor, buffer.refTo(0), buffer.size.convert()) }
+        val read = LibcErrors.retried { platform.posix.read(descriptor, buffer.refTo(0), buffer.size.convert()) }
         val isIdle = read < 0 && errno == EAGAIN
         return when (read < 0) {
-            true -> Raw.Ok(emptyList<WatchEvent>()).takeIf { isIdle } ?: LinuxErrors.failed()
+            true -> Raw.Ok(emptyList<WatchEvent>()).takeIf { isIdle } ?: LibcErrors.failed()
             false -> decoded(read.toInt())
         }
     }
 
     override fun close() {
-        LinuxIo.close(descriptor)
+        LibcIo.close(descriptor)
     }
 
     private fun waited(timeoutMillis: Long): Int = memScoped {
@@ -163,7 +163,7 @@ internal class InotifyWatch private constructor(
         val watch = inotify_add_watch(descriptor, directory, (MASK or follow).convert())
         val isAdded = watch >= 0
         if (isAdded) lock.locked { directories[watch] = directory }
-        return done.takeIf { isAdded } ?: LinuxErrors.failed()
+        return done.takeIf { isAdded } ?: LibcErrors.failed()
     }
 
     private fun subdirectories(directory: String): List<String> {
@@ -174,7 +174,7 @@ internal class InotifyWatch private constructor(
                     found.filter { name -> isDirectory(handle, name) }
                 }
             } finally {
-                LinuxIo.close(handle)
+                LibcIo.close(handle)
             }
         }
         val found = (names as? Raw.Ok)?.value.orEmpty()
@@ -192,7 +192,7 @@ internal class InotifyWatch private constructor(
 
         fun opened(path: String, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> {
             val descriptor = inotify_init1(IN_NONBLOCK or IN_CLOEXEC)
-            if (descriptor < 0) return LinuxErrors.failed()
+            if (descriptor < 0) return LibcErrors.failed()
             val watch = InotifyWatch(descriptor, path, isRecursive, limits)
             val registered = watch.registeredTree(path, depth = ROOT_DEPTH)
             if (registered is Raw.Failed) watch.close()

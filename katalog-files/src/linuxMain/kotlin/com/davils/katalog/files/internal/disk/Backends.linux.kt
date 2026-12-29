@@ -16,13 +16,13 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.internal.posix.LibcIo
+import com.davils.katalog.files.internal.posix.LibcSystem
 import com.davils.katalog.files.internal.posix.LinuxEntries
-import com.davils.katalog.files.internal.posix.LinuxIo
-import com.davils.katalog.files.internal.posix.LinuxSystem
 import com.davils.katalog.files.internal.posix.PosixApi
 import com.davils.katalog.files.internal.posix.PosixBackend
 
 internal actual fun platformBackend(): FileBackend =
-    PosixBackend(PosixApi(entries = LinuxEntries, io = LinuxIo, system = LinuxSystem))
+    PosixBackend(PosixApi(entries = LinuxEntries, io = LibcIo, system = LibcSystem))
 
 internal actual fun jdkBackend(): FileBackend? = null

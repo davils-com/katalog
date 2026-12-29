@@ -79,8 +79,14 @@ unavailable.
 - Code lives in `src/commonMain/kotlin` unless it needs a platform. Code the JVM and Kotlin/Native share, such as the
   disk of `katalog-files`, its backends of POSIX and Windows and the `FilesContract` of `katalog-testing`, lives in
   `src/jvmAndNativeMain/kotlin`. What only the JVM has, such as `java.nio`, the JNI bindings and `module-info.java`,
-  lives in `src/jvmMain`; what every native target shares in `src/nativeMain/kotlin`, and what one operating system
+  lives in `src/jvmMain`; what every native target shares in `src/nativeMain/kotlin`, what Linux and macOS share in
+  `src/posixMain/kotlin`, the source set Kreate's `sharedSourceSets { posix }` adds, and what one operating system
   needs under Kotlin/Native in `src/linuxMain/kotlin`, `src/macosMain/kotlin` or `src/mingwMain/kotlin`.
+- `posixMain` of `katalog-files` holds the errors, the input and output, the locks, the listing and the lookups of the
+  C library. It sees no declaration whose integer types differ in width between Linux and macOS, such as `mode_t`, or
+  whose fields do, such as `stat`; only `assemble` shows it. Such a call goes behind an `internal expect fun` of
+  `PlatformCalls.kt`, and the calls relative to a directory stay in `LinuxEntries`, which uses `syscall`, and
+  `MacosEntries`.
 - A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
   `<Role>.wasmJs.kt` and `<Role>.native.kt`, such as `Reentry`. An `expect` of `jvmAndNativeMain` has its `actual` in
   `<Role>.jvm.kt` and `<Role>.native.kt`, such as `Homes`, or, where the operating systems differ, in `<Role>.jvm.kt`,
@@ -88,7 +94,7 @@ unavailable.
   `actual` class: they are a Beta language feature.
 - Kotlin/Native reaches the operating system only through the platform libraries of Kotlin/Native (`platform.posix`,
   `platform.linux`, `platform.osx` and `platform.windows`), never through a `cinterop` definition of its own, in the
-  source sets of an operating system only, and every use of foreign memory behind a file-level
+  source sets of an operating system and `posixMain` only, and every use of foreign memory behind a file-level
   `@file:OptIn(ExperimentalForeignApi::class)`. `mingwX64` resolves the functions of `ntdll` and `advapi32` it needs
   with `GetProcAddress`, loading `advapi32` from `System32` only.
 - JavaScript interop is written with `js("...")` or `@JsFun` in `src/wasmJsMain/kotlin` only, behind a file-level
@@ -109,7 +115,7 @@ unit tests on the JVM, on Node.js and on the native target of the host, the inte
 verification at 97 % of lines, branches and instructions, the API and semver check, the license header check, the
 changelog check, every Trivy scan, the standards audit and the Kreate assurance gate, which blocks on every finding. The
 gate reads OSV.dev and deps.dev and Trivy downloads its database, so `check` needs the network. The build runs on JDK 25
-with Gradle 9.9.4, Kotlin 2.5.0 and Kreate 5.10.1; `gradle/gradle-daemon-jvm.properties` pins the daemon to it and
+with Gradle 9.9.4, Kotlin 2.5.0 and Kreate 5.12.2; `gradle/gradle-daemon-jvm.properties` pins the daemon to it and
 toolchains are never downloaded. CMake, Ninja and the C++ compiler of the host are installed, not downloaded.
 
 Every configuration is locked strictly, so a local checkout substituted with `--include-build` is refused as
@@ -349,7 +355,8 @@ the operating system: on Linux and macOS the POSIX calls relative to an open dir
 `renameat2` or `renameatx_np`, `unlinkat`, `symlinkat`, `linkat`, `readlinkat` and their kin) and the locks of an open
 file description, on Linux inotify, on macOS FSEvents, and on Windows the handles of the native API (`NtCreateFile`
 relative to an open directory) and `ReadDirectoryChangesW`. Kotlin/Native needs no C++: its backends call the same
-functions through the platform libraries, and the backends of POSIX and Windows are written once in `jvmAndNativeMain`
+functions through the platform libraries, with what Linux and macOS share in `posixMain`, and the backends of POSIX and
+Windows are written once in `jvmAndNativeMain`
 over the internal seams `PosixApi` and `NtApi`, bound by JNI on the JVM and by the platform libraries on Kotlin/Native.
 The C++ is C++20, compiled with every warning as an error and hardened by `jni/<library>/cmake/Hardening.cmake`: with
 MSVC, control flow guard, Spectre mitigation, `/sdl` and clang-tidy on Windows; with Clang, `_FORTIFY_SOURCE=2`, the

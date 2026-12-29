@@ -18,30 +18,16 @@
 
 package com.davils.katalog.files.internal.posix
 
-import com.davils.katalog.files.FileType
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.posix.S_IFDIR
-import platform.posix.S_IFLNK
-import platform.posix.S_IFMT
-import platform.posix.S_IFREG
 import platform.posix.stat
-import platform.posix.timespec
 import kotlin.time.Instant
 
-private const val PERMISSION_BITS: Int = 0x1FF
-
 internal object LinuxStats {
-    private val types: Map<Int, FileType> = mapOf(
-        S_IFREG to FileType.RegularFile,
-        S_IFDIR to FileType.Directory,
-        S_IFLNK to FileType.SymbolicLink,
-    )
-
     fun of(info: stat): PosixStat {
         val mode = info.st_mode.toInt()
         return PosixStat(
-            type = types[mode and S_IFMT] ?: FileType.Other,
-            mode = mode and PERMISSION_BITS,
+            type = fileTypeOf(mode),
+            mode = permissionsOf(mode),
             size = info.st_size,
             lastModified = Instant.fromEpochSeconds(info.st_mtim.tv_sec, info.st_mtim.tv_nsec),
             lastAccess = Instant.fromEpochSeconds(info.st_atim.tv_sec, info.st_atim.tv_nsec),
@@ -52,10 +38,5 @@ internal object LinuxStats {
             group = info.st_gid.toInt(),
             linkCount = info.st_nlink.toLong(),
         )
-    }
-
-    fun fill(target: timespec, time: Instant?) {
-        target.tv_sec = time?.epochSeconds ?: 0
-        target.tv_nsec = time?.nanosecondsOfSecond?.toLong() ?: LinuxCalls.UTIME_OMIT
     }
 }

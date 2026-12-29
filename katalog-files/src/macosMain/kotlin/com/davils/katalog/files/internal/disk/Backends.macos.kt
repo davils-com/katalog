@@ -16,13 +16,13 @@
 
 package com.davils.katalog.files.internal.disk
 
+import com.davils.katalog.files.internal.posix.LibcIo
+import com.davils.katalog.files.internal.posix.LibcSystem
 import com.davils.katalog.files.internal.posix.MacosEntries
-import com.davils.katalog.files.internal.posix.MacosIo
-import com.davils.katalog.files.internal.posix.MacosSystem
 import com.davils.katalog.files.internal.posix.PosixApi
 import com.davils.katalog.files.internal.posix.PosixBackend
 
 internal actual fun platformBackend(): FileBackend =
-    PosixBackend(PosixApi(entries = MacosEntries, io = MacosIo, system = MacosSystem))
+    PosixBackend(PosixApi(entries = MacosEntries, io = LibcIo, system = LibcSystem))
 
 internal actual fun jdkBackend(): FileBackend? = null
