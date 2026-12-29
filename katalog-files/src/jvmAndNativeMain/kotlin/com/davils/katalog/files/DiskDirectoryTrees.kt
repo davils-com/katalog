@@ -113,10 +113,14 @@ public suspend fun DiskDirectory.syncTo(mirror: DiskDirectory, options: SyncOpti
  * The operating system watches where [FilesCapabilities.isNativeWatch] says so; elsewhere the directory is polled.
  * The paths of the changes are absolute. The watch starts when the flow is collected and ends with the collection.
  *
+ * Once the directory is deleted or moved away while it is watched, or a directory above it is, the flow emits the
+ * changes that are left and fails with [FileError.NotFound]; collect it again to watch what is at the path by then. The
+ * native watcher of Windows on the JVM does not promise that.
+ *
  * @param recursive whether the directories below are watched as well.
  * @return the cold flow of changes, which never completes by itself.
- * @throws FileException when collected, if the directory is missing, the watch of a large tree reaches a limit of
- * [DiskLimits], or it cannot be watched, with [FileOperation.Watch].
+ * @throws FileException when collected, if the directory is missing or gone, the watch of a large tree reaches a limit
+ * of [DiskLimits], or it cannot be watched, with [FileOperation.Watch].
  * @since 2.0.0
  */
 public fun DiskDirectory.changes(recursive: Boolean = false): Flow<Change> =

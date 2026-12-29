@@ -27,6 +27,7 @@ import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
+import com.davils.katalog.files.internal.disk.recover
 import com.davils.katalog.files.internal.disk.recoverVanished
 import com.davils.katalog.files.internal.disk.then
 import com.davils.kore.core.annotation.DavilsInternal
@@ -74,9 +75,15 @@ internal class InotifyWatch private constructor(
 ) : WatchHandle {
     private val lock = guard()
     private val directories = HashMap<Int, String>()
+    private var isRootWatched: Boolean = true
     private val buffer = ByteArray(BUFFER_SIZE)
 
-    override fun next(timeoutMillis: Long): Raw<List<WatchEvent>> {
+    override fun next(timeoutMillis: Long): Raw<List<WatchEvent>> = when (lock.locked { isRootWatched }) {
+        true -> read(timeoutMillis)
+        false -> FileError.NotFound.failed()
+    }
+
+    private fun read(timeoutMillis: Long): Raw<List<WatchEvent>> {
         val ready = waited(timeoutMillis)
         if (ready <= 0) return Raw.Ok(emptyList())
         val read = LibcErrors.retried { platform.posix.read(descriptor, buffer.refTo(0), buffer.size.convert()) }
@@ -121,14 +128,23 @@ internal class InotifyWatch private constructor(
 
     private fun recorded(events: MutableList<WatchEvent>, watch: Int, mask: Int, name: String): Raw<Unit> {
         if (mask and IN_Q_OVERFLOW != 0) WatchRecords.overflow(root)?.let(events::add)
-        if (mask and IN_IGNORED != 0) lock.locked { directories.remove(watch) }
+        if (mask and IN_IGNORED != 0) dropped(watch)
         val directory = lock.locked { directories[watch] } ?: return done
         val event = eventOf(directory, mask, name)
         event?.let(events::add)
         val isEntered = isRecursive && event is WatchEvent.Created && mask and IN_ISDIR != 0
         return when (isEntered) {
-            true -> registeredTree(WatchRecords.childOf(directory, name), depth = 1)
+            true -> entered(WatchRecords.childOf(directory, name))
             false -> done
+        }
+    }
+
+    private fun entered(directory: String): Raw<Unit> =
+        registeredTree(directory, depth = 1).recover(FileError.NotFound) { done }
+
+    private fun dropped(watch: Int) {
+        lock.locked {
+            if (directories.remove(watch) == root) isRootWatched = false
         }
     }
 

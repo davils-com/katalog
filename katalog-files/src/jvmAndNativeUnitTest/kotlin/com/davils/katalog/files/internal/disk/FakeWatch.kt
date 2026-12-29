@@ -21,9 +21,13 @@ import com.davils.katalog.files.WatchEvent
 
 internal class FakeWatch(batches: List<Raw<List<WatchEvent>>>) : WatchHandle {
     private val pending = ArrayDeque(batches)
+    var isClosed: Boolean = false
+        private set
 
     override fun next(timeoutMillis: Long): Raw<List<WatchEvent>> =
         pending.removeFirstOrNull() ?: FileError.Closed.failed()
 
-    override fun close() = Unit
+    override fun close() {
+        isClosed = true
+    }
 }

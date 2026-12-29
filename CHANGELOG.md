@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FileError.NotDirectory`, lost the changes read with it and made the file system restart the watcher. It is now
   skipped and its changes are still reported, by inotify on the JVM and on `linuxX64`, by the watch service of the JDK
   and where the disk is polled. A broken limit still ends the watch.
+- **A watch of `katalog-files` ends once its own directory is gone.** When the watched directory, or one above it, was
+  deleted or moved away, inotify on the JVM and on `linuxX64` and the watch service of the JDK reported nothing and
+  stayed silent for ever, or kept reporting changes of the moved directory under its old path. `changes()` of a directory
+  and of a file now emits the changes that are left and fails with `FileError.NotFound`, as it did where the disk is
+  polled. The watcher of a mount of `katalog-local` therefore restarts and, unless the directory comes back in time,
+  gives up: the mount reports `WatcherState.Failed` with the cause `not_found` and its health is degraded.
 
 ## 2.0.2 - 2026-12-29
 

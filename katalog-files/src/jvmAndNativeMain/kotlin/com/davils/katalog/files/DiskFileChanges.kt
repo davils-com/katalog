@@ -30,10 +30,11 @@ private val FOLLOW_INTERVAL: Duration = 250.milliseconds
  *
  * The directory of the file is watched, by the operating system where [FilesCapabilities.isNativeWatch] says so and
  * by polling elsewhere; the paths of the changes are absolute. The watch starts when the flow is collected and ends
- * when the collection does; changes before that are not seen.
+ * when the collection does; changes before that are not seen. Once the directory of the file is deleted or moved away,
+ * the flow fails as that of [DiskDirectory.changes] does.
  *
  * @return the cold flow of changes, which never completes by itself.
- * @throws FileException when collected, if the directory of the file is missing or cannot be watched, with
+ * @throws FileException when collected, if the directory of the file is missing, gone or cannot be watched, with
  * [FileOperation.Watch].
  * @since 2.0.0
  */

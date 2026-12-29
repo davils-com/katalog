@@ -27,6 +27,7 @@ import com.davils.katalog.files.PathStyle
 import com.davils.katalog.files.internal.disk.DirectoryHandle
 import com.davils.katalog.files.internal.disk.FileBackend
 import com.davils.katalog.files.internal.disk.Raw
+import com.davils.katalog.files.internal.disk.RootedWatch
 import com.davils.katalog.files.internal.disk.WatchHandle
 import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.recover
@@ -110,7 +111,9 @@ internal object JdkBackend : FileBackend {
     }
 
     override fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> =
-        JdkFailures.attemptedRaw { JdkWatch.opened(path.toNioPath(), isRecursive, limits) }
+        RootedWatch.opened(backend = this, root = path) {
+            JdkFailures.attemptedRaw { JdkWatch.opened(path.toNioPath(), isRecursive, limits) }
+        }
 
     private fun probes(): List<Path> {
         val temporary = listOfNotNull(System.getProperty(TEMPORARY_PROPERTY))

@@ -28,6 +28,7 @@ import com.davils.katalog.files.internal.disk.DirectoryHandle
 import com.davils.katalog.files.internal.disk.FileBackend
 import com.davils.katalog.files.internal.disk.PolledWatch
 import com.davils.katalog.files.internal.disk.Raw
+import com.davils.katalog.files.internal.disk.RootedWatch
 import com.davils.katalog.files.internal.disk.WatchHandle
 import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.failed
@@ -75,7 +76,9 @@ internal class PosixBackend(
     override fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> =
         when (api.system.isNativeWatch) {
             true -> {
-                api.system.watch(path.toString(), isRecursive, limits)
+                RootedWatch.opened(backend = this, root = path) {
+                    api.system.watch(path.toString(), isRecursive, limits)
+                }
             }
 
             false -> {

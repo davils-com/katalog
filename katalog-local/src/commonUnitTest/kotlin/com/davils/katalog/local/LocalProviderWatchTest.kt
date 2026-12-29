@@ -19,18 +19,20 @@ package com.davils.katalog.local
 import com.davils.katalog.core.fileSystem
 import com.davils.katalog.core.mount.WatcherState
 import com.davils.katalog.core.path.RelativePath
-import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.provider.ProviderHint
 import com.davils.katalog.core.provider.ReservedNames
 import com.davils.katalog.files.FileError
 import com.davils.katalog.files.write
 import com.davils.katalog.local.fixture.HELLO
+import com.davils.katalog.local.fixture.LOCAL
+import com.davils.katalog.local.fixture.NOT_FOUND
 import com.davils.katalog.local.fixture.Platforms
 import com.davils.katalog.local.fixture.awaiting
 import com.davils.katalog.local.fixture.failureOf
 import com.davils.katalog.local.fixture.hostPath
 import com.davils.katalog.local.fixture.isPosix
 import com.davils.katalog.local.fixture.limitFailure
+import com.davils.katalog.local.fixture.mounted
 import com.davils.katalog.local.fixture.scratch
 import com.davils.katalog.local.fixture.valueOf
 import com.davils.katalog.local.fixture.written
@@ -47,10 +49,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val ATTEMPTS: Int = 3
+private const val MANY_ATTEMPTS: Int = 50
 private const val FILE_EXCEPTION: String = "file_exception"
 
 private val whole: ProviderHint = ProviderHint.Resync(RelativePath.EMPTY, isRecursive = true)
-private val LOCAL: Scheme = Scheme.of("local")
 
 class LocalProviderWatchTest : FunSpec({
     context("a watch") {
@@ -155,6 +157,33 @@ class LocalProviderWatchTest : FunSpec({
                 } finally {
                     withContext(NonCancellable) { files.close() }
                 }
+            }
+        }
+
+        test("gives up once its root is gone").config(enabledIf = { isPosix }) {
+            mounted(WatcherPreference.Native) { files, root, elsewhere ->
+                val state = files.mount(LOCAL)?.watcherState
+
+                root.moveTo(elsewhere)
+                val failed = withTimeout(30.seconds) { state?.first { found -> found is WatcherState.Failed } }
+
+                (failed as? WatcherState.Failed)?.cause shouldBe NOT_FOUND
+                files.check().status shouldBe HealthStatus.Degraded
+            }
+        }
+
+        test("watches again once its root is back").config(enabledIf = { isPosix }) {
+            mounted(WatcherPreference.Native, attempts = MANY_ATTEMPTS) { files, root, elsewhere ->
+                val state = files.mount(LOCAL)?.watcherState
+
+                val moved = root.moveTo(elsewhere)
+                val recovered = withTimeout(30.seconds) {
+                    state?.first { found -> found is WatcherState.Restarting }
+                    moved.moveTo(root)
+                    state?.first { found -> found is WatcherState.Watching }
+                }
+
+                recovered shouldBe WatcherState.Watching
             }
         }
 

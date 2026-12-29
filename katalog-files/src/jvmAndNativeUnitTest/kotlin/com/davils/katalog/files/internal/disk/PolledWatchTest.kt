@@ -225,6 +225,21 @@ class PolledWatchTest : FunSpec({
             }
         }
 
+        test("fails once the watched directory is deleted or moved away") {
+            local.scratch { directory ->
+                val deleted = directory.created("deleted")
+                val moved = directory.created("moved")
+                val watches = listOf(deleted, moved).map { root -> watched(root.path).getOrThrowRaw() }
+
+                deleted.delete()
+                moved.moveTo(directory.directory("elsewhere"))
+
+                watches.map { watch -> watch.next(timeoutMillis = 0).errorOrNull() } shouldContainExactly
+                    listOf(FileError.NotFound, FileError.NotFound)
+                watches.forEach { watch -> watch.close() }
+            }
+        }
+
         test("fails once closed and on a missing directory") {
             local.scratch { directory ->
                 val watch = watched(directory.path).getOrThrowRaw()

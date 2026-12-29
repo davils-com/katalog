@@ -185,9 +185,11 @@ class VanishedDirectoryTest : FunSpec({
                     root.created(DIRECTORY_NAME).delete()
                     root.delete()
 
+                    val read = watch.next(POLL_MILLIS)
                     val polled = watch.next(POLL_MILLIS)
 
                     watch.close()
+                    read.errorOrNull() shouldBe null
                     polled.errorOrNull() shouldBe FileError.NotFound
                 }
             }

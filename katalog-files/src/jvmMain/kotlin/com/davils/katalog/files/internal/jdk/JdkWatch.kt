@@ -27,6 +27,7 @@ import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
+import com.davils.katalog.files.internal.disk.recover
 import com.davils.katalog.files.internal.disk.recoverVanished
 import com.davils.katalog.files.internal.disk.then
 import com.davils.katalog.files.toFilePath
@@ -51,20 +52,32 @@ internal class JdkWatch private constructor(
 ) : WatchHandle {
     private val lock = guard()
     private val directories = HashMap<WatchKey, Path>()
+    private var isRootWatched: Boolean = true
 
     override fun next(timeoutMillis: Long): Raw<List<WatchEvent>> = JdkFailures.attemptedRaw {
-        service.poll(timeoutMillis, TimeUnit.MILLISECONDS)?.let(::polled) ?: NOTHING
+        service.poll(timeoutMillis, TimeUnit.MILLISECONDS)?.let(::polled) ?: idle()
     }
 
     override fun close() {
         JdkFailures.attempted { service.close() }
     }
 
+    private fun idle(): Raw<List<WatchEvent>> {
+        val isWatched = lock.locked { isRootWatched }
+        return NOTHING.takeIf { isWatched } ?: FileError.NotFound.failed()
+    }
+
     private fun polled(key: WatchKey): Raw<List<WatchEvent>> {
         val directory = lock.locked { directories[key] } ?: return NOTHING
         val events = key.pollEvents()
-        if (!key.reset()) lock.locked { directories.remove(key) }
+        if (!key.reset()) dropped(key)
         return decoded(directory, events)
+    }
+
+    private fun dropped(key: WatchKey) {
+        lock.locked {
+            if (directories.remove(key) == root) isRootWatched = false
+        }
     }
 
     private fun decoded(directory: Path, events: List<NioWatchEvent<*>>): Raw<List<WatchEvent>> {
@@ -83,7 +96,7 @@ internal class JdkWatch private constructor(
         val path = Path.of(event.path.toString())
         val isEntered = isRecursive && Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)
         if (!isEntered) return done
-        return registeredTree(path)
+        return registeredTree(path).recover(FileError.NotFound) { done }
     }
 
     private fun eventOf(directory: Path, event: NioWatchEvent<*>): WatchEvent? {
