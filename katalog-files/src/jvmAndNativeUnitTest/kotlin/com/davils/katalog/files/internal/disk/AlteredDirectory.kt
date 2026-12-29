@@ -32,6 +32,8 @@ internal class AlteredDirectory(
     override fun readSymbolicLink(name: String): Raw<String> =
         alteration.readSymbolicLink(name, delegate.readSymbolicLink(name))
 
+    override fun names(limit: Int): Raw<List<String>> = alteration.names { delegate.names(limit) }
+
     override fun createLink(name: String, source: DirectoryHandle, sourceName: String): Raw<Unit> =
         delegate.createLink(name, unwrapped(source), sourceName)
 

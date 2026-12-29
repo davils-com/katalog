@@ -33,4 +33,22 @@ class RawTest : FunSpec({
                 .error shouldBe FileError.NotFound
         }
     }
+
+    context("recovering from an entry that vanished") {
+        test("falls back for an entry that is missing or no directory any more") {
+            val missing = FileError.NotFound.failed()
+            val replaced = FileError.NotDirectory.failed()
+
+            missing.recoverVanished { done }.errorOrNull() shouldBe null
+            replaced.recoverVanished { done }.errorOrNull() shouldBe null
+        }
+
+        test("keeps a success and every other failure") {
+            val limited = FileError.LimitExceeded.failed()
+            val kept = Raw.Ok(1).recoverVanished { Raw.Ok(2) }
+
+            limited.recoverVanished { done }.errorOrNull() shouldBe FileError.LimitExceeded
+            kept.valueOrNull() shouldBe 1
+        }
+    }
 })

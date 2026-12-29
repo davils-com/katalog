@@ -180,6 +180,51 @@ class PolledWatchTest : FunSpec({
             }
         }
 
+        test("skips a directory that vanishes before it is listed") {
+            local.scratch { directory ->
+                val sub = directory.created("sub")
+                val listed = ArrayList<FileError?>()
+                val vanishing = Alteration(
+                    names = { names ->
+                        val isNested = listed.size % 2 == 1
+                        val found = FileError.NotFound.failed().takeIf { isNested } ?: names()
+                        listed.add(found.errorOrNull())
+                        found
+                    },
+                )
+                val opened = altered(vanishing).watched(directory.path, isRecursive = true)
+                val watch = opened.getOrThrowRaw()
+                val file = directory.written(FILE_NAME)
+
+                val events = watch.next(timeoutMillis = 0).getOrThrowRaw()
+
+                events.contains(WatchEvent.Created(file.path)) shouldBe true
+                events.contains(WatchEvent.Deleted(sub.path)) shouldBe false
+                listed shouldContainExactly listOf(null, FileError.NotFound, null, FileError.NotFound)
+                watch.close()
+            }
+        }
+
+        test("fails when a directory cannot be listed and when the watched directory is gone") {
+            local.scratch { directory ->
+                directory.created("sub")
+                val calls = ArrayList<Unit>()
+                val failing = Alteration(
+                    names = { names ->
+                        calls.add(Unit)
+                        FileError.Failed.failed().takeIf { calls.size > 1 } ?: names()
+                    },
+                )
+                val gone = Alteration(names = { FileError.NotFound.failed() })
+
+                val unlisted = altered(failing).watched(directory.path, isRecursive = true)
+                val missing = altered(gone).watched(directory.path, isRecursive = true)
+
+                unlisted.errorOrNull() shouldBe FileError.Failed
+                missing.errorOrNull() shouldBe FileError.NotFound
+            }
+        }
+
         test("fails once closed and on a missing directory") {
             local.scratch { directory ->
                 val watch = watched(directory.path).getOrThrowRaw()

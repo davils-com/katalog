@@ -27,6 +27,7 @@ import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
+import com.davils.katalog.files.internal.disk.recoverVanished
 import com.davils.katalog.files.internal.disk.then
 import com.davils.katalog.files.internal.posix.PosixEntries
 import com.davils.katalog.files.internal.posix.PosixIo
@@ -133,15 +134,19 @@ internal class InotifyWatch private constructor(
         var outcome = done
         while (outcome is Raw.Ok && pending.isNotEmpty()) {
             val [directory, level] = pending.removeFirst()
-            outcome = registered(directory, isRoot = level == ROOT_DEPTH)
-            if (isRecursive && outcome is Raw.Ok) {
+            val isRoot = level == ROOT_DEPTH
+            val registered = registered(directory, isRoot)
+            if (isRecursive && registered is Raw.Ok) {
                 pending.addAll(
                     subdirectories(directory).map { child -> child to level + 1 },
                 )
             }
+            outcome = registered.takeIf { isRoot } ?: registered.recoverVanished(::rootChecked)
         }
         return outcome
     }
+
+    private fun rootChecked(): Raw<Unit> = entries.openDirectory(root).map { opened -> io.close(opened) }
 
     private fun registered(directory: String, isRoot: Boolean): Raw<Unit> {
         val isFull = lock.locked { directories.size >= limits.maxDirectories }

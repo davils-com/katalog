@@ -23,6 +23,7 @@ import com.davils.katalog.files.PosixPermission
 internal class Alteration(
     val attributes: (String, Raw<FileAttributes>) -> Raw<FileAttributes> = { _, found -> found },
     val readSymbolicLink: (String, Raw<String>) -> Raw<String> = { _, read -> read },
+    val names: (() -> Raw<List<String>>) -> Raw<List<String>> = { listed -> listed() },
     val rename: (String, () -> Raw<Unit>) -> Raw<Unit> = { _, renamed -> renamed() },
     val delete: (String, () -> Raw<Unit>) -> Raw<Unit> = { _, deleted -> deleted() },
     val sync: (() -> Raw<Unit>) -> Raw<Unit> = { synced -> synced() },

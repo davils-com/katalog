@@ -52,6 +52,13 @@ internal inline fun <T> Raw<T>.recover(error: FileError, fallback: () -> Raw<T>)
     return this
 }
 
+private val vanished: Set<FileError> = setOf(FileError.NotFound, FileError.NotDirectory)
+
+internal inline fun <T> Raw<T>.recoverVanished(fallback: () -> Raw<T>): Raw<T> {
+    if (errorOrNull() in vanished) return fallback()
+    return this
+}
+
 internal fun <T> Raw<T>.orNullIfMissing(): Raw<T?> = when (this) {
     is Raw.Ok -> this
     is Raw.Failed -> Raw.Ok(null).takeIf { error == FileError.NotFound } ?: this

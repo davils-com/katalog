@@ -27,6 +27,7 @@ import com.davils.katalog.files.internal.disk.WatchLimits
 import com.davils.katalog.files.internal.disk.done
 import com.davils.katalog.files.internal.disk.failed
 import com.davils.katalog.files.internal.disk.map
+import com.davils.katalog.files.internal.disk.recoverVanished
 import com.davils.katalog.files.internal.disk.then
 import com.davils.katalog.files.toFilePath
 import com.davils.kore.core.annotation.DavilsInternal
@@ -44,6 +45,7 @@ import java.nio.file.WatchEvent as NioWatchEvent
 @DavilsPlatformBinding
 internal class JdkWatch private constructor(
     private val service: WatchService,
+    private val root: Path,
     private val isRecursive: Boolean,
     private val limits: WatchLimits,
 ) : WatchHandle {
@@ -90,16 +92,22 @@ internal class JdkWatch private constructor(
         return EVENTS[event.kind()]?.invoke(path)
     }
 
-    private fun registeredTree(start: Path): Raw<Unit> = JdkFailures.attemptedRaw {
+    private fun registeredTree(start: Path): Raw<Unit> {
         val pending = ArrayDeque(listOf(start))
         var outcome = done
         while (outcome is Raw.Ok && pending.isNotEmpty()) {
             val directory = pending.removeFirst()
-            outcome = registered(directory)
-            if (isRecursive && outcome is Raw.Ok) pending.addAll(subdirectories(directory))
+            val entered = entered(directory, pending)
+            outcome = entered.takeIf { directory == root } ?: entered.recoverVanished(::rootChecked)
         }
-        outcome
+        return outcome
     }
+
+    private fun entered(directory: Path, pending: MutableList<Path>): Raw<Unit> = JdkFailures.attemptedRaw {
+        registered(directory).map { if (isRecursive) pending.addAll(subdirectories(directory)) }
+    }
+
+    private fun rootChecked(): Raw<Unit> = done.takeIf { Files.isDirectory(root) } ?: FileError.NotFound.failed()
 
     private fun registered(directory: Path): Raw<Unit> {
         val isFull = lock.locked { directories.size >= limits.maxDirectories }
@@ -135,7 +143,12 @@ internal class JdkWatch private constructor(
         fun opened(directory: Path, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> {
             val isDirectory = Files.isDirectory(directory)
             if (!isDirectory) return FileError.NotDirectory.failed()
-            val watch = JdkWatch(directory.fileSystem.newWatchService(), isRecursive, limits)
+            val watch = JdkWatch(
+                service = directory.fileSystem.newWatchService(),
+                root = directory,
+                isRecursive = isRecursive,
+                limits = limits,
+            )
             val registered = watch.registeredTree(directory)
             if (registered is Raw.Failed) watch.close()
             return registered.map { watch }

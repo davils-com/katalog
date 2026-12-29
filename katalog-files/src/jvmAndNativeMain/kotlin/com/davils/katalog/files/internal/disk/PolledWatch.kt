@@ -114,8 +114,9 @@ internal class PolledWatch private constructor(
             directories++
             val isFull = directories > limits.maxDirectories
             outcome = directory.using { handle ->
-                FileError.LimitExceeded.failed().takeIf { isFull }
+                val scanned = FileError.LimitExceeded.failed().takeIf { isFull }
                     ?: scanned(path = path, directory = handle, states = states, pending = pending)
+                scanned.takeIf { path == root } ?: scanned.recoverVanished { done }
             }
         }
         pending.forEach { [_, directory] -> directory.close() }

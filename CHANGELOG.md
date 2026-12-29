@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- **A recursive watch of `katalog-files`, and with it the watcher of a mount of `katalog-local`, survives a directory that
+  is deleted right after it was created**, as Git does in `.git` with every commit. A directory that vanished, or that a
+  file replaced, before the watch had registered it ended the watch with `FileError.NotFound` or
+  `FileError.NotDirectory`, lost the changes read with it and made the file system restart the watcher. It is now
+  skipped and its changes are still reported, by inotify on the JVM and on `linuxX64`, by the watch service of the JDK
+  and where the disk is polled. A broken limit still ends the watch.
+
 ## 2.0.2 - 2026-12-29
 
 ### Changed
