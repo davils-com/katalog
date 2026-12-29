@@ -16,6 +16,8 @@
 
 package com.davils.katalog.archive.internal.zip
 
+import com.davils.kore.core.failure.isolated
+
 internal object NameDecoding {
     private const val BYTE_MASK: Int = 0xFF
     private const val ASCII_SIZE: Int = 128
@@ -33,7 +35,7 @@ internal object NameDecoding {
     }
 
     private fun utf8(bytes: ByteArray): DecodedName {
-        val strict = runCatching { bytes.decodeToString(throwOnInvalidSequence = true) }.getOrNull()
+        val strict = isolated { bytes.decodeToString(throwOnInvalidSequence = true) }.getOrNull()
         return DecodedName(text = strict ?: bytes.decodeToString(), isValid = strict != null)
     }
 

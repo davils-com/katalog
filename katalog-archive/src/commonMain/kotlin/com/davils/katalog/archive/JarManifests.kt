@@ -22,6 +22,7 @@ import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.limit.FileLimit
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.readBytes
+import com.davils.kore.core.failure.isolated
 
 private const val MAX_UTF8_BYTES_PER_UNIT: Long = 3L
 private const val OVER_LIMITS: String = "the manifest exceeds its limits"
@@ -62,7 +63,7 @@ public suspend fun FileSystem.manifest(archive: Path, limits: ZipLimits = ZipLim
 private fun parsed(path: Path, bytes: ByteArray, allowed: Long, limits: ZipLimits): FileResult<JarManifest?> {
     val tooLong = FileFailure.LimitExceeded(limit = FileLimit.FileSize, actual = bytes.size.toLong(), allowed = allowed)
     if (bytes.size > allowed) return FileResult.Failure(path = path, failure = tooLong)
-    val manifest = runCatching { JarManifest.parse(bytes.decodeToString(), limits) }.getOrNull()
+    val manifest = isolated { JarManifest.parse(bytes.decodeToString(), limits) }.getOrNull()
     return manifest?.let { found -> FileResult.Success(found) }
         ?: FileResult.Failure(path = path, failure = FileFailure.Corrupt(OVER_LIMITS))
 }
