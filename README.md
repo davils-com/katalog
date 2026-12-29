@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:katalog-bom:2.0.1"))
+    implementation(platform("com.davils:katalog-bom:2.0.2"))
     implementation("com.davils:katalog-core")
     implementation("com.davils:katalog-local")
     implementation("com.davils:katalog-archive")
@@ -64,15 +64,45 @@ dependencies {
 }
 ```
 
-In a multiplatform project, declare it in `commonMain`; Gradle picks the artifact of each target. A Maven build names
-the JVM artifacts directly, such as `com.davils:katalog-core-jvm`. Use `katalog-files` on its own for the disk without
-a virtual file system:
+In a multiplatform project, declare it in `commonMain`; Gradle picks the artifact of each target. Use
+`katalog-files` on its own for the disk without a virtual file system:
 
 ```kotlin
 dependencies {
-    implementation(platform("com.davils:katalog-bom:2.0.1"))
+    implementation(platform("com.davils:katalog-bom:2.0.2"))
     implementation("com.davils:katalog-files")
 }
+```
+
+A Maven build imports the same BOM, which manages the JVM artifact of every module:
+
+```xml
+<!-- pom.xml -->
+<repositories>
+    <repository>
+        <id>davils</id>
+        <url>https://repo.davils.com/releases</url>
+    </repository>
+</repositories>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.davils</groupId>
+            <artifactId>katalog-bom</artifactId>
+            <version>2.0.2</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>com.davils</groupId>
+        <artifactId>katalog-core-jvm</artifactId>
+    </dependency>
+</dependencies>
 ```
 
 On the JVM `katalog-files` loads its native library `katalog_files` from an artifact per platform:

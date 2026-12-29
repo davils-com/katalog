@@ -20,7 +20,7 @@ with security first.
 | `katalog-archive` | `com.davils:katalog-archive` | ZIP and JAR archives as read-only mounts, read by an own reader and inflater in common code, without staging on a disk |
 | `katalog-web` | `com.davils:katalog-web` | The storage of the browser: the origin private file system as a provider and Web Storage as key-value areas with a prefix; on the JVM and Kotlin/Native every binding answers that the browser is unavailable |
 | `katalog-testing` | `com.davils:katalog-testing` | Test support: the contract every provider passes, the fixture of the memory provider, a fake of the watch capability, the `FilesContract` and `FilesScratch` every backend of `katalog-files` passes (JVM and Kotlin/Native) and a writer of valid and hostile ZIP archives |
-| `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module and of the four `katalog-files-<platform>` artifacts |
+| `katalog-bom` | `com.davils:katalog-bom` | The bill of materials of every module, of its `-jvm` artifact for Maven and of the four `katalog-files-<platform>` artifacts; `katalogBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `katalog.kotlin-library` for a multiplatform module, `katalog.kotlin-jni-library` for `katalog-files`, `katalog.host-library` for `katalog-local`, `katalog.bom` for the BOM and `katalog.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 `katalog-files` builds on `kore-core`, `knot-platform`, `kotlinx-coroutines-core` and `kotlinx-io-core` and on no
