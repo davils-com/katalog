@@ -31,15 +31,19 @@ internal object OpfsReads {
         chunkSize: Int,
     ) {
         when (val stated = file.facts()) {
-            is BrowserResult.Failed -> collector.emit(failureOf(stated.failure))
+            is BrowserResult.Failed -> {
+                collector.emit(failureOf(stated.failure))
+            }
 
-            is BrowserResult.Ok -> emitChunks(
-                collector = collector,
-                file = file,
-                facts = stated.value,
-                window = window(stated.value, offset, length),
-                chunkSize = chunkSize,
-            )
+            is BrowserResult.Ok -> {
+                emitChunks(
+                    collector = collector,
+                    file = file,
+                    facts = stated.value,
+                    window = window(stated.value, offset, length),
+                    chunkSize = chunkSize,
+                )
+            }
         }
     }
 

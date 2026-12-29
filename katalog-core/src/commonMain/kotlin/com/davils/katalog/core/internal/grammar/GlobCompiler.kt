@@ -27,11 +27,15 @@ internal object GlobCompiler {
     fun compile(pattern: String, sensitivity: CaseSensitivity): Parsed<List<GlobStep>, GlobProblem> {
         if (pattern.length > FileSystemLimits.MAX_GLOB_LENGTH) return Parsed.Invalid(GlobProblem.TooLong)
         return when (val segments = split(sensitivity.fold(pattern))) {
-            is Parsed.Valid -> shapeProblem(
-                segments.value,
-            )?.let { found -> Parsed.Invalid(found) } ?: steps(segments.value)
+            is Parsed.Valid -> {
+                shapeProblem(
+                    segments.value,
+                )?.let { found -> Parsed.Invalid(found) } ?: steps(segments.value)
+            }
 
-            is Parsed.Invalid -> segments
+            is Parsed.Invalid -> {
+                segments
+            }
         }
     }
 

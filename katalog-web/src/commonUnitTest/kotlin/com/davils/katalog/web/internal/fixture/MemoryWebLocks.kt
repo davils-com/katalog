@@ -47,7 +47,7 @@ internal class MemoryWebLocks : LockBackend {
             val holding = current[name]
             isTaken = isFree(holding, isExclusive)
             val next = Holding(isExclusive = isExclusive, count = (holding?.count ?: 0) + 1)
-            current.takeUnless { isTaken } ?: current.plus(name to next)
+            current.takeUnless { isTaken } ?: current + (name to next)
         }
         return isTaken
     }
@@ -56,7 +56,7 @@ internal class MemoryWebLocks : LockBackend {
         holdings.update { current ->
             val holding = current.getValue(name)
             val next = holding.copy(count = holding.count - 1)
-            (current - name).takeIf { next.count == 0 } ?: current.plus(name to next)
+            (current - name).takeIf { next.count == 0 } ?: current + (name to next)
         }
     }
 

@@ -42,7 +42,7 @@ public class WalkEntry internal constructor(
     override fun equals(other: Any?): Boolean =
         other is WalkEntry && entry == other.entry && depth == other.depth && info == other.info
 
-    override fun hashCode(): Int = 31 * entry.hashCode() + depth
+    override fun hashCode(): Int = 31 * (31 * entry.hashCode() + depth) + info.hashCode()
 
     override fun toString(): String = "WalkEntry(depth=$depth, type=${info.type})"
 }

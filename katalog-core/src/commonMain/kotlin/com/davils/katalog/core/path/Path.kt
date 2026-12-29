@@ -356,11 +356,15 @@ public class Path private constructor(
          * @since 1.0.0
          */
         public fun parse(text: String): Path = when (val parsed = PathGrammar.parse(text)) {
-            is Parsed.Valid -> Path(parsed.value.scheme, parsed.value.layers.map(RelativePath::trusted))
+            is Parsed.Valid -> {
+                Path(parsed.value.scheme, parsed.value.layers.map(RelativePath::trusted))
+            }
 
-            is Parsed.Invalid -> throw IllegalArgumentException(
-                "${SafeText.quoted(text)} is no path: ${parsed.problem}",
-            )
+            is Parsed.Invalid -> {
+                throw IllegalArgumentException(
+                    "${SafeText.quoted(text)} is no path: ${parsed.problem}",
+                )
+            }
         }
 
         /**

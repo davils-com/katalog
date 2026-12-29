@@ -66,23 +66,31 @@ internal object JdkRenames {
         destination: JdkDirectory,
         targetName: String,
     ): Raw<Unit> = when (found.type) {
-        FileType.RegularFile -> linkedFile(
-            source = source,
-            name = name,
-            key = found.key,
-            destination = destination,
-            targetName = targetName,
-        )
-
-        FileType.Directory -> refusedUnless(isDefault) {
-            reserved(source = source, name = name, destination = destination, targetName = targetName)
+        FileType.RegularFile -> {
+            linkedFile(
+                source = source,
+                name = name,
+                key = found.key,
+                destination = destination,
+                targetName = targetName,
+            )
         }
 
-        FileType.SymbolicLink -> refusedUnless(isDefault) {
-            relinked(source = source, name = name, destination = destination, targetName = targetName)
+        FileType.Directory -> {
+            refusedUnless(isDefault) {
+                reserved(source = source, name = name, destination = destination, targetName = targetName)
+            }
         }
 
-        FileType.Other -> FileError.Unsupported.failed()
+        FileType.SymbolicLink -> {
+            refusedUnless(isDefault) {
+                relinked(source = source, name = name, destination = destination, targetName = targetName)
+            }
+        }
+
+        FileType.Other -> {
+            FileError.Unsupported.failed()
+        }
     }
 
     private inline fun refusedUnless(isAllowed: Boolean, action: () -> Raw<Unit>): Raw<Unit> = when (isAllowed) {
@@ -136,15 +144,19 @@ internal object JdkRenames {
                 )
             }
             when (renamed) {
-                is Raw.Ok -> renamed
+                is Raw.Ok -> {
+                    renamed
+                }
 
-                is Raw.Failed -> withdrawn(
-                    failure = renamed,
-                    directory = destination,
-                    name = targetName,
-                    key = reserved.key,
-                    isDirectory = true,
-                )
+                is Raw.Failed -> {
+                    withdrawn(
+                        failure = renamed,
+                        directory = destination,
+                        name = targetName,
+                        key = reserved.key,
+                        isDirectory = true,
+                    )
+                }
             }
         }
     }
@@ -157,15 +169,19 @@ internal object JdkRenames {
         return link.then { placed ->
             val removed = source.delete(name, isDirectory = false)
             when (removed) {
-                is Raw.Ok -> removed
+                is Raw.Ok -> {
+                    removed
+                }
 
-                is Raw.Failed -> withdrawn(
-                    failure = removed,
-                    directory = destination,
-                    name = targetName,
-                    key = placed.key,
-                    isDirectory = false,
-                )
+                is Raw.Failed -> {
+                    withdrawn(
+                        failure = removed,
+                        directory = destination,
+                        name = targetName,
+                        key = placed.key,
+                        isDirectory = false,
+                    )
+                }
             }
         }
     }

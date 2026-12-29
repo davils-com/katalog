@@ -65,15 +65,23 @@ internal class OpfsMoves(private val tree: OpfsTree) {
         target: RelativePath,
         isOverwriting: Boolean,
     ): ProviderResult<OpfsDirectory> = when (val existing = tree.locate(target)) {
-        is BrowserResult.Failed -> OpfsFailures.provided(existing, FileOperation.Move).takeUnless {
-            existing.failure == BrowserFailure.NotFound
-        } ?: ProviderResult.Success(directory)
+        is BrowserResult.Failed -> {
+            OpfsFailures.provided(existing, FileOperation.Move).takeUnless {
+                existing.failure == BrowserFailure.NotFound
+            } ?: ProviderResult.Success(directory)
+        }
 
-        is BrowserResult.Ok -> when (isOverwriting) {
-            false -> ProviderResult.Failure(FileFailure.AlreadyExists)
+        is BrowserResult.Ok -> {
+            when (isOverwriting) {
+                false -> {
+                    ProviderResult.Failure(FileFailure.AlreadyExists)
+                }
 
-            true -> OpfsFailures.provided(removed(existing.value), FileOperation.Move).flatMap {
-                ProviderResult.Success(directory)
+                true -> {
+                    OpfsFailures.provided(removed(existing.value), FileOperation.Move).flatMap {
+                        ProviderResult.Success(directory)
+                    }
+                }
             }
         }
     }
@@ -95,11 +103,15 @@ internal class OpfsMoves(private val tree: OpfsTree) {
 
     private suspend fun copied(located: Located, directory: OpfsDirectory, name: String): BrowserResult<Unit> {
         val copy = when (located) {
-            is Located.File -> directory.file(name = name, create = true).then { target ->
-                OpfsTransfers.copy(source = located.handle, target = target)
+            is Located.File -> {
+                directory.file(name = name, create = true).then { target ->
+                    OpfsTransfers.copy(source = located.handle, target = target)
+                }
             }
 
-            is Located.Directory -> copiedTree(source = located.handle, parent = directory, name = name, depth = 1)
+            is Located.Directory -> {
+                copiedTree(source = located.handle, parent = directory, name = name, depth = 1)
+            }
         }
         if (copy is BrowserResult.Failed) directory.remove(name = name, recursive = true)
         return copy.then { removed(located, recursive = true) }
@@ -128,12 +140,18 @@ internal class OpfsMoves(private val tree: OpfsTree) {
         entry: OpfsEntry,
         depth: Int,
     ): BrowserResult<Unit> = when (entry.kind) {
-        OpfsEntryKind.File -> source.file(name = entry.name, create = false).then { from ->
-            target.file(name = entry.name, create = true).then { to -> OpfsTransfers.copy(source = from, target = to) }
+        OpfsEntryKind.File -> {
+            source.file(name = entry.name, create = false).then { from ->
+                target.file(name = entry.name, create = true).then { to ->
+                    OpfsTransfers.copy(source = from, target = to)
+                }
+            }
         }
 
-        OpfsEntryKind.Directory -> source.directory(name = entry.name, create = false).then { from ->
-            copiedTree(source = from, parent = target, name = entry.name, depth = depth + 1)
+        OpfsEntryKind.Directory -> {
+            source.directory(name = entry.name, create = false).then { from ->
+                copiedTree(source = from, parent = target, name = entry.name, depth = depth + 1)
+            }
         }
     }
 

@@ -16,6 +16,8 @@
 
 package com.davils.katalog.directories
 
+import com.davils.katalog.files.PathStyle as DiskPathStyle
+
 /**
  * The way an operating system writes a path, which moved to `com.davils.katalog.files` in `katalog-files`.
  *
@@ -25,4 +27,4 @@ package com.davils.katalog.directories
     message = "PathStyle moved to com.davils.katalog.files.",
     replaceWith = ReplaceWith(expression = "PathStyle", imports = ["com.davils.katalog.files.PathStyle"]),
 )
-public typealias PathStyle = com.davils.katalog.files.PathStyle
+public typealias PathStyle = DiskPathStyle

@@ -151,11 +151,15 @@ public class Glob private constructor(
          */
         public fun parse(pattern: String, sensitivity: CaseSensitivity = CaseSensitivity.Sensitive): Glob =
             when (val compiled = GlobCompiler.compile(pattern, sensitivity)) {
-                is Parsed.Valid -> Glob(pattern, sensitivity, compiled.value)
+                is Parsed.Valid -> {
+                    Glob(pattern, sensitivity, compiled.value)
+                }
 
-                is Parsed.Invalid -> throw IllegalArgumentException(
-                    "${SafeText.quoted(pattern)} is no glob: ${compiled.problem}",
-                )
+                is Parsed.Invalid -> {
+                    throw IllegalArgumentException(
+                        "${SafeText.quoted(pattern)} is no glob: ${compiled.problem}",
+                    )
+                }
             }
 
         /**

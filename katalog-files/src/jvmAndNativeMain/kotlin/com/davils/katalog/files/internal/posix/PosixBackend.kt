@@ -74,15 +74,19 @@ internal class PosixBackend(
 
     override fun watch(path: FilePath, isRecursive: Boolean, limits: WatchLimits): Raw<WatchHandle> =
         when (api.system.isNativeWatch) {
-            true -> api.system.watch(path.toString(), isRecursive, limits)
+            true -> {
+                api.system.watch(path.toString(), isRecursive, limits)
+            }
 
-            false -> PolledWatch.opened(
-                backend = this,
-                path = path,
-                isRecursive = isRecursive,
-                limits = limits,
-                sleeper = api.system::pause,
-            )
+            false -> {
+                PolledWatch.opened(
+                    backend = this,
+                    path = path,
+                    isRecursive = isRecursive,
+                    limits = limits,
+                    sleeper = api.system::pause,
+                )
+            }
         }
 
     private fun handleOf(opened: Raw<Int>): Raw<DirectoryHandle> =

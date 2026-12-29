@@ -128,11 +128,16 @@ class ScriptedProvider(val memory: MemoryProvider = memoryProvider()) :
         val written = memory.write(path = path, chunks = chunks, mode = mode, maxSize = maxSize)
         val isShrunk = failureOf("shrink", path) != null
         return when (written) {
-            is ProviderResult.Success -> ProviderResult.Success(
-                written.value.takeUnless { isShrunk } ?: FileAttributes(FileKind.File, 0L, written.value.modifiedAt),
-            )
+            is ProviderResult.Success -> {
+                ProviderResult.Success(
+                    written.value.takeUnless { isShrunk }
+                        ?: FileAttributes(FileKind.File, 0L, written.value.modifiedAt),
+                )
+            }
 
-            is ProviderResult.Failure -> written
+            is ProviderResult.Failure -> {
+                written
+            }
         }
     }
 

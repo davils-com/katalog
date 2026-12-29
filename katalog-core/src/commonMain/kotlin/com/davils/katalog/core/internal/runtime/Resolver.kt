@@ -78,16 +78,20 @@ internal class Resolver(
 
     private suspend fun layered(path: Path, host: Path, hostTarget: Target): ProviderResult<Target> =
         when (val lease = open(host, hostTarget)) {
-            is ProviderResult.Success -> ProviderResult.Success(
-                Target(
-                    mount = hostTarget.mount,
-                    provider = lease.value.provider,
-                    relative = path.innermost,
-                    lease = lease.value,
-                ),
-            )
+            is ProviderResult.Success -> {
+                ProviderResult.Success(
+                    Target(
+                        mount = hostTarget.mount,
+                        provider = lease.value.provider,
+                        relative = path.innermost,
+                        lease = lease.value,
+                    ),
+                )
+            }
 
-            is ProviderResult.Failure -> lease
+            is ProviderResult.Failure -> {
+                lease
+            }
         }
 
     private suspend fun opened(archive: Path, attributes: FileAttributes, host: Target): ProviderResult<FileProvider> {

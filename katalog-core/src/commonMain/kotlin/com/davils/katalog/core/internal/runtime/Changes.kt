@@ -94,14 +94,18 @@ internal class Changes(
     ): ProviderResult<EntryFacts> {
         val parentPath = nodeParent(path) ?: return rootFacts(path)
         return when (val parent = materialise(parentPath)) {
-            is ProviderResult.Success -> observedBelow(
-                parentRef = parent.value,
-                path = path,
-                attributes = attributes,
-                sink = sink,
-            )
+            is ProviderResult.Success -> {
+                observedBelow(
+                    parentRef = parent.value,
+                    path = path,
+                    attributes = attributes,
+                    sink = sink,
+                )
+            }
 
-            is ProviderResult.Failure -> parent
+            is ProviderResult.Failure -> {
+                parent
+            }
         }
     }
 
@@ -159,11 +163,15 @@ internal class Changes(
     private suspend fun attributesOf(path: Path): ProviderResult<FileAttributes> {
         val operations = operations()
         return when (val located = operations.located(path, operation = null)) {
-            is ProviderResult.Success -> operations.within(located.value, Duration.ZERO) { target ->
-                target.provider.attributes(target.relative)
+            is ProviderResult.Success -> {
+                operations.within(located.value, Duration.ZERO) { target ->
+                    target.provider.attributes(target.relative)
+                }
             }
 
-            is ProviderResult.Failure -> located
+            is ProviderResult.Failure -> {
+                located
+            }
         }
     }
 

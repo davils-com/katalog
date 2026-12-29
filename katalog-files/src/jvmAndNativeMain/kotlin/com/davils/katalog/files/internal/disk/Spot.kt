@@ -77,7 +77,7 @@ internal class Spot(val disk: Disk, val path: FilePath, val target: FilePath, va
     override fun equals(other: Any?): Boolean =
         other is Spot && disk === other.disk && path == other.path && locator === other.locator
 
-    override fun hashCode(): Int = path.hashCode()
+    override fun hashCode(): Int = 31 * (31 * path.hashCode() + disk.hashCode()) + locator.hashCode()
 
     private fun siblingOf(name: String): FilePath {
         val within = target.parent ?: FilePath.parse(text = "", style = path.style)

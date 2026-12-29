@@ -103,14 +103,18 @@ public class ZipProvider internal constructor(
     ): Flow<ProviderResult<ByteString>> {
         require(offset >= 0L && chunkSize > 0) { "A read needs an offset of zero or more and a positive chunk size" }
         return when (val target = fileOf(path)) {
-            is ProviderResult.Success -> ranged(
-                entry = target.value,
-                offset = offset,
-                length = length,
-                chunkSize = chunkSize,
-            )
+            is ProviderResult.Success -> {
+                ranged(
+                    entry = target.value,
+                    offset = offset,
+                    length = length,
+                    chunkSize = chunkSize,
+                )
+            }
 
-            is ProviderResult.Failure -> flowOf(target)
+            is ProviderResult.Failure -> {
+                flowOf(target)
+            }
         }
     }
 

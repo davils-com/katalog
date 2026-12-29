@@ -49,14 +49,18 @@ public suspend fun FileSystem.manifest(archive: Path, limits: ZipLimits = ZipLim
     val path = archive.archiveRoot().resolve(JarManifest.PATH)
     val allowed = limits.maxManifestLength * MAX_UTF8_BYTES_PER_UNIT
     return when (val read = readBytes(path = path, length = allowed + 1L)) {
-        is FileResult.Success -> parsed(
-            path = path,
-            bytes = read.value.toByteArray(),
-            allowed = allowed,
-            limits = limits,
-        )
+        is FileResult.Success -> {
+            parsed(
+                path = path,
+                bytes = read.value.toByteArray(),
+                allowed = allowed,
+                limits = limits,
+            )
+        }
 
-        is FileResult.Failure -> FileResult.Success(null).takeIf { read.failure == FileFailure.NotFound } ?: read
+        is FileResult.Failure -> {
+            FileResult.Success(null).takeIf { read.failure == FileFailure.NotFound } ?: read
+        }
     }
 }
 

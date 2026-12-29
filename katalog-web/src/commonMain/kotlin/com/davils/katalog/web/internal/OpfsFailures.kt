@@ -33,31 +33,53 @@ internal object OpfsFailures {
     val closed: FileFailure = FileFailure.Unavailable(CLOSED)
 
     fun fileFailureOf(failure: BrowserFailure, operation: FileOperation): FileFailure = when (failure) {
-        BrowserFailure.Unavailable -> FileFailure.Unavailable(NO_FILE_SYSTEM)
+        BrowserFailure.Unavailable -> {
+            FileFailure.Unavailable(NO_FILE_SYSTEM)
+        }
 
-        BrowserFailure.NotFound, BrowserFailure.TypeMismatch -> FileFailure.NotFound
+        BrowserFailure.NotFound, BrowserFailure.TypeMismatch -> {
+            FileFailure.NotFound
+        }
 
-        BrowserFailure.InvalidName -> FileFailure.Unsupported(operation)
+        BrowserFailure.InvalidName -> {
+            FileFailure.Unsupported(operation)
+        }
 
-        BrowserFailure.QuotaExceeded -> quotaExceeded(actual = 0, allowed = 0)
+        BrowserFailure.QuotaExceeded -> {
+            quotaExceeded(actual = 0, allowed = 0)
+        }
 
-        BrowserFailure.NoModificationAllowed, BrowserFailure.Busy -> FileFailure.Locked
+        BrowserFailure.NoModificationAllowed, BrowserFailure.Busy -> {
+            FileFailure.Locked
+        }
 
-        BrowserFailure.InvalidModification -> FileFailure.NotEmpty
+        BrowserFailure.InvalidModification -> {
+            FileFailure.NotEmpty
+        }
 
-        BrowserFailure.NotAllowed, BrowserFailure.Security -> FileFailure.Unavailable(DENIED)
+        BrowserFailure.NotAllowed, BrowserFailure.Security -> {
+            FileFailure.Unavailable(DENIED)
+        }
 
-        BrowserFailure.InvalidState, BrowserFailure.Aborted -> FileFailure.Unavailable(INTERRUPTED)
+        BrowserFailure.InvalidState, BrowserFailure.Aborted -> {
+            FileFailure.Unavailable(INTERRUPTED)
+        }
 
-        BrowserFailure.TooLarge -> FileFailure.LimitExceeded(
-            limit = FileLimit.Entries,
-            actual = WebLimits.MAX_DIRECTORY_ENTRIES + 1L,
-            allowed = WebLimits.MAX_DIRECTORY_ENTRIES.toLong(),
-        )
+        BrowserFailure.TooLarge -> {
+            FileFailure.LimitExceeded(
+                limit = FileLimit.Entries,
+                actual = WebLimits.MAX_DIRECTORY_ENTRIES + 1L,
+                allowed = WebLimits.MAX_DIRECTORY_ENTRIES.toLong(),
+            )
+        }
 
-        BrowserFailure.Changed -> FileFailure.Unavailable(CHANGED)
+        BrowserFailure.Changed -> {
+            FileFailure.Unavailable(CHANGED)
+        }
 
-        BrowserFailure.Failed -> FileFailure.Unavailable(BROWSER_FAILED)
+        BrowserFailure.Failed -> {
+            FileFailure.Unavailable(BROWSER_FAILED)
+        }
     }
 
     fun quotaExceeded(actual: Long, allowed: Long): FileFailure =

@@ -33,36 +33,60 @@ internal class XdgRules(private val conventions: Conventions) : StorageRules {
 
     override fun user(area: StorageArea): StorageLocation {
         val path = when (area) {
-            StorageArea.Config -> below(variable = CONFIG_HOME, fallback = CONFIG_FALLBACK, names = listOf(leaf))
+            StorageArea.Config -> {
+                below(variable = CONFIG_HOME, fallback = CONFIG_FALLBACK, names = listOf(leaf))
+            }
 
-            StorageArea.Data -> below(variable = DATA_HOME, fallback = DATA_FALLBACK, names = listOf(leaf))
+            StorageArea.Data -> {
+                below(variable = DATA_HOME, fallback = DATA_FALLBACK, names = listOf(leaf))
+            }
 
-            StorageArea.Cache -> below(variable = CACHE_HOME, fallback = CACHE_FALLBACK, names = listOf(leaf))
+            StorageArea.Cache -> {
+                below(variable = CACHE_HOME, fallback = CACHE_FALLBACK, names = listOf(leaf))
+            }
 
-            StorageArea.State -> below(variable = STATE_HOME, fallback = STATE_FALLBACK, names = listOf(leaf))
+            StorageArea.State -> {
+                below(variable = STATE_HOME, fallback = STATE_FALLBACK, names = listOf(leaf))
+            }
 
-            StorageArea.Logs -> below(variable = STATE_HOME, fallback = STATE_FALLBACK, names = listOf(leaf, LOGS))
+            StorageArea.Logs -> {
+                below(variable = STATE_HOME, fallback = STATE_FALLBACK, names = listOf(leaf, LOGS))
+            }
 
-            StorageArea.Runtime -> conventions.belowVariable(RUNTIME_DIRECTORY, listOf(leaf))
-                ?: below(variable = STATE_HOME, fallback = STATE_FALLBACK, names = listOf(leaf, RUNTIME))
+            StorageArea.Runtime -> {
+                conventions.belowVariable(RUNTIME_DIRECTORY, listOf(leaf))
+                    ?: below(variable = STATE_HOME, fallback = STATE_FALLBACK, names = listOf(leaf, RUNTIME))
+            }
         }
         return conventions.located(area, path)
     }
 
     override fun system(area: StorageArea): List<HostPath> {
         val bases = when (area) {
-            StorageArea.Config -> conventions.posixVariables("XDG_CONFIG_DIRS") ?: listOf(conventions.root("/etc/xdg"))
+            StorageArea.Config -> {
+                conventions.posixVariables("XDG_CONFIG_DIRS") ?: listOf(conventions.root("/etc/xdg"))
+            }
 
-            StorageArea.Data -> conventions.posixVariables("XDG_DATA_DIRS")
-                ?: listOf(conventions.root("/usr/local/share"), conventions.root("/usr/share"))
+            StorageArea.Data -> {
+                conventions.posixVariables("XDG_DATA_DIRS")
+                    ?: listOf(conventions.root("/usr/local/share"), conventions.root("/usr/share"))
+            }
 
-            StorageArea.Cache -> listOf(conventions.root("/var/cache"))
+            StorageArea.Cache -> {
+                listOf(conventions.root("/var/cache"))
+            }
 
-            StorageArea.State -> listOf(conventions.root("/var/lib"))
+            StorageArea.State -> {
+                listOf(conventions.root("/var/lib"))
+            }
 
-            StorageArea.Logs -> listOf(conventions.root("/var/log"))
+            StorageArea.Logs -> {
+                listOf(conventions.root("/var/log"))
+            }
 
-            StorageArea.Runtime -> listOf(conventions.root("/run"))
+            StorageArea.Runtime -> {
+                listOf(conventions.root("/run"))
+            }
         }
         return bases.mapNotNull { base -> conventions.below(base, listOf(leaf)) }
     }

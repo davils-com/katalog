@@ -80,15 +80,19 @@ internal object Inspections {
 
     fun readOnly(spot: Spot, isReadOnly: Boolean): Raw<Unit> = spot.located { parent, name ->
         when (spot.path.style) {
-            PathStyle.Windows -> parent.setDosAttribute(
-                name = name,
-                attribute = DosAttribute.ReadOnly,
-                isEnabled = isReadOnly,
-                isFollowingLinks = false,
-            )
+            PathStyle.Windows -> {
+                parent.setDosAttribute(
+                    name = name,
+                    attribute = DosAttribute.ReadOnly,
+                    isEnabled = isReadOnly,
+                    isFollowingLinks = false,
+                )
+            }
 
-            PathStyle.Posix -> parent.attributes(name, isFollowingLinks = false).then { found ->
-                writable(parent = parent, name = name, found = found, isReadOnly = isReadOnly)
+            PathStyle.Posix -> {
+                parent.attributes(name, isFollowingLinks = false).then { found ->
+                    writable(parent = parent, name = name, found = found, isReadOnly = isReadOnly)
+                }
             }
         }
     }

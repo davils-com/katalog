@@ -64,10 +64,14 @@ internal class Transfers(
     suspend fun move(source: Path, target: Path, isOverwriting: Boolean): FileResult<FileAttributes> {
         if (target.startsWith(source)) return FileResult.Failure(target, FileFailure.TargetInsideSource)
         return when (isNative(source, target)) {
-            true -> moveNatively(source, target, isOverwriting)
+            true -> {
+                moveNatively(source, target, isOverwriting)
+            }
 
-            false -> mutations.stat(source, FileOperation.Move).flatten { found ->
-                moveByCopy(source = source, target = target, isOverwriting = isOverwriting, original = found)
+            false -> {
+                mutations.stat(source, FileOperation.Move).flatten { found ->
+                    moveByCopy(source = source, target = target, isOverwriting = isOverwriting, original = found)
+                }
             }
         }
     }

@@ -148,15 +148,19 @@ public class OpfsProvider internal constructor(
         chunkSize: Int,
     ): Flow<ProviderResult<ByteString>> = flow {
         when (val file = open(path, NOT_FOUND) { fileAt(path) }) {
-            is ProviderResult.Failure -> emit(file)
+            is ProviderResult.Failure -> {
+                emit(file)
+            }
 
-            is ProviderResult.Success -> OpfsReads.emitRange(
-                collector = this,
-                file = file.value,
-                offset = offset,
-                length = length,
-                chunkSize = chunkSize,
-            )
+            is ProviderResult.Success -> {
+                OpfsReads.emitRange(
+                    collector = this,
+                    file = file.value,
+                    offset = offset,
+                    length = length,
+                    chunkSize = chunkSize,
+                )
+            }
         }
     }
 

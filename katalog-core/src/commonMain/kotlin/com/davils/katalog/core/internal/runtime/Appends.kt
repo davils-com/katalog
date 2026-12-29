@@ -125,10 +125,14 @@ internal class Appends(
         target.capable(FileOperation.Write) { provider: AppendableProvider ->
             val rotating = rotatingOf(rotation, target.provider as? MovableProvider)
             when (rotation != null && rotating == null) {
-                true -> unsupported(FileOperation.Move)
+                true -> {
+                    unsupported(FileOperation.Move)
+                }
 
-                false -> provider.openAppend(target.relative).map { channel ->
-                    Opened(target.mount, AppendTarget(provider, rotating, channel))
+                false -> {
+                    provider.openAppend(target.relative).map { channel ->
+                        Opened(target.mount, AppendTarget(provider, rotating, channel))
+                    }
                 }
             }
         }

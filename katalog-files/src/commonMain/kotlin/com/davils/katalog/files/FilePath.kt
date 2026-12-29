@@ -410,17 +410,25 @@ public class FilePath internal constructor(
     override fun toString(): String = text
 
     private fun resolvedOf(other: FilePath): FilePath = when (val otherRoot = other.root) {
-        null -> FilePath(style = style, root = root, names = names + other.names)
+        null -> {
+            FilePath(style = style, root = root, names = names + other.names)
+        }
 
-        PathRoot.Backslash -> FilePath(
-            style = style,
-            root = PathAlgebra.anchoredRoot(root) ?: otherRoot,
-            names = other.names,
-        )
+        PathRoot.Backslash -> {
+            FilePath(
+                style = style,
+                root = PathAlgebra.anchoredRoot(root) ?: otherRoot,
+                names = other.names,
+            )
+        }
 
-        is PathRoot.DriveRelative -> sameDriveOf(other, otherRoot.letter)
+        is PathRoot.DriveRelative -> {
+            sameDriveOf(other, otherRoot.letter)
+        }
 
-        PathRoot.Slash, is PathRoot.Drive, is PathRoot.Share -> other
+        PathRoot.Slash, is PathRoot.Drive, is PathRoot.Share -> {
+            other
+        }
     }
 
     private fun sameDriveOf(other: FilePath, letter: Char): FilePath {

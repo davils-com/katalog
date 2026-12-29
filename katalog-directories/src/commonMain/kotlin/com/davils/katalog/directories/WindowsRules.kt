@@ -31,16 +31,22 @@ internal class WindowsRules(private val conventions: Conventions) : StorageRules
         val path = when (area) {
             StorageArea.Config,
             StorageArea.Data,
-            -> conventions.belowVariable("APPDATA", listOf(leaf, area.identifier))
-                ?: conventions.below(home, listOf(APP_DATA, ROAMING, leaf, area.identifier))
+            -> {
+                conventions.belowVariable("APPDATA", listOf(leaf, area.identifier))
+                    ?: conventions.below(home, listOf(APP_DATA, ROAMING, leaf, area.identifier))
+            }
 
             StorageArea.Cache,
             StorageArea.State,
             StorageArea.Logs,
-            -> conventions.belowVariable(LOCAL_APP_DATA, listOf(leaf, area.identifier))
-                ?: conventions.below(home, listOf(APP_DATA, LOCAL, leaf, area.identifier))
+            -> {
+                conventions.belowVariable(LOCAL_APP_DATA, listOf(leaf, area.identifier))
+                    ?: conventions.below(home, listOf(APP_DATA, LOCAL, leaf, area.identifier))
+            }
 
-            StorageArea.Runtime -> runtime()
+            StorageArea.Runtime -> {
+                runtime()
+            }
         }
         return conventions.located(area, path)
     }
@@ -52,10 +58,14 @@ internal class WindowsRules(private val conventions: Conventions) : StorageRules
             StorageArea.Cache,
             StorageArea.State,
             StorageArea.Logs,
-            -> conventions.belowVariable("PROGRAMDATA", listOf(leaf, area.identifier))
-                ?: conventions.below(conventions.root(PROGRAM_DATA), listOf(leaf, area.identifier))
+            -> {
+                conventions.belowVariable("PROGRAMDATA", listOf(leaf, area.identifier))
+                    ?: conventions.below(conventions.root(PROGRAM_DATA), listOf(leaf, area.identifier))
+            }
 
-            StorageArea.Runtime -> null
+            StorageArea.Runtime -> {
+                null
+            }
         }
         return listOfNotNull(path)
     }

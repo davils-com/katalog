@@ -276,11 +276,15 @@ public class RelativePath private constructor(segments: List<String>) : Comparab
         internal fun trusted(segments: List<String>): RelativePath = RelativePath(segments)
 
         private fun valid(text: String, parsed: Parsed<List<String>, PathProblem>): RelativePath = when (parsed) {
-            is Parsed.Valid -> RelativePath(parsed.value)
+            is Parsed.Valid -> {
+                RelativePath(parsed.value)
+            }
 
-            is Parsed.Invalid -> throw IllegalArgumentException(
-                "${SafeText.quoted(text)} is no relative path: ${parsed.problem}",
-            )
+            is Parsed.Invalid -> {
+                throw IllegalArgumentException(
+                    "${SafeText.quoted(text)} is no relative path: ${parsed.problem}",
+                )
+            }
         }
     }
 }

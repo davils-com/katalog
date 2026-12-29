@@ -87,14 +87,18 @@ internal object OpfsTransfers {
         while (failure == null && position < facts.size) {
             val wanted = minOf(a = WebLimits.MAX_TRANSFER_CHUNK.toLong(), b = facts.size - position).toInt()
             failure = when (val piece = source.read(offset = position, length = wanted)) {
-                is BrowserResult.Failed -> piece.failure
+                is BrowserResult.Failed -> {
+                    piece.failure
+                }
 
-                is BrowserResult.Ok -> copiedPiece(
-                    piece = piece.value,
-                    facts = facts,
-                    wanted = wanted,
-                    writable = writable,
-                )
+                is BrowserResult.Ok -> {
+                    copiedPiece(
+                        piece = piece.value,
+                        facts = facts,
+                        wanted = wanted,
+                        writable = writable,
+                    )
+                }
             }
             position += wanted
         }

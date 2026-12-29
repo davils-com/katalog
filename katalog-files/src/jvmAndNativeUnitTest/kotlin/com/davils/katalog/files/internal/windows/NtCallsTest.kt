@@ -94,13 +94,10 @@ class NtCallsTest : FunSpec({
             )
 
             calls.opened(parent = root, name = LINK, request = request, descriptor = "").ok()
-            fixture.api.openBeneath(
-                parent = root,
-                name = LINK,
-                request = request.copy(objectAttributes = STRICT),
-                descriptor = "",
-            ) shouldBe
-                -NtErrors.ERROR_REPARSE_POINT_ENCOUNTERED.toLong()
+            val strict = request.copy(objectAttributes = STRICT)
+            val opened = fixture.api.openBeneath(parent = root, name = LINK, request = strict, descriptor = "")
+
+            opened shouldBe -NtErrors.ERROR_REPARSE_POINT_ENCOUNTERED.toLong()
         }
     }
 })

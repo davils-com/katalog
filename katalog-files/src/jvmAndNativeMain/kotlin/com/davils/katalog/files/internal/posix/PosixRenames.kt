@@ -45,14 +45,18 @@ internal class PosixRenames(private val entries: PosixEntries) {
     private fun linked(directory: Int, name: String, targetDirectory: Int, targetName: String): Raw<Unit> =
         entries.statAt(directory, name, isFollowingLinks = false).then { found ->
             val placed = when (found.type == FileType.RegularFile) {
-                true -> hardLinked(
-                    directory = directory,
-                    name = name,
-                    targetDirectory = targetDirectory,
-                    targetName = targetName,
-                )
+                true -> {
+                    hardLinked(
+                        directory = directory,
+                        name = name,
+                        targetDirectory = targetDirectory,
+                        targetName = targetName,
+                    )
+                }
 
-                false -> FileError.Unsupported.failed()
+                false -> {
+                    FileError.Unsupported.failed()
+                }
             }
             placed.then { entries.unlinkAt(directory, name, isDirectory = false) }
         }
