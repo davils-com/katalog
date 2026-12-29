@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.2 - 2026-12-29
+
+### Changed
+
+- **Katalog builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, knot 4.0.1, kontinuity 3.1.0, Kreate
+  5.12.2 and the pipeline of kotlin-workflow 2.2.0.** The JVM variants of every module now declare `org.gradle.jvm.version` 25,
+  so Gradle refuses Katalog on an older JDK when it resolves the dependencies and not at run time.
+- On Kotlin/Native, Linux and macOS run the disk of `katalog-files` through the same code for errors, input and output,
+  locks, listings and lookups. What the disk does is unchanged
+  ([#5](https://github.com/davils-com/katalog/issues/5)).
+
+### Fixed
+
+- **`katalog-bom` manages the `-jvm` artifact of every module**, such as `com.davils:katalog-core-jvm`, so a Maven build
+  that imports it needs no version of its own for them.
+- Reading a JAR manifest and the names of a ZIP archive no longer turns a fatal error of the JVM, such as an
+  `OutOfMemoryError`, into a corrupt archive or an invalid name; it reaches the caller.
+
 ## 2.0.1 - 2026-12-20
 
 Two fixes of `katalog-files`: entries of a directory that may be entered but not listed, and a disk on the JDK that stays
