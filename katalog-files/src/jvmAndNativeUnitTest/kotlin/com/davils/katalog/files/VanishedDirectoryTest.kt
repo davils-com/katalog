@@ -41,6 +41,7 @@ private const val ROUNDS: Int = 2_000
 private const val DIRECTORY_NAME: String = "short-lived"
 private const val NESTED_NAME: String = "nested"
 private const val LAST_NAME: String = "last.txt"
+private const val SUPERUSER: String = "root"
 private const val ROOT_NAME: String = "root"
 private val PATIENCE = 30.seconds
 private val LIMITS = WatchLimits(capacity = 100_000, maxDirectories = 1_000, maxListEntries = 1_000)
@@ -174,6 +175,22 @@ class VanishedDirectoryTest : FunSpec({
 
                     watch.close()
                     observed.errorOrNull() shouldBe FileError.LimitExceeded
+                }
+            }
+
+            test("is reported for a directory that stays denied").config(enabledIf = { isLinux }) {
+                disk.scratch { directory ->
+                    val watch = watching(directory)
+                    val denied = directory.created(DIRECTORY_NAME)
+                    val restored = disk().directory(denied.path)
+                    val isRestricted = denied.info().owner != SUPERUSER
+                    denied.setPermissions(permissions("-wx------"))
+
+                    val observed = watch.observedUntil(directory.file(LAST_NAME))
+
+                    restored.setPermissions(permissions("rwx------"))
+                    watch.close()
+                    observed.errorOrNull() shouldBe FileError.AccessDenied.takeIf { isRestricted }
                 }
             }
 

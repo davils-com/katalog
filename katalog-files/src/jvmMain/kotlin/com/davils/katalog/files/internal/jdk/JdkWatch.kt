@@ -110,7 +110,8 @@ internal class JdkWatch private constructor(
         var outcome = done
         while (outcome is Raw.Ok && pending.isNotEmpty()) {
             val directory = pending.removeFirst()
-            val entered = entered(directory, pending)
+            val isPresent = { Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) }
+            val entered = DeniedDirectories.entered(isPresent) { entered(directory, pending) }
             outcome = entered.takeIf { directory == root } ?: entered.recoverVanished(::rootChecked)
         }
         return outcome
