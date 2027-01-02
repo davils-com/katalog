@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FileError.NotDirectory`, lost the changes read with it and made the file system restart the watcher. It is now
   skipped and its changes are still reported, by inotify on the JVM and on `linuxX64`, by the watch service of the JDK
   and where the disk is polled. On Windows the watch service of the JDK also skips a directory that is refused with
-  `FileError.AccessDenied` because it is being deleted. A broken limit and a directory that stays denied still end the
-  watch.
+  `FileError.AccessDenied` or `FileError.Failed` because it is being deleted. A broken limit and a directory that stays
+  refused still end the watch.
 - **A watch of `katalog-files` ends once its own directory is gone.** When the watched directory, or one above it, was
   deleted or moved away, inotify on the JVM and on `linuxX64` and the watch service of the JDK reported nothing and
   stayed silent for ever, or kept reporting changes of the moved directory under its old path. `changes()` of a directory

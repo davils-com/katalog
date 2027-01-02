@@ -21,13 +21,15 @@ import com.davils.katalog.files.internal.disk.Raw
 import com.davils.katalog.files.internal.disk.errorOrNull
 import com.davils.katalog.files.internal.disk.failed
 
-internal object DeniedDirectories {
+internal object RefusedDirectories {
     const val MAX_RETRIES: Int = 8
+
+    private val refusals: Set<FileError> = setOf(FileError.AccessDenied, FileError.Failed)
 
     fun entered(isPresent: () -> Boolean, enter: () -> Raw<Unit>): Raw<Unit> {
         var outcome = enter()
         var retries = 0
-        while (outcome.errorOrNull() == FileError.AccessDenied && retries < MAX_RETRIES) {
+        while (outcome.errorOrNull() in refusals && retries < MAX_RETRIES) {
             retries++
             outcome = FileError.NotFound.failed().takeUnless { isPresent() } ?: enter()
         }
