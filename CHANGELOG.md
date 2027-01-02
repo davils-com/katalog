@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and of a file now emits the changes that are left and fails with `FileError.NotFound`, as it did where the disk is
   polled. The watcher of a mount of `katalog-local` therefore restarts and, unless the directory comes back in time,
   gives up: the mount reports `WatcherState.Failed` with the cause `not_found` and its health is degraded.
+- **The watching checks of the `ProviderContract` of `katalog-testing` wait for a hint at the path they change.** They
+  took the first hint, so a provider of a disk failed them when the operating system still reported a change from before
+  the watch, as FSEvents does on macOS.
 
 ## 2.0.2 - 2026-12-29
 

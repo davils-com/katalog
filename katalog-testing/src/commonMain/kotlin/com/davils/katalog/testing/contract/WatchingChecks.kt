@@ -27,9 +27,9 @@ import com.davils.katalog.testing.ProviderCheck
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import kotlinx.io.bytestring.encodeToByteString
 import kotlin.time.Duration.Companion.seconds
@@ -46,16 +46,16 @@ internal class WatchingChecks(private val subject: ContractSubject) {
         ProviderCheck(group = GROUP, name = "hints at a write it performed itself") {
             subject.useAs<WatchableProvider> { provider ->
                 val writer = writable(provider)
-                val hint = hintWhile(provider) {
+                val isHinted = isHintedWhile(provider, NEW) {
                     writer.write(path = NEW, chunks = flowOf(BYTES), mode = WriteMode.Replace, maxSize = LIMIT)
                 }
-                Expect.isTrue(touches(hint, NEW), "the hint $hint should touch the written file")
+                Expect.isTrue(isHinted, "a hint should touch the written file")
             }
         },
         ProviderCheck(group = GROUP, name = "hints at a deletion") {
             subject.useAs<WatchableProvider> { provider ->
-                val hint = hintWhile(provider) { writable(provider).delete(Seed.A) }
-                Expect.isTrue(touches(hint, Seed.A), "the hint $hint should touch the deleted file")
+                val isHinted = isHintedWhile(provider, Seed.A) { writable(provider).delete(Seed.A) }
+                Expect.isTrue(isHinted, "a hint should touch the deleted file")
             }
         },
         ProviderCheck(group = GROUP, name = "refuses to watch after it was closed") {
@@ -70,14 +70,19 @@ internal class WatchingChecks(private val subject: ContractSubject) {
     private fun writable(provider: WatchableProvider): WritableProvider =
         provider as? WritableProvider ?: throw ContractViolation("A watched provider of the contract must write")
 
-    private suspend fun hintWhile(provider: WatchableProvider, action: suspend () -> Unit): ProviderHint =
-        coroutineScope {
-            val hints = Expect.success(provider.watch(), WATCHING)
-            val hint = async(start = CoroutineStart.UNDISPATCHED) { withTimeout(TIMEOUT) { hints.first() } }
-            yield()
-            action()
-            hint.await()
+    private suspend fun isHintedWhile(
+        provider: WatchableProvider,
+        path: RelativePath,
+        action: suspend () -> Unit,
+    ): Boolean = coroutineScope {
+        val hints = Expect.success(provider.watch(), WATCHING)
+        val found = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeoutOrNull(TIMEOUT) { hints.firstOrNull { hint -> touches(hint, path) } }
         }
+        yield()
+        action()
+        found.await() != null
+    }
 
     private fun touches(hint: ProviderHint, path: RelativePath): Boolean = when (hint) {
         is ProviderHint.Touched -> hint.path == path || hint.path == path.parent

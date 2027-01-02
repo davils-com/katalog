@@ -32,8 +32,8 @@ private val WRITING: Set<ProviderCapability> = setOf(ProviderCapability.Write)
 private val WATCHING: Set<ProviderCapability> = setOf(ProviderCapability.Write, ProviderCapability.Watch)
 private val ELSEWHERE: RelativePath = RelativePath.parse("elsewhere/x")
 
-private fun hinting(hintOf: (RelativePath) -> ProviderHint): ProviderFixture =
-    seeded { memory -> HintingProvider(memory, hintOf) }
+private fun hinting(hintsOf: (RelativePath) -> List<ProviderHint>): ProviderFixture =
+    seeded { memory -> HintingProvider(memory, hintsOf) }
 
 class ContractViolationTest : FunSpec({
     coroutineTestScope = true
@@ -66,13 +66,19 @@ class ContractViolationTest : FunSpec({
                 { path -> ProviderHint.Moved(from = ELSEWHERE, to = path) },
             )
             shapes.forEach { shape ->
-                val checks = ProviderContract(hinting(shape), WATCHING).checks()
+                val checks = ProviderContract(hinting { path -> listOf(shape(path)) }, WATCHING).checks()
                 checks.inGroup("watching").forEach { check -> check.run() }
             }
         }
 
-        test("violates the contract with a hint elsewhere or without writing") {
-            val elsewhere = ProviderContract(hinting { _ -> ProviderHint.Touched(ELSEWHERE) }, WATCHING).checks()
+        test("passes with a hint elsewhere before the one at the path") {
+            val late = hinting { path -> listOf(ProviderHint.Touched(ELSEWHERE), ProviderHint.Touched(path)) }
+            val checks = ProviderContract(late, WATCHING).checks()
+            checks.inGroup("watching").forEach { check -> check.run() }
+        }
+
+        test("violates the contract with a hint elsewhere only or without writing") {
+            val elsewhere = ProviderContract(hinting { _ -> listOf(ProviderHint.Touched(ELSEWHERE)) }, WATCHING).checks()
             shouldThrow<ContractViolation> { elsewhere.named("hints at a deletion").run() }
             val readOnly = seeded { memory -> FakeWatchProvider(ReadOnlyProvider(memory)) }
             val checks = ProviderContract(readOnly, setOf(ProviderCapability.Watch)).checks()

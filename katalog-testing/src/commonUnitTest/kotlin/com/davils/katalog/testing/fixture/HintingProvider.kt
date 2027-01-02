@@ -33,7 +33,7 @@ private const val CAPACITY: Int = 16
 
 class HintingProvider(
     private val delegate: MemoryProvider,
-    private val hintOf: (RelativePath) -> ProviderHint,
+    private val hintsOf: (RelativePath) -> List<ProviderHint>,
 ) : WritableProvider by delegate,
     WatchableProvider {
     private val hints: MutableSharedFlow<ProviderHint> = MutableSharedFlow(extraBufferCapacity = CAPACITY)
@@ -45,13 +45,13 @@ class HintingProvider(
         maxSize: Long,
     ): ProviderResult<FileAttributes> {
         val written = delegate.write(path = path, chunks = chunks, mode = mode, maxSize = maxSize)
-        hints.tryEmit(hintOf(path))
+        hintsOf(path).forEach(hints::tryEmit)
         return written
     }
 
     override suspend fun delete(path: RelativePath): ProviderResult<Unit> {
         val deleted = delegate.delete(path)
-        hints.tryEmit(hintOf(path))
+        hintsOf(path).forEach(hints::tryEmit)
         return deleted
     }
 
